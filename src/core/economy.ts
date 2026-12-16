@@ -1,0 +1,110 @@
+/**
+ * Formules de l'économie (section 2 de CLAUDE.md). Logique pure : aucun accès à la page.
+ */
+import {
+  CLICK_BASE,
+  CLICK_PRODUCTION_SHARE,
+  PRICE_GROWTH,
+  QUANTITY_MULTIPLIER,
+  QUANTITY_STEP_AFTER,
+  QUANTITY_THRESHOLDS,
+  VISIBILITY_RATIO,
+} from '../data/balance.ts';
+import { DEFENSES, type DefenseDef } from '../data/defenses.ts';
+import { prestigeMultiplier } from './prestige.ts';
+import type { GameState } from './state.ts';
+
+/** Prix du prochain exemplaire : prixDepart × 1,15^possédés. */
+export function unitPrice(def: DefenseDef, owned: number): number {
+  return def.basePrice * PRICE_GROWTH ** owned;
+}
+
+/** Prix de k exemplaires : prixDepart × 1,15^possédés × (1,15^k − 1) / 0,15. */
+export function bulkPrice(def: DefenseDef, owned: number, count: number): number {
+  if (count <= 0) return 0;
+  return (def.basePrice * PRICE_GROWTH ** owned * (PRICE_GROWTH ** count - 1)) / (PRICE_GROWTH - 1);
+}
+
+/** Nombre maximal d'exemplaires achetables avec la somme donnée. */
+export function maxAffordable(def: DefenseDef, owned: number, money: number): number {
+  if (!(money > 0)) return 0;
+  const first = unitPrice(def, owned);
+  if (money < first) return 0;
+  // Formule inverse de bulkPrice, puis ajustement pour les erreurs d'arrondi.
+  let count = Math.floor(Math.log((money * (PRICE_GROWTH - 1)) / first + 1) / Math.log(PRICE_GROWTH));
+  count = Math.max(0, count);
+  while (bulkPrice(def, owned, count + 1) <= money) count++;
+  while (count > 0 && bulkPrice(def, owned, count) > money) count--;
+  return count;
+}
+
+/** Multiplicateur du bonus de quantité : ×2 à 10, 25, 50, 100, puis tous les 50. */
+export function quantityMultiplier(owned: number): number {
+  let steps = 0;
+  for (const threshold of QUANTITY_THRESHOLDS) if (owned >= threshold) steps++;
+  const lastFixed = QUANTITY_THRESHOLDS[QUANTITY_THRESHOLDS.length - 1] ?? 0;
+  if (owned > lastFixed) steps += Math.floor((owned - lastFixed) / QUANTITY_STEP_AFTER);
+  return QUANTITY_MULTIPLIER ** steps;
+}
+
+/** Prochain palier du bonus de quantité, strictement au-dessus du nombre possédé. */
+export function nextQuantityThreshold(owned: number): number {
+  for (const threshold of QUANTITY_THRESHOLDS) if (owned < threshold) return threshold;
+  const lastFixed = QUANTITY_THRESHOLDS[QUANTITY_THRESHOLDS.length - 1] ?? 0;
+  return lastFixed + QUANTITY_STEP_AFTER * (Math.floor((owned - lastFixed) / QUANTITY_STEP_AFTER) + 1);
+}
+
+/** Dernier palier atteint (0 si aucun), pour afficher la progression vers le suivant. */
+export function previousQuantityThreshold(owned: number): number {
+  let previous = 0;
+  for (const threshold of QUANTITY_THRESHOLDS) if (owned >= threshold) previous = threshold;
+  const lastFixed = QUANTITY_THRESHOLDS[QUANTITY_THRESHOLDS.length - 1] ?? 0;
+  if (owned > lastFixed) previous = lastFixed + QUANTITY_STEP_AFTER * Math.floor((owned - lastFixed) / QUANTITY_STEP_AFTER);
+  return previous;
+}
+
+/** Paliers franchis en passant de `before` à `after` exemplaires. */
+export function thresholdsCrossed(before: number, after: number): number[] {
+  const crossed: number[] = [];
+  let next = nextQuantityThreshold(before);
+  while (next <= after) {
+    crossed.push(next);
+    next = nextQuantityThreshold(next);
+  }
+  return crossed;
+}
+
+/** Production d'une défense, bonus de quantité compris, sans bonus globaux. */
+export function defenseProduction(def: DefenseDef, owned: number): number {
+  return def.baseProduction * owned * quantityMultiplier(owned);
+}
+
+/** Somme de la production des défenses, sans bonus globaux. */
+export function rawProduction(state: GameState): number {
+  let total = 0;
+  for (const def of DEFENSES) total += defenseProduction(def, state.owned[def.id]);
+  return total;
+}
+
+/**
+ * Multiplicateur global de production : bonus de prestige × bonus de succès × bonus temporaires.
+ * À l'étape 1, seul le bonus de prestige existe.
+ */
+export function productionMultiplier(state: GameState): number {
+  return prestigeMultiplier(state.platinum);
+}
+
+/** Production totale, en mini-canards par seconde. */
+export function productionPerSecond(state: GameState): number {
+  return rawProduction(state) * productionMultiplier(state);
+}
+
+/** Valeur d'un clic : 1 × bonus de prestige + 1 % de la production par seconde. */
+export function clickValue(state: GameState): number {
+  return CLICK_BASE * prestigeMultiplier(state.platinum) + CLICK_PRODUCTION_SHARE * productionPerSecond(state);
+}
+
+/** Une défense est visible dès que les gains de la partie atteignent 50 % de son prix de départ. */
+export function isDefenseUnlocked(state: GameState, def: DefenseDef): boolean {
+  return state.owned[def.id] > 0 || state.runEarnings >= def.basePrice * VISIBILITY_RATIO;
+}
