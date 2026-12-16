@@ -866,14 +866,21 @@
 }
 
 .tip-text {
+  display: grid;
   font-size: 0.78rem;
   line-height: 1.3;
   color: var(--text);
-  /* Hauteur fixe de trois lignes : le bandeau ne fait pas bouger la page quand le conseil change. */
-  height: calc(3 * 1.3em);
-  display: flex;
-  align-items: center;
-  overflow: hidden;
+}
+
+/* Tous les conseils dans la même case : la hauteur est celle du plus long. */
+.tip-item {
+  grid-area: 1 / 1;
+  align-self: center;
+  visibility: hidden;
+}
+
+.tip-item[data-active] {
+  visibility: visible;
 }
 
 .tip-next {
@@ -898,7 +905,6 @@
 
   .tip-text {
     font-size: 0.88rem;
-    height: calc(4 * 1.3em);
   }
 }
 

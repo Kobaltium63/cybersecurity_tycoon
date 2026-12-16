@@ -54,10 +54,12 @@ test('améliorations, succès, statistiques et mini-infos', async ({ page }, tes
   await page.goto('./');
 
   // Bandeau de mini-infos.
-  await expect(page.locator('.tip-text')).not.toBeEmpty();
-  const firstTip = await page.locator('.tip-text').textContent();
+  const activeTip = page.locator('.tip-item[data-active]');
+  await expect(activeTip).toHaveCount(1);
+  await expect(activeTip).not.toBeEmpty();
+  const firstTip = await activeTip.textContent();
   await page.getByRole('button', { name: 'Mini-info suivante' }).click();
-  await expect(page.locator('.tip-text')).not.toHaveText(firstTip ?? '');
+  await expect(activeTip).not.toHaveText(firstTip ?? '');
 
   // Améliorations : celle du Stagiaire est achetable (15 exemplaires).
   await page.locator('#tab-upgrades').click();
@@ -88,18 +90,21 @@ test('améliorations, succès, statistiques et mini-infos', async ({ page }, tes
 
 test('chaque mini-info tient entièrement dans le bandeau', async ({ page }) => {
   await page.goto('./');
-  const text = page.locator('.tip-text');
+  const text = page.locator('.tip-item[data-active]');
+  const box = page.locator('.tip-text');
   const next = page.getByRole('button', { name: 'Mini-info suivante' });
   const seen = new Set<string>();
   for (let i = 0; i < 60; i++) {
     const content = (await text.textContent()) ?? '';
     seen.add(content);
     // Hauteur réelle du texte comparée à la hauteur du bandeau.
-    const overflow = await text.evaluate((node) => {
+    const boxRect = await box.boundingBox();
+    const overflow = await text.evaluate((node, outer) => {
       const range = document.createRange();
       range.selectNodeContents(node);
-      return range.getBoundingClientRect().height > node.getBoundingClientRect().height + 1;
-    });
+      const rect = range.getBoundingClientRect();
+      return !outer || rect.top < outer.y - 1 || rect.bottom > outer.y + outer.height + 1;
+    }, boxRect);
     expect(overflow, content).toBe(false);
     await next.click();
   }

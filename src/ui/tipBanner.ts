@@ -2,6 +2,10 @@
  * Bandeau de mini-infos : un conseil de cybersécurité à la fois, qui change toutes les
  * 15 secondes. Il s'arrête quand le pointeur ou le focus est dessus, et un bouton
  * permet de passer au suivant.
+ *
+ * Tous les conseils sont posés dans la même case, seul l'actif est visible : le bandeau
+ * prend la hauteur du plus long, quelle que soit la police de l'appareil. Rien n'est
+ * coupé et la page ne bouge pas quand le conseil change.
  */
 import { t } from '../i18n/index.ts';
 import { NEXT_SVG, TIP_SVG } from './art.ts';
@@ -12,6 +16,7 @@ const ROTATION_MS = 15_000;
 export class TipBanner {
   readonly element: HTMLElement;
   private readonly text: HTMLElement;
+  private readonly items: HTMLElement[];
   private readonly order: number[];
   private position = 0;
   private paused = false;
@@ -27,7 +32,8 @@ export class TipBanner {
       this.order[i] = this.order[j] ?? 0;
       this.order[j] = a;
     }
-    this.text = el('p', { class: 'tip-text' });
+    this.items = tips.map((tip) => el('p', { class: 'tip-item', text: tip }));
+    this.text = el('div', { class: 'tip-text' }, ...this.items);
     const next = el('button', { type: 'button', class: 'tip-next', 'aria-label': t.tips.next }, svgArt(NEXT_SVG));
     next.addEventListener('click', () => this.show(this.position + 1));
     this.element = el(
@@ -52,7 +58,11 @@ export class TipBanner {
   private show(position: number): void {
     const count = this.order.length;
     this.position = ((position % count) + count) % count;
-    this.text.textContent = t.tips.list[this.order[this.position] ?? 0] ?? '';
+    const active = this.order[this.position] ?? 0;
+    this.items.forEach((item, i) => {
+      if (i === active) item.dataset['active'] = '';
+      else delete item.dataset['active'];
+    });
     this.lastChange = performance.now();
   }
 
