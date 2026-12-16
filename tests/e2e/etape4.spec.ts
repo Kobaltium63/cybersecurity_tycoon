@@ -87,7 +87,16 @@ test('prestige : revendre, puis repartir du garage avec un bonus', async ({ page
 });
 
 test('achat automatique : activable défense par défense à 100 canards de platine', async ({ page }) => {
-  await seed(page, { platinum: 100, money: 0, totalEarnings: 200e9 });
+  // Une partie de l'étape 4, après une revente.
+  await seed(page, {
+    version: 4,
+    platinum: 100,
+    money: 0,
+    totalEarnings: 200e9,
+    contracts: [],
+    stats: { ...v3Save.stats, prestiges: 1 },
+    settings: { ...v3Save.settings, autoBuy: [] },
+  });
   await page.goto('./');
   const card = page.locator('[data-defense="stagiaire"]');
   const toggle = card.getByRole('checkbox', { name: 'Acheter automatiquement des Stagiaire' });

@@ -73,7 +73,7 @@ test('export et import par code texte', async ({ page }, testInfo) => {
   await page.locator('#tab-more').click();
   await page.getByRole('button', { name: 'Créer le code' }).click();
   const code = await page.getByRole('textbox', { name: 'Code de sauvegarde' }).inputValue();
-  expect(code).toMatch(/^CTY1-/);
+  expect(code).toMatch(/^CTY2-/);
   await expectNoHorizontalScroll(page);
   await page.screenshot({ path: testInfo.outputPath('3-plus.png'), fullPage: true });
 
