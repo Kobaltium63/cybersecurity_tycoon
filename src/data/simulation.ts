@@ -35,3 +35,6 @@ export const SIMULATION_TARGETS: Readonly<Partial<Record<MilestoneId, number>>> 
   prestige: 120 * 60,
   datacenter: 160 * 60,
 };
+
+/** Objectif avec tous les bonus : premier prestige entre 1 h 30 et 2 h 30 de jeu. */
+export const PRESTIGE_WINDOW: readonly [number, number] = [90 * 60, 150 * 60];

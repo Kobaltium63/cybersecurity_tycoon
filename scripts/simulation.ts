@@ -11,11 +11,15 @@
  * « base ». Le mode « complet » les ajoute, pour suivre l'équilibrage des étapes suivantes.
  */
 import { checkAchievements } from '../src/core/achievements.ts';
+import { completeContractsIfDone, contractSlots, isContractUnlocked, startContract } from '../src/core/contracts.ts';
+import { catchGoldenDuck, finishAttack, startAttack, tickEvents, type Random } from '../src/core/events.ts';
 import { bulkPrice, clickValue, defenseProduction, isDefenseUnlocked, nextQuantityThreshold, productionMultiplier, productionPerSecond } from '../src/core/economy.ts';
 import { advance, buy, click } from '../src/core/game.ts';
 import { UPGRADES_BY_PRICE, buyUpgrade, clickShare, defenseUpgradeMultiplier, upgradeStatus } from '../src/core/upgrades.ts';
+import { platinumForEarnings } from '../src/core/prestige.ts';
 import { createInitialState, type GameState } from '../src/core/state.ts';
 import { PRESTIGE_UNLOCK_EARNINGS } from '../src/data/balance.ts';
+import { CONTRACTS } from '../src/data/contracts.ts';
 import { DEFENSES, getDefense, type DefenseId } from '../src/data/defenses.ts';
 import type { UpgradeId } from '../src/data/upgrades.ts';
 import { SIMULATION_PLAYER, SIMULATION_TARGETS, SIMULATION_TOLERANCE, type MilestoneId } from '../src/data/simulation.ts';
@@ -35,11 +39,39 @@ export interface SimulationOptions {
   upgrades: boolean;
   /** Les succès se débloquent et donnent leur bonus. */
   achievements: boolean;
+  /** Canards dorés et cyberattaques (étape 3). */
+  events?: boolean;
+  /** Contrats clients (étape 3). */
+  contracts?: boolean;
 }
 
 /** Mode du rythme visé de CLAUDE.md : sans améliorations ni succès. */
 export const BASE_SIMULATION: SimulationOptions = { upgrades: false, achievements: false };
-export const FULL_SIMULATION: SimulationOptions = { upgrades: true, achievements: true };
+/** Avec les améliorations et les succès (étape 2). */
+export const STEP2_SIMULATION: SimulationOptions = { upgrades: true, achievements: true };
+/** Avec tous les bonus : améliorations, succès, événements et contrats. */
+export const FULL_SIMULATION: SimulationOptions = { upgrades: true, achievements: true, events: true, contracts: true };
+
+/** Réactions du joueur simulé face aux événements. */
+export const SIMULATED_REACTIONS = {
+  /** Secondes avant d'attraper le canard doré. */
+  goldenDelay: 2,
+  /** Secondes avant de lancer le mini-jeu d'une attaque. */
+  attackDelay: 3,
+  /** Durée d'un mini-jeu. */
+  minigameSeconds: 10,
+} as const;
+
+/** Hasard reproductible (mulberry32), pour que la simulation donne toujours le même résultat. */
+export function seededRandom(seed: number): Random {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let x = Math.imul(a ^ (a >>> 15), 1 | a);
+    x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x;
+    return ((x ^ (x >>> 14)) >>> 0) / 4294967296;
+  };
+}
 
 type Plan = { kind: 'defense'; id: DefenseId; remaining: number } | { kind: 'upgrade'; id: UpgradeId; remaining: number };
 
@@ -96,18 +128,35 @@ function choosePlan(state: GameState, time: number, options: SimulationOptions):
   return best;
 }
 
+/** Point de départ d'une partie suivante : ce que le joueur garde après une revente. */
+export interface SimulationStart {
+  platinum: number;
+  totalEarnings: number;
+  achievements: GameState['achievements'];
+}
+
 export function runSimulation(
   options: SimulationOptions = BASE_SIMULATION,
   maxDuration: number = SIMULATION_PLAYER.maxDurationSeconds,
+  start?: SimulationStart,
 ): SimulationResult {
   const state = createInitialState(0);
+  if (start) {
+    state.platinum = start.platinum;
+    state.totalEarnings = start.totalEarnings;
+    state.achievements = [...start.achievements];
+  }
   const milestones: Partial<Record<MilestoneId, number>> = {};
   const firstPurchase: Partial<Record<DefenseId, number>> = {};
   const step = SIMULATION_PLAYER.stepSeconds;
   const targets = Object.keys(SIMULATION_TARGETS) as MilestoneId[];
+  const random = seededRandom(2026);
   let time = 0;
   let pendingClicks = 0;
   let plan: Plan | null = null;
+  /** Moment où l'événement à l'écran (ou le mini-jeu en cours) a commencé. */
+  let eventSince = 0;
+  let lastActive: GameState['events']['active'] = null;
 
   while (time < maxDuration) {
     // Les clics de cet intervalle, puis la production.
@@ -118,6 +167,35 @@ export function runSimulation(
     }
     advance(state, step);
     time += step;
+
+    if (options.events) {
+      tickEvents(state, step, random);
+      const active = state.events.active;
+      if (active !== lastActive) {
+        eventSince = time;
+        lastActive = active;
+      }
+      const waited = time - eventSince;
+      if (active?.kind === 'golden' && waited >= SIMULATED_REACTIONS.goldenDelay) catchGoldenDuck(state);
+      else if (active?.kind === 'attack' && active.phase === 'warning' && waited >= SIMULATED_REACTIONS.attackDelay) startAttack(state);
+      else if (active?.kind === 'attack' && active.phase === 'playing' && waited >= SIMULATED_REACTIONS.minigameSeconds) {
+        finishAttack(state, 'success');
+      }
+      lastActive = state.events.active;
+      if (lastActive !== active) eventSince = time;
+    }
+
+    if (options.contracts) {
+      const now = time * 1000;
+      completeContractsIfDone(state, now);
+      // Le joueur reprend aussitôt le contrat qui rapporte le plus par minute.
+      while (state.contracts.length < contractSlots(state)) {
+        const best = CONTRACTS.filter((c) => isContractUnlocked(state, c) && !state.contracts.some((a) => a.id === c.id)).sort(
+          (a, b) => b.rewardSeconds / b.durationSeconds - a.rewardSeconds / a.durationSeconds,
+        )[0];
+        if (!best || !startContract(state, best.id, now)) break;
+      }
+    }
 
     if (milestones.prestige === undefined && state.totalEarnings >= PRESTIGE_UNLOCK_EARNINGS) {
       milestones.prestige = time;
@@ -148,6 +226,28 @@ export function runSimulation(
   }
 
   return { milestones, firstPurchase, state, duration: time };
+}
+
+export interface CampaignResult {
+  first: SimulationResult;
+  /** Canards de platine reçus en revendant à la fin de la première partie. */
+  platinum: number;
+  second: SimulationResult;
+}
+
+/**
+ * Deux parties de suite : le joueur revend son entreprise une fois le Datacenter acheté,
+ * puis rejoue avec ses canards de platine et ses succès.
+ */
+export function runCampaign(options: SimulationOptions = FULL_SIMULATION): CampaignResult {
+  const first = runSimulation(options);
+  const platinum = platinumForEarnings(first.state.totalEarnings);
+  const second = runSimulation(options, SIMULATION_PLAYER.maxDurationSeconds, {
+    platinum,
+    totalEarnings: first.state.totalEarnings,
+    achievements: first.state.achievements,
+  });
+  return { first, platinum, second };
 }
 
 export interface MilestoneComparison {
