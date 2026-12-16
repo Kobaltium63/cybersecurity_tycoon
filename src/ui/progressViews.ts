@@ -104,6 +104,10 @@ export class StatsView {
       ['bestProduction', t.stats.bestProduction],
       ['defensesBought', t.stats.defensesBought],
       ['upgradesBought', t.stats.upgradesBought],
+      ['goldenDucks', t.stats.goldenDucks],
+      ['attacksWon', t.stats.attacksWon],
+      ['attacksLost', t.stats.attacksLost],
+      ['contractsCompleted', t.stats.contractsCompleted],
       ['achievements', t.stats.achievements],
       ['startedOn', t.stats.startedOn],
     ];
@@ -131,6 +135,10 @@ export class StatsView {
     set('bestProduction', t.stats.perSecond(formatRate(s.bestProduction)));
     set('defensesBought', formatAmount(s.defensesBought));
     set('upgradesBought', formatAmount(s.upgradesBought));
+    set('goldenDucks', formatAmount(s.goldenDucks));
+    set('attacksWon', formatAmount(s.attacksWon));
+    set('attacksLost', formatAmount(s.attacksLost));
+    set('contractsCompleted', formatAmount(s.contractsCompleted));
     set('achievements', t.achievements.count(formatAmount(state.achievements.length), formatAmount(ACHIEVEMENTS.length)));
     set('startedOn', new Date(s.createdAt).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }));
   }

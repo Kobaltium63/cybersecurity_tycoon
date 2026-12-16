@@ -3,6 +3,8 @@
  * Toute la logique de jeu vient de core/ ; ici, on affiche et on réagit aux actions.
  */
 import { checkAchievements } from '../core/achievements.ts';
+import { completeContractIfDone, startContract } from '../core/contracts.ts';
+import { catchGoldenDuck, finishAttack, startAttack, tickEvents, type EventNotice } from '../core/events.ts';
 import { clickValue, isDefenseUnlocked, productionPerSecond } from '../core/economy.ts';
 import { formatAmount, formatRate } from '../core/format.ts';
 import { advance, buy, click } from '../core/game.ts';
@@ -10,6 +12,7 @@ import { applyAbsence, type AbsenceReport } from '../core/offline.ts';
 import { buyUpgrade } from '../core/upgrades.ts';
 import { createInitialState, type BuyMode, type GameState } from '../core/state.ts';
 import { AUTOSAVE_INTERVAL_MS } from '../data/balance.ts';
+import type { ContractId } from '../data/contracts.ts';
 import { getDefense, type DefenseId } from '../data/defenses.ts';
 import { OFFLINE_MAX_SECONDS } from '../data/offline.ts';
 import { getUpgrade, type UpgradeId } from '../data/upgrades.ts';
@@ -18,10 +21,13 @@ import { exportGame, importGame } from '../save/exportCode.ts';
 import { parseSave, stringifySave } from '../save/serialize.ts';
 import { createSaveStorage } from '../save/storage.ts';
 import { COIN_SVG, DUCK_SVG, GARAGE_SVG, TAB_ICONS } from './art.ts';
+import { ContractsPanel } from './contractsPanel.ts';
 import { DefenseList } from './defenseList.ts';
 import { infoDialog } from './dialog.ts';
 import { el, setAttr, setText, svgArt } from './dom.ts';
 import { Particles, Toasts, floatGain, levelUp, squash } from './effects.ts';
+import { EventsLayer } from './eventsLayer.ts';
+import { runAttackDialog } from './minigames.ts';
 import { MorePanel } from './morePanel.ts';
 import { AchievementsView, StatsView, achievementName, formatDuration } from './progressViews.ts';
 import { TipBanner } from './tipBanner.ts';
@@ -33,7 +39,7 @@ const DESKTOP_QUERY = '(min-width: 900px)';
 
 declare const __APP_VERSION__: string;
 
-function comingSoon(kind: 'contracts' | 'prestige'): HTMLElement {
+function comingSoon(kind: 'prestige'): HTMLElement {
   const info = t.comingSoon[kind];
   return el(
     'div',
@@ -69,6 +75,7 @@ export function startApp(root: HTMLElement): void {
 
   const effectsReduced = () => state.settings.reduceEffects || reducedMotionQuery.matches;
   const effects = { reduced: effectsReduced };
+  const toasts = new Toasts();
 
   // --- Construction de la page ---
   const moneyValue = el('span', { class: 'money-value num' });
@@ -80,6 +87,17 @@ export function startApp(root: HTMLElement): void {
     el('p', { class: 'money' }, svgArt(COIN_SVG), moneyValue, el('span', { class: 'visually-hidden', text: ` ${t.currency.many}` })),
     el('p', { class: 'counter-sub' }, rateValue, el('span', { class: 'sep', 'aria-hidden': 'true', text: '·' }), clickInfo),
   );
+
+  const eventsLayer = new EventsLayer({
+    reduced: effectsReduced,
+    onCatchGolden() {
+      if (!catchGoldenDuck(state)) return;
+      toasts.show(t.golden.caught, 'success');
+      unlockAchievements();
+      render();
+    },
+    onDefend: () => void defend(),
+  });
 
   const duckButton = el('button', { type: 'button', class: 'duck-button' }, svgArt(DUCK_SVG));
   const floaterLayer = el('div', { class: 'floater-layer', 'aria-hidden': 'true' });
@@ -100,11 +118,11 @@ export function startApp(root: HTMLElement): void {
     { class: 'hero', 'aria-label': t.gameTitle },
     el('h1', { class: 'game-title', text: t.gameTitle }),
     counter,
+    eventsLayer.effects,
+    eventsLayer.warning,
     stage,
     tipBanner.element,
   );
-
-  const toasts = new Toasts();
 
   /** Débloque les succès mérités et les annonce. */
   const unlockAchievements = () => {
@@ -139,6 +157,12 @@ export function startApp(root: HTMLElement): void {
     unlockAchievements();
     render();
   });
+  const contractsPanel = new ContractsPanel((id: ContractId) => {
+    if (!startContract(state, id, now())) return;
+    toasts.show(t.contracts.started(t.contracts.names[id]), 'success');
+    saveGame();
+    render();
+  });
   const achievementsView = new AchievementsView();
   const statsView = new StatsView();
 
@@ -162,6 +186,11 @@ export function startApp(root: HTMLElement): void {
     setReduceEffects(on) {
       state.settings.reduceEffects = on;
       applyEffectsSetting();
+      saveGame();
+    },
+    getMoreTime: () => state.settings.moreTime,
+    setMoreTime(on) {
+      state.settings.moreTime = on;
       saveGame();
     },
     saveNow: saveGame,
@@ -195,7 +224,7 @@ export function startApp(root: HTMLElement): void {
   const panels: Record<TabId, HTMLElement> = {
     defenses: defenseList.element,
     upgrades: upgradesPanel.element,
-    contracts: comingSoon('contracts'),
+    contracts: contractsPanel.element,
     prestige: comingSoon('prestige'),
     more: morePanel.element,
   };
@@ -257,6 +286,7 @@ export function startApp(root: HTMLElement): void {
   }
 
   root.replaceChildren(
+    eventsLayer.golden,
     banners,
     el('div', { class: 'layout' }, hero, el('main', { class: 'panels' }, ...panelElements), tabList),
     toasts.element,
@@ -289,8 +319,49 @@ export function startApp(root: HTMLElement): void {
     setAttr(duckButton, 'aria-label', t.duck.label(value));
     defenseList.update(state);
     upgradesPanel.update(state);
+    contractsPanel.update(state, now());
+    eventsLayer.update(state);
     achievementsView.update(state);
   }
+
+  // --- Événements : canard doré et cyberattaques (suspendus quand l'onglet est caché) ---
+  const announce = (notices: EventNotice[]) => {
+    for (const notice of notices) {
+      if (notice.type === 'goldenSpawned') toasts.show(t.golden.spawned);
+    }
+  };
+
+  /** Le joueur lance le mini-jeu de l'attaque affichée. */
+  let defending = false;
+  async function defend(): Promise<void> {
+    if (defending) return;
+    const attack = startAttack(state);
+    if (!attack) return;
+    defending = true;
+    render();
+    await runAttackDialog({
+      attack,
+      moreTime: state.settings.moreTime,
+      random: Math.random,
+      onOutcome(outcome) {
+        const gain = finishAttack(state, outcome);
+        unlockAchievements();
+        render();
+        return gain;
+      },
+    });
+    defending = false;
+    render();
+  }
+
+  /** Contrat terminé (y compris pendant que le jeu était fermé). */
+  const checkContract = () => {
+    const done = completeContractIfDone(state, now());
+    if (!done) return;
+    toasts.show(t.contracts.done(t.contracts.names[done.contract.id], formatAmount(done.reward)), 'success');
+    unlockAchievements();
+    saveGame();
+  };
 
   function afterStateReplaced(): void {
     morePanel.sync();
@@ -304,7 +375,9 @@ export function startApp(root: HTMLElement): void {
   let lastSlowUpdate = 0;
   const tick = () => {
     const current = performance.now();
-    advance(state, (current - lastTick) / 1000);
+    const seconds = (current - lastTick) / 1000;
+    advance(state, seconds);
+    announce(tickEvents(state, seconds, Math.random));
     lastTick = current;
   };
   let looping = false;
@@ -319,6 +392,7 @@ export function startApp(root: HTMLElement): void {
     // Succès et statistiques : deux fois par seconde suffisent.
     if (time - lastSlowUpdate >= 500) {
       lastSlowUpdate = time;
+      checkContract();
       unlockAchievements();
       statsView.update(state);
     }
@@ -359,6 +433,7 @@ export function startApp(root: HTMLElement): void {
       hiddenAt = null;
       showAbsence(report);
     }
+    checkContract();
     startLoop();
     saveGame();
   };
@@ -376,6 +451,7 @@ export function startApp(root: HTMLElement): void {
     }
   });
 
+  checkContract();
   unlockAchievements();
   render();
   statsView.update(state);

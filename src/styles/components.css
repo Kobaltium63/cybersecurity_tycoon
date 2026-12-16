@@ -1130,3 +1130,480 @@
   font-weight: 600;
   text-align: right;
 }
+
+/* ---------- Canard doré ---------- */
+.golden-duck {
+  position: fixed;
+  z-index: 40;
+  top: 30%;
+  left: -10%;
+  width: 76px;
+  height: 76px;
+  padding: 6px;
+  border: none;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(255 214 10 / 0.28), transparent 70%);
+  filter: drop-shadow(0 0 14px rgb(255 214 10 / 0.7));
+  will-change: left, transform;
+  cursor: pointer;
+}
+
+.golden-duck[hidden] {
+  display: none;
+}
+
+.golden-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+@media (min-width: 900px) {
+  .golden-duck {
+    width: 92px;
+    height: 92px;
+  }
+}
+
+/* ---------- Effets en cours ---------- */
+.effects {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0 12px;
+}
+
+.effects:not(:has(.effect-chip:not([hidden]))) {
+  display: none;
+}
+
+.effect-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 26px;
+  padding: 2px 10px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.effect-chip[hidden] {
+  display: none;
+}
+
+.effect-golden {
+  color: var(--duck);
+  background: rgb(255 214 10 / 0.1);
+  box-shadow: var(--glow-duck);
+}
+
+.effect-penalty {
+  color: var(--red);
+  background: rgb(255 77 94 / 0.1);
+}
+
+/* ---------- Alerte de cyberattaque ---------- */
+.attack-warning {
+  position: relative;
+  z-index: 3;
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px 10px;
+  margin: 6px 10px 0;
+  padding: 8px 10px;
+  border: 2px solid var(--red);
+  border-radius: var(--radius);
+  background: rgb(40 12 22 / 0.95);
+  box-shadow: 0 0 16px rgb(255 77 94 / 0.35);
+}
+
+.attack-warning[hidden] {
+  display: none;
+}
+
+.warning-icon {
+  color: var(--red);
+}
+
+.warning-icon svg {
+  width: 32px;
+  height: 32px;
+  display: block;
+}
+
+.warning-title {
+  font-weight: 800;
+  color: var(--text);
+}
+
+.warning-hint {
+  font-size: 0.8rem;
+  color: var(--text-2);
+}
+
+.btn-danger-solid {
+  border-color: var(--red);
+  background: var(--red);
+  color: var(--bg);
+}
+
+.btn-danger-solid:hover {
+  background: #ff8090;
+}
+
+@media (max-width: 899px) {
+  /* Sur téléphone, l'alerte flotte au-dessus du canard pour ne pas pousser la page. */
+  .attack-warning {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 100%;
+    margin-top: 6px;
+  }
+
+  .counter {
+    position: relative;
+  }
+}
+
+/* ---------- Contrats ---------- */
+.contracts-intro {
+  margin-bottom: 12px;
+}
+
+.contract {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: 8px 12px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+}
+
+.contract .defense-icon {
+  width: 44px;
+  height: 44px;
+  color: var(--cyan);
+}
+
+.contract .tab-svg {
+  width: 26px;
+  height: 26px;
+}
+
+.contract .defense-name {
+  font-size: 0.95rem;
+}
+
+.contract-terms {
+  margin-top: 4px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.contract-estimate:empty,
+.contract-status:empty {
+  display: none;
+}
+
+.contract-status {
+  margin-top: 4px;
+  font-size: 0.85rem;
+  color: var(--text-2);
+}
+
+.contract-start {
+  margin-top: 8px;
+}
+
+.contract-start[hidden],
+.contract-progress[hidden] {
+  display: none;
+}
+
+.contract[data-state='active'] {
+  border-color: var(--cyan);
+}
+
+.contract[data-state='active'] .contract-status {
+  color: var(--cyan);
+  font-weight: 700;
+}
+
+.contract[data-state='locked'] .defense-icon {
+  color: var(--text-2);
+}
+
+/* ---------- Mini-jeux ---------- */
+.dialog.minigame {
+  width: min(480px, calc(100vw - 16px));
+  max-height: calc(100dvh - 16px);
+  padding: 16px;
+  border-color: var(--red);
+}
+
+.minigame .dialog-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.minigame .dialog-title svg {
+  width: 28px;
+  height: 28px;
+  flex: none;
+  color: var(--red);
+}
+
+.minigame[data-outcome='success'] {
+  border-color: var(--green);
+}
+
+.minigame[data-outcome='success'] .dialog-title svg {
+  color: var(--green);
+}
+
+.minigame-body {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.minigame-body > div:not([class]) {
+  display: grid;
+  gap: 10px;
+}
+
+.minigame-intro {
+  color: var(--text);
+}
+
+.phishing-list {
+  display: grid;
+  gap: 8px;
+}
+
+.phishing-message {
+  display: grid;
+  gap: 4px;
+  width: 100%;
+  min-height: var(--touch);
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--panel-raised);
+  color: var(--text);
+  text-align: left;
+  font: inherit;
+}
+
+button.phishing-message {
+  cursor: pointer;
+}
+
+button.phishing-message:hover {
+  border-color: var(--cyan);
+}
+
+.phishing-from {
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+
+.phishing-address {
+  color: var(--text-2);
+  font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  font-size: 0.78rem;
+}
+
+.phishing-subject {
+  font-size: 0.9rem;
+}
+
+.phishing-message.is-fraud {
+  border: 2px solid var(--red);
+}
+
+.fraud-badge {
+  justify-self: start;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--red);
+  color: var(--bg);
+  font-size: 0.75rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.minigame-status {
+  display: flex;
+  justify-content: space-between;
+  font-weight: 700;
+}
+
+.minigame-timer {
+  color: var(--duck);
+}
+
+.timer {
+  display: block;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--panel-raised);
+  overflow: hidden;
+}
+
+.timer[hidden] {
+  display: none;
+}
+
+.timer-fill {
+  display: block;
+  height: 100%;
+  background: var(--duck);
+  transform-origin: left center;
+}
+
+.ddos-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.ddos-cell {
+  aspect-ratio: 1;
+  min-height: 56px;
+  border: 1px dashed var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  color: transparent;
+}
+
+.ddos-cell svg {
+  width: 70%;
+  height: 70%;
+  margin: auto;
+  display: block;
+  visibility: hidden;
+}
+
+.ddos-cell[data-bot='true'] {
+  border: 2px solid var(--red);
+  background: rgb(255 77 94 / 0.12);
+  color: var(--red);
+  cursor: pointer;
+}
+
+.ddos-cell[data-bot='true'] svg {
+  visibility: visible;
+}
+
+.ddos-cell:disabled {
+  cursor: default;
+}
+
+.ransom-slots {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, 56px);
+  justify-content: center;
+  gap: 8px;
+}
+
+.ransom-slot {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border: 2px dashed var(--line);
+  border-radius: var(--radius-sm);
+  color: var(--text-2);
+  font-size: 1.4rem;
+  font-weight: 800;
+}
+
+.ransom-slot.is-filled {
+  border-style: solid;
+  border-color: var(--cyan);
+  color: var(--cyan);
+}
+
+.ransom-slot svg {
+  width: 36px;
+  height: 36px;
+}
+
+.ransom-pad {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.ransom-pad[hidden] {
+  display: none;
+}
+
+.ransom-symbol {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  min-height: 64px;
+  padding: 6px;
+  border: 2px solid var(--cyan);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--cyan);
+  font: inherit;
+  cursor: pointer;
+}
+
+.ransom-symbol:hover {
+  background: rgb(34 230 255 / 0.1);
+}
+
+.ransom-symbol svg {
+  width: 32px;
+  height: 32px;
+}
+
+.ransom-name {
+  font-size: 0.78rem;
+  color: var(--text);
+}
+
+.result-summary {
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  border-left: 4px solid var(--cyan);
+  background: var(--panel-raised);
+  font-weight: 700;
+}
+
+.result-success {
+  border-left-color: var(--green);
+}
+
+.result-failure {
+  border-left-color: var(--red);
+}
+
+.result-verdict {
+  font-weight: 700;
+}
+
+.result-clue,
+.result-lesson {
+  font-size: 0.9rem;
+  color: var(--text-2);
+}
+
+.result-lesson {
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
