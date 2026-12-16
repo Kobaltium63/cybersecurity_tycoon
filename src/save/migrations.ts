@@ -6,9 +6,37 @@ import { SAVE_VERSION } from './schema.ts';
 
 type RawSave = Record<string, unknown>;
 
+function asRecord(value: unknown): RawSave {
+  return typeof value === 'object' && value !== null && !Array.isArray(value) ? (value as RawSave) : {};
+}
+
 const MIGRATIONS: Readonly<Record<number, (data: RawSave) => RawSave>> = {
-  // Exemple pour l'étape 2 :
-  // 1: (data) => ({ ...data, version: 2, upgrades: [] }),
+  // Étape 2 : ajout des améliorations, des succès et des nouvelles statistiques.
+  1: (data) => {
+    const stats = asRecord(data['stats']);
+    const owned = asRecord(data['owned']);
+    // Exemplaires déjà achetés : on les compte comme achats pour les statistiques.
+    const defensesBought = Object.values(owned).reduce<number>(
+      (sum, n) => sum + (typeof n === 'number' && Number.isInteger(n) && n > 0 ? n : 0),
+      0,
+    );
+    return {
+      ...data,
+      version: 2,
+      upgrades: [],
+      achievements: [],
+      stats: {
+        ...stats,
+        playSeconds: 0,
+        offlineEarnings: 0,
+        offlineReturns: 0,
+        defensesBought,
+        upgradesBought: 0,
+        exports: 0,
+        bestProduction: 0,
+      },
+    };
+  },
 };
 
 export type MigrationResult =

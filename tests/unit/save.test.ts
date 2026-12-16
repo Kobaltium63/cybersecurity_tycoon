@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { createInitialState, type GameState } from '../../src/core/state.ts';
 import { EXPORT_PREFIX, exportGame, importGame } from '../../src/save/exportCode.ts';
@@ -16,6 +17,15 @@ function sampleState(): GameState {
   state.owned.pareFeu = 1;
   state.stats.clicks = 420;
   state.stats.clickEarnings = 512.25;
+  state.stats.playSeconds = 3600.5;
+  state.stats.offlineEarnings = 100;
+  state.stats.offlineReturns = 2;
+  state.stats.defensesBought = 40;
+  state.stats.upgradesBought = 1;
+  state.stats.exports = 3;
+  state.stats.bestProduction = 42.5;
+  state.upgrades = ['amelioration-stagiaire'];
+  state.achievements = ['premierCoinCoin', 'premierStagiaire'];
   state.settings = { reduceEffects: true, buyMode: 'x10' };
   return state;
 }
@@ -56,6 +66,9 @@ describe('sauvegarde JSON', () => {
     ['un mode d’achat inconnu', { settings: { reduceEffects: false, buyMode: 'x1000' } }],
     ['un réglage qui n’est pas un booléen', { settings: { reduceEffects: 'oui', buyMode: 'x1' } }],
     ['des statistiques absentes', { stats: null }],
+    ['des améliorations qui ne sont pas une liste', { upgrades: 'clic1' }],
+    ['des succès qui ne sont pas des textes', { achievements: [1, 2] }],
+    ['une liste d’améliorations démesurée', { upgrades: Array.from({ length: 500 }, () => 'clic1') }],
   ])('refuse %s', (_label, patch) => {
     const data = { ...toSaveData(sampleState(), 0), ...patch };
     expect(parseSave(JSON.stringify(data), 0)).toEqual({ ok: false, error: 'donnees' });
@@ -77,6 +90,38 @@ describe('migrations', () => {
   it('laisse passer une sauvegarde au format actuel', () => {
     const data = { version: SAVE_VERSION, money: 1 };
     expect(migrate(data)).toEqual({ ok: true, data });
+  });
+
+  it('une sauvegarde de l’étape 1 se charge sans perte', () => {
+    const json = readFileSync(new URL('../fixtures/save-v1-etape1.json', import.meta.url), 'utf-8');
+    const v1 = JSON.parse(json);
+    const result = parseSave(json, 0);
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    const { state, savedAt } = result;
+    expect(savedAt).toBe(v1.savedAt);
+    expect(state.money).toBe(v1.money);
+    expect(state.runEarnings).toBe(v1.runEarnings);
+    expect(state.totalEarnings).toBe(v1.totalEarnings);
+    expect(state.platinum).toBe(v1.platinum);
+    expect(state.owned).toEqual(v1.owned);
+    expect(state.settings).toEqual(v1.settings);
+    expect(state.stats.clicks).toBe(v1.stats.clicks);
+    expect(state.stats.clickEarnings).toBe(v1.stats.clickEarnings);
+    expect(state.stats.createdAt).toBe(v1.stats.createdAt);
+    // Nouveautés de l'étape 2, avec des valeurs de départ.
+    expect(state.upgrades).toEqual([]);
+    expect(state.achievements).toEqual([]);
+    expect(state.stats.defensesBought).toBe(24);
+    expect(state.stats.playSeconds).toBe(0);
+  });
+
+  it('un code exporté à l’étape 1 s’importe toujours', () => {
+    const json = readFileSync(new URL('../fixtures/save-v1-etape1.json', import.meta.url), 'utf-8');
+    const code = EXPORT_PREFIX + btoa(json);
+    const result = importGame(code, 0);
+    expect(result.ok).toBe(true);
+    if (result.ok) expect(result.state.owned.stagiaire).toBe(12);
   });
 });
 
