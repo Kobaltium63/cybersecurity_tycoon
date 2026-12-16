@@ -30,8 +30,11 @@ export function earn(state: GameState, amount: number): void {
 export function advance(state: GameState, seconds: number): number {
   if (!(seconds > 0)) return 0;
   const elapsed = Math.min(seconds, MAX_LIVE_STEP_SECONDS);
-  const gained = productionPerSecond(state) * elapsed;
+  const production = productionPerSecond(state);
+  const gained = production * elapsed;
   earn(state, gained);
+  state.stats.playSeconds += elapsed;
+  if (production > state.stats.bestProduction) state.stats.bestProduction = production;
   return gained;
 }
 
@@ -81,6 +84,7 @@ export function buy(state: GameState, id: DefenseId, mode: BuyMode): PurchaseRes
   const before = state.owned[id];
   state.money = Math.max(0, state.money - quote.price);
   state.owned[id] = before + quote.count;
+  state.stats.defensesBought += quote.count;
   return { bought: quote.count, spent: quote.price, thresholds: thresholdsCrossed(before, before + quote.count) };
 }
 

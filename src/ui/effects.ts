@@ -128,7 +128,7 @@ export class Toasts {
   }
 
   show(text: string, kind: 'info' | 'success' = 'info'): void {
-    while (this.element.childElementCount >= 3) this.element.firstElementChild?.remove();
+    while (this.element.childElementCount >= 2) this.element.firstElementChild?.remove();
     const toast = el('div', { class: `toast toast-${kind}`, text });
     this.element.append(toast);
     window.setTimeout(() => {

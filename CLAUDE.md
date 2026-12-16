@@ -271,7 +271,18 @@ Prestige, avantages permanents, évolution du décor, équilibrage complet.
 
 Terminé quand : la simulation avec tous les bonus donne un premier prestige entre 1 h 30 et 2 h 30, et des tests vérifient ce qui est conservé et remis à zéro.
 
-### Étape 5 : finition
+### Étape 5 : sécurité de la sauvegarde
+
+Rendre la triche difficile sans gâcher le jeu.
+
+- La sauvegarde du navigateur et le code d'export ne sont plus lisibles en clair (brouillage) et portent une empreinte de contrôle. Une sauvegarde modifiée à la main est refusée avec un message clair, sans toucher à la partie en cours.
+- Les valeurs impossibles sont repérées (par exemple des gains plus élevés que ce que la production permet).
+- Les sauvegardes et codes d'export des étapes précédentes se chargent toujours, grâce aux migrations.
+- Limite connue : sans serveur, aucune protection n'est inviolable. Le code du jeu est public et tourne dans le navigateur du joueur, donc un tricheur déterminé pourra toujours modifier sa partie. Le but est de décourager la triche facile, pas de l'empêcher totalement.
+
+Terminé quand : une sauvegarde modifiée à la main (dans le navigateur ou dans un code d'export) est refusée, une sauvegarde d'avant l'étape 5 se charge sans perte, et des tests le vérifient.
+
+### Étape 6 : finition
 
 Sons, animations, installation sur l'écran d'accueil et jeu sans connexion (PWA), image de partage, README avec captures d'écran.
 

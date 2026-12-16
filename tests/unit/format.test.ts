@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatAmount, formatNumber, formatPrice, formatRate, NBSP } from '../../src/core/format.ts';
+import { formatAmount, formatNumber, formatPrice, formatRate, formatRound, NBSP } from '../../src/core/format.ts';
 
 const s = (text: string) => text.replaceAll(' ', NBSP);
 
@@ -46,5 +46,18 @@ describe('affichage des nombres', () => {
     expect(formatNumber(Number.NaN)).toBe('0');
     expect(formatNumber(Number.POSITIVE_INFINITY)).toBe('∞');
     expect(formatNumber(-1234)).toBe(s('−1 234'));
+  });
+});
+
+describe('nombres ronds pour les textes', () => {
+  it('écrit les objectifs simplement', () => {
+    expect(formatRound(1)).toBe('1');
+    expect(formatRound(1_000)).toBe(s('1 000'));
+    expect(formatRound(10_000)).toBe(s('10 000'));
+    expect(formatRound(1_000_000)).toBe(s('1 M'));
+    expect(formatRound(100_000_000)).toBe(s('100 M'));
+    expect(formatRound(10_000_000_000)).toBe(s('10 Md'));
+    expect(formatRound(1e12)).toBe(s('1 Bn'));
+    expect(formatRound(2.5e9)).toBe(s('2,5 Md'));
   });
 });

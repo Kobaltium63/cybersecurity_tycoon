@@ -109,3 +109,14 @@ export function formatPrice(value: number): string {
 export function formatRate(value: number): string {
   return formatNumber(value, { rounding: 'floor', decimals: value < 100 ? 1 : 0 });
 }
+
+/**
+ * Nombre rond pour un texte (objectif d'un succès) : « 10 000 », « 1 M », « 10 Md ».
+ * Les zéros inutiles après la virgule sont retirés.
+ */
+export function formatRound(value: number): string {
+  if (value < 1_000_000) return withComma(Math.round(value), 0);
+  return formatNumber(value, { rounding: 'nearest' })
+    .replace(/(,\d*?)0+(?=\u202F)/, '$1')
+    .replace(/,(?=\u202F)/, '');
+}

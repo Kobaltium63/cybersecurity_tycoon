@@ -2,21 +2,30 @@
  * Assemble la page, fait tourner la boucle de jeu et branche la sauvegarde.
  * Toute la logique de jeu vient de core/ ; ici, on affiche et on réagit aux actions.
  */
-import { clickValue, productionPerSecond } from '../core/economy.ts';
+import { checkAchievements } from '../core/achievements.ts';
+import { clickValue, isDefenseUnlocked, productionPerSecond } from '../core/economy.ts';
 import { formatAmount, formatRate } from '../core/format.ts';
 import { advance, buy, click } from '../core/game.ts';
+import { applyAbsence, type AbsenceReport } from '../core/offline.ts';
+import { buyUpgrade } from '../core/upgrades.ts';
 import { createInitialState, type BuyMode, type GameState } from '../core/state.ts';
 import { AUTOSAVE_INTERVAL_MS } from '../data/balance.ts';
-import type { DefenseId } from '../data/defenses.ts';
+import { getDefense, type DefenseId } from '../data/defenses.ts';
+import { OFFLINE_MAX_SECONDS } from '../data/offline.ts';
+import { getUpgrade, type UpgradeId } from '../data/upgrades.ts';
 import { t } from '../i18n/index.ts';
 import { exportGame, importGame } from '../save/exportCode.ts';
 import { parseSave, stringifySave } from '../save/serialize.ts';
 import { createSaveStorage } from '../save/storage.ts';
 import { COIN_SVG, DUCK_SVG, GARAGE_SVG, TAB_ICONS } from './art.ts';
 import { DefenseList } from './defenseList.ts';
+import { infoDialog } from './dialog.ts';
 import { el, setAttr, setText, svgArt } from './dom.ts';
 import { Particles, Toasts, floatGain, levelUp, squash } from './effects.ts';
 import { MorePanel } from './morePanel.ts';
+import { AchievementsView, StatsView, achievementName, formatDuration } from './progressViews.ts';
+import { TipBanner } from './tipBanner.ts';
+import { UpgradesPanel, upgradeName } from './upgradesPanel.ts';
 
 type TabId = 'defenses' | 'upgrades' | 'contracts' | 'prestige' | 'more';
 const TABS: readonly TabId[] = ['defenses', 'upgrades', 'contracts', 'prestige', 'more'];
@@ -24,7 +33,7 @@ const DESKTOP_QUERY = '(min-width: 900px)';
 
 declare const __APP_VERSION__: string;
 
-function comingSoon(kind: 'upgrades' | 'contracts' | 'prestige'): HTMLElement {
+function comingSoon(kind: 'contracts' | 'prestige'): HTMLElement {
   const info = t.comingSoon[kind];
   return el(
     'div',
@@ -43,11 +52,15 @@ export function startApp(root: HTMLElement): void {
 
   // --- Chargement de la partie ---
   let state: GameState = createInitialState(now());
+  /** Résumé de l'absence depuis la dernière sauvegarde, affiché une fois la page prête. */
+  let absenceOnLoad: AbsenceReport | null = null;
   const saved = storage.read();
   if (saved !== null) {
     const loaded = parseSave(saved, now());
-    if (loaded.ok) state = loaded.state;
-    else {
+    if (loaded.ok) {
+      state = loaded.state;
+      absenceOnLoad = applyAbsence(state, loaded.savedAt, now(), 'closed');
+    } else {
       storage.keepBroken(saved);
       notices.push(t.storage.brokenSave);
     }
@@ -81,15 +94,26 @@ export function startApp(root: HTMLElement): void {
     canvas,
     floaterLayer,
   );
+  const tipBanner = new TipBanner();
   const hero = el(
     'section',
     { class: 'hero', 'aria-label': t.gameTitle },
     el('h1', { class: 'game-title', text: t.gameTitle }),
     counter,
     stage,
+    tipBanner.element,
   );
 
   const toasts = new Toasts();
+
+  /** Débloque les succès mérités et les annonce. */
+  const unlockAchievements = () => {
+    const unlocked = checkAchievements(state);
+    const [only] = unlocked;
+    if (unlocked.length === 1 && only) toasts.show(t.achievements.toast(achievementName(only)), 'success');
+    // Plusieurs d'un coup (par exemple au chargement d'une ancienne partie) : un seul message.
+    else if (unlocked.length > 1) toasts.show(t.achievements.toastMany(formatAmount(unlocked.length)), 'success');
+  };
 
   const defenseList = new DefenseList({
     onBuy(id: DefenseId, card: HTMLElement) {
@@ -99,6 +123,7 @@ export function startApp(root: HTMLElement): void {
         toasts.show(t.defenses.thresholdToast(t.defenseInfo[id].name, formatAmount(threshold)), 'success');
       }
       if (result.thresholds.length > 0) levelUp(card, effects);
+      unlockAchievements();
       render();
     },
     onBuyModeChange(mode: BuyMode) {
@@ -106,6 +131,16 @@ export function startApp(root: HTMLElement): void {
       render();
     },
   });
+
+  const upgradesPanel = new UpgradesPanel((id: UpgradeId) => {
+    const unlocked = (defense: DefenseId) => isDefenseUnlocked(state, getDefense(defense));
+    if (!buyUpgrade(state, id, unlocked)) return;
+    toasts.show(t.upgrades.bought(upgradeName(getUpgrade(id))), 'success');
+    unlockAchievements();
+    render();
+  });
+  const achievementsView = new AchievementsView();
+  const statsView = new StatsView();
 
   let lastSave: Date | null = null;
   const saveGame = (): boolean => {
@@ -130,7 +165,11 @@ export function startApp(root: HTMLElement): void {
       saveGame();
     },
     saveNow: saveGame,
-    exportCode: () => exportGame(state, now()),
+    exportCode() {
+      state.stats.exports += 1;
+      unlockAchievements();
+      return exportGame(state, now());
+    },
     checkImport: (code) => importGame(code, now()),
     applyImport(code) {
       const result = importGame(code, now());
@@ -148,13 +187,14 @@ export function startApp(root: HTMLElement): void {
     },
     storageAvailable: storage.available,
     version: __APP_VERSION__,
+    extraSections: [achievementsView.element, statsView.element],
   });
 
   // Onglets : sur téléphone, un seul panneau visible ; sur PC, les défenses restent
   // au centre et les onglets pilotent la colonne de droite.
   const panels: Record<TabId, HTMLElement> = {
     defenses: defenseList.element,
-    upgrades: comingSoon('upgrades'),
+    upgrades: upgradesPanel.element,
     contracts: comingSoon('contracts'),
     prestige: comingSoon('prestige'),
     more: morePanel.element,
@@ -248,6 +288,8 @@ export function startApp(root: HTMLElement): void {
     setText(clickInfo, t.counter.perClick(value));
     setAttr(duckButton, 'aria-label', t.duck.label(value));
     defenseList.update(state);
+    upgradesPanel.update(state);
+    achievementsView.update(state);
   }
 
   function afterStateReplaced(): void {
@@ -259,45 +301,85 @@ export function startApp(root: HTMLElement): void {
 
   // --- Boucle de jeu : la progression suit le temps réellement écoulé ---
   let lastTick = performance.now();
+  let lastSlowUpdate = 0;
   const tick = () => {
     const current = performance.now();
     advance(state, (current - lastTick) / 1000);
     lastTick = current;
   };
   let looping = false;
-  const frame = () => {
+  const frame = (time: number) => {
+    if (document.hidden) {
+      looping = false;
+      return;
+    }
     tick();
     render();
-    if (document.hidden) looping = false;
-    else requestAnimationFrame(frame);
+    tipBanner.tick(time);
+    // Succès et statistiques : deux fois par seconde suffisent.
+    if (time - lastSlowUpdate >= 500) {
+      lastSlowUpdate = time;
+      unlockAchievements();
+      statsView.update(state);
+    }
+    requestAnimationFrame(frame);
   };
   const startLoop = () => {
     if (looping) return;
     looping = true;
+    lastTick = performance.now();
     requestAnimationFrame(frame);
   };
-  startLoop();
-  // Quand l'onglet est caché, les images ne sont plus dessinées : on continue le calcul
-  // à intervalle régulier, sans rien afficher.
-  window.setInterval(() => {
-    if (document.hidden) tick();
-  }, 1000);
+
+  /** Fenêtre « Bon retour ! » quand une absence a rapporté des gains hors ligne. */
+  const showAbsence = (report: AbsenceReport) => {
+    if (report.offlineGain <= 0) return;
+    const lines = [
+      t.offline.away(formatDuration(report.elapsedSeconds)),
+      t.offline.gain(formatAmount(report.fullRateGain + report.offlineGain)),
+      report.fullRateSeconds > 0 ? t.offline.fullRate(formatDuration(report.fullRateSeconds)) : t.offline.halfRate,
+    ];
+    if (report.ignoredSeconds > 0) lines.push(t.offline.capped(formatDuration(OFFLINE_MAX_SECONDS)));
+    unlockAchievements();
+    void infoDialog({ title: t.offline.title, lines, button: t.offline.collect });
+  };
+
+  // --- Onglet caché : on arrête le calcul et on note l'heure ; au retour, les règles
+  // d'absence s'appliquent (100 % pendant 5 minutes, puis 50 % comme hors ligne). ---
+  let hiddenAt: number | null = null;
+  const onHide = () => {
+    if (hiddenAt !== null) return;
+    tick();
+    hiddenAt = now();
+    saveGame();
+  };
+  const onShow = () => {
+    if (hiddenAt !== null) {
+      const report = applyAbsence(state, hiddenAt, now(), 'hidden');
+      hiddenAt = null;
+      showAbsence(report);
+    }
+    startLoop();
+    saveGame();
+  };
+  document.addEventListener('visibilitychange', () => (document.hidden ? onHide() : onShow()));
 
   // --- Sauvegarde : toutes les 10 s, et quand la page est masquée ou fermée ---
-  window.setInterval(saveGame, AUTOSAVE_INTERVAL_MS);
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden) {
+  window.setInterval(() => {
+    // Onglet caché : la sauvegarde faite au moment de le cacher garde la bonne heure de départ.
+    if (!document.hidden) saveGame();
+  }, AUTOSAVE_INTERVAL_MS);
+  window.addEventListener('pagehide', () => {
+    if (hiddenAt === null) {
       tick();
       saveGame();
-    } else {
-      tick();
-      startLoop();
     }
   });
-  window.addEventListener('pagehide', () => {
-    tick();
-    saveGame();
-  });
 
+  unlockAchievements();
   render();
+  statsView.update(state);
+  if (document.hidden) onHide();
+  else startLoop();
+  if (absenceOnLoad) showAbsence(absenceOnLoad);
 }

@@ -5,7 +5,9 @@
  */
 import { BUY_MODES, createInitialState, type BuyMode, type GameState } from '../core/state.ts';
 import { MAX_OWNED } from '../data/balance.ts';
+import { isAchievementId } from '../data/achievements.ts';
 import { DEFENSE_IDS } from '../data/defenses.ts';
+import { isUpgradeId, type UpgradeId } from '../data/upgrades.ts';
 import { migrate } from './migrations.ts';
 import { SAVE_VERSION, type SaveData } from './schema.ts';
 
@@ -26,6 +28,8 @@ export function toSaveData(state: GameState, now: number): SaveData {
     totalEarnings: state.totalEarnings,
     platinum: state.platinum,
     owned,
+    upgrades: [...state.upgrades],
+    achievements: [...state.achievements],
     stats: { ...state.stats },
     settings: { ...state.settings },
   };
@@ -43,6 +47,17 @@ function isCount(value: unknown, max: number): value is number {
   return typeof value === 'number' && Number.isInteger(value) && value >= 0 && value <= max;
 }
 
+/** Nombre maximal d'identifiants acceptés dans une liste (améliorations, succès). */
+const MAX_LIST_LENGTH = 200;
+
+function isIdList(value: unknown): value is string[] {
+  return Array.isArray(value) && value.length <= MAX_LIST_LENGTH && value.every((item) => typeof item === 'string' && item.length <= 64);
+}
+
+function unique<T>(items: T[]): T[] {
+  return [...new Set(items)];
+}
+
 /** Vérifie une sauvegarde (déjà migrée au format actuel) et construit l'état du jeu. */
 export function fromSaveData(raw: unknown, now: number): LoadResult {
   if (!isRecord(raw)) return { ok: false, error: 'format' };
@@ -50,7 +65,7 @@ export function fromSaveData(raw: unknown, now: number): LoadResult {
   if (!migrated.ok) return { ok: false, error: migrated.error };
   const data = migrated.data;
 
-  const { money, runEarnings, totalEarnings, platinum, savedAt, owned, stats, settings } = data;
+  const { money, runEarnings, totalEarnings, platinum, savedAt, owned, stats, settings, upgrades, achievements } = data;
   if (!isAmount(money) || !isAmount(runEarnings) || !isAmount(totalEarnings)) return { ok: false, error: 'donnees' };
   if (!isCount(platinum, Number.MAX_SAFE_INTEGER)) return { ok: false, error: 'donnees' };
   if (!isAmount(savedAt)) return { ok: false, error: 'donnees' };
@@ -68,11 +83,28 @@ export function fromSaveData(raw: unknown, now: number): LoadResult {
     state.owned[id] = count;
   }
 
-  const { clicks, clickEarnings, createdAt } = stats;
-  if (!isCount(clicks, Number.MAX_SAFE_INTEGER) || !isAmount(clickEarnings) || !isAmount(createdAt)) {
+  // Listes d'identifiants : uniquement des textes connus, sans doublon. Les inconnus sont ignorés.
+  if (!isIdList(upgrades) || !isIdList(achievements)) return { ok: false, error: 'donnees' };
+  state.upgrades = unique(upgrades.filter(isUpgradeId)) as UpgradeId[];
+  state.achievements = unique(achievements.filter(isAchievementId));
+
+  const { clicks, clickEarnings, createdAt, playSeconds, offlineEarnings, offlineReturns, defensesBought, upgradesBought, exports, bestProduction } = stats;
+  const max = Number.MAX_SAFE_INTEGER;
+  if (
+    !isCount(clicks, max) ||
+    !isAmount(clickEarnings) ||
+    !isAmount(createdAt) ||
+    !isAmount(playSeconds) ||
+    !isAmount(offlineEarnings) ||
+    !isCount(offlineReturns, max) ||
+    !isCount(defensesBought, max) ||
+    !isCount(upgradesBought, max) ||
+    !isCount(exports, max) ||
+    !isAmount(bestProduction)
+  ) {
     return { ok: false, error: 'donnees' };
   }
-  state.stats = { clicks, clickEarnings, createdAt };
+  state.stats = { clicks, clickEarnings, createdAt, playSeconds, offlineEarnings, offlineReturns, defensesBought, upgradesBought, exports, bestProduction };
 
   const { reduceEffects, buyMode } = settings;
   if (typeof reduceEffects !== 'boolean') return { ok: false, error: 'donnees' };

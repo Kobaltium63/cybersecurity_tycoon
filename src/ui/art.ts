@@ -35,6 +35,23 @@ export const LOCK_SVG = `
   <path d="M8 11 V8 C8 5.5 9.8 4 12 4 C14.2 4 16 5.5 16 8 V11"/>
 </svg>`;
 
+export const CHECK_SVG = `
+<svg class="check-svg" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 12.5 L10 17.5 L19 7"/>
+</svg>`;
+
+export const NEXT_SVG = `
+<svg class="next-svg" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M9 5 L16 12 L9 19"/>
+</svg>`;
+
+/** Petite ampoule du bandeau de mini-infos. */
+export const TIP_SVG = `
+<svg class="tip-svg" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M9 18 H15 M10 21 H14"/>
+  <path d="M12 3 C8.1 3 5.5 5.9 5.5 9.3 C5.5 11.6 6.7 13.3 8.3 14.6 C8.9 15.1 9.2 15.7 9.2 16.4 V18 H14.8 V16.4 C14.8 15.7 15.1 15.1 15.7 14.6 C17.3 13.3 18.5 11.6 18.5 9.3 C18.5 5.9 15.9 3 12 3 Z"/>
+</svg>`;
+
 const icon = (body: string) =>
   `<svg class="icon-svg" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
 
@@ -64,6 +81,12 @@ export const DEFENSE_ICONS: Record<DefenseId, string> = {
     '<rect x="5" y="5" width="22" height="14" rx="7"/><path d="M10 10 H15 M10 14 H15"/><circle cx="21" cy="12" r="1.5"/><path d="M3 25 C6 23 8 23 11 25 C14 27 16 27 19 25 C22 23 24 23 27 25 C28 25.6 29 26 29 26"/><circle cx="26" cy="2.5" r="1"/>',
   ),
 };
+
+/** Icône des améliorations de clic : un curseur de souris. */
+export const CLICK_ICON = icon('<path d="M9 4 L9 25 L14 20 L18 28 L21.5 26.5 L17.5 18.5 L24 18.5 Z"/>');
+
+/** Icône des succès : une médaille. */
+export const MEDAL_ICON = icon('<circle cx="16" cy="19" r="8"/><path d="M11 12 L7 3 H13 L16 10 M21 12 L25 3 H19 L16 10"/><path d="M16 15 L17.3 17.6 L20 18 L18 19.9 L18.5 22.6 L16 21.3 L13.5 22.6 L14 19.9 L12 18 L14.7 17.6 Z"/>');
 
 const tabIcon = (body: string) =>
   `<svg class="tab-svg" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;

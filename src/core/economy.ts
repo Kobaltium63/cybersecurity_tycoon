@@ -3,16 +3,17 @@
  */
 import {
   CLICK_BASE,
-  CLICK_PRODUCTION_SHARE,
   PRICE_GROWTH,
   QUANTITY_MULTIPLIER,
   QUANTITY_STEP_AFTER,
   QUANTITY_THRESHOLDS,
   VISIBILITY_RATIO,
 } from '../data/balance.ts';
+import { ACHIEVEMENT_BONUS } from '../data/achievements.ts';
 import { DEFENSES, type DefenseDef } from '../data/defenses.ts';
 import { prestigeMultiplier } from './prestige.ts';
 import type { GameState } from './state.ts';
+import { clickShare, defenseUpgradeMultiplier } from './upgrades.ts';
 
 /** Prix du prochain exemplaire : prixDepart × 1,15^possédés. */
 export function unitPrice(def: DefenseDef, owned: number): number {
@@ -79,19 +80,29 @@ export function defenseProduction(def: DefenseDef, owned: number): number {
   return def.baseProduction * owned * quantityMultiplier(owned);
 }
 
+/** Production d'une défense dans la partie : bonus de quantité et amélioration compris. */
+export function defenseOutput(state: GameState, def: DefenseDef): number {
+  return defenseProduction(def, state.owned[def.id]) * defenseUpgradeMultiplier(state, def.id);
+}
+
 /** Somme de la production des défenses, sans bonus globaux. */
 export function rawProduction(state: GameState): number {
   let total = 0;
-  for (const def of DEFENSES) total += defenseProduction(def, state.owned[def.id]);
+  for (const def of DEFENSES) total += defenseOutput(state, def);
   return total;
+}
+
+/** Bonus des succès : +1 % de production par succès débloqué. */
+export function achievementMultiplier(state: GameState): number {
+  return 1 + ACHIEVEMENT_BONUS * state.achievements.length;
 }
 
 /**
  * Multiplicateur global de production : bonus de prestige × bonus de succès × bonus temporaires.
- * À l'étape 1, seul le bonus de prestige existe.
+ * Les bonus temporaires arrivent à l'étape 3.
  */
 export function productionMultiplier(state: GameState): number {
-  return prestigeMultiplier(state.platinum);
+  return prestigeMultiplier(state.platinum) * achievementMultiplier(state);
 }
 
 /** Production totale, en mini-canards par seconde. */
@@ -99,9 +110,9 @@ export function productionPerSecond(state: GameState): number {
   return rawProduction(state) * productionMultiplier(state);
 }
 
-/** Valeur d'un clic : 1 × bonus de prestige + 1 % de la production par seconde. */
+/** Valeur d'un clic : 1 × bonus de prestige + 1 % (jusqu'à 5 %) de la production par seconde. */
 export function clickValue(state: GameState): number {
-  return CLICK_BASE * prestigeMultiplier(state.platinum) + CLICK_PRODUCTION_SHARE * productionPerSecond(state);
+  return CLICK_BASE * prestigeMultiplier(state.platinum) + clickShare(state) * productionPerSecond(state);
 }
 
 /** Une défense est visible dès que les gains de la partie atteignent 50 % de son prix de départ. */

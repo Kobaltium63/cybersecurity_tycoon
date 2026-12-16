@@ -27,8 +27,8 @@ export const PRESTIGE_UNLOCK_EARNINGS = 1_000_000_000;
 export const PLATINUM_BONUS = 0.1;
 
 /**
- * Durée maximale prise en compte en une fois pendant que le jeu est ouvert (onglet caché
- * compris). Au-delà, ce seront les règles hors ligne (étape 2).
+ * Garde-fou : durée maximale prise en compte en une fois par la boucle de jeu. Les absences
+ * plus longues passent par les règles hors ligne (core/offline.ts).
  */
 export const MAX_LIVE_STEP_SECONDS = 5 * 60;
 

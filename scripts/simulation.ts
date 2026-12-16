@@ -6,12 +6,18 @@
  * le temps d'attente avant de pouvoir le payer, plus le temps pour qu'il soit remboursé
  * par la production qu'il rapporte, et choisit le plus court. Il regarde aussi l'achat
  * groupé jusqu'au prochain bonus de quantité quand il ne manque que quelques exemplaires.
+ *
+ * Le rythme visé de CLAUDE.md ne compte ni les améliorations ni les succès : c'est le mode
+ * « base ». Le mode « complet » les ajoute, pour suivre l'équilibrage des étapes suivantes.
  */
-import { bulkPrice, defenseProduction, isDefenseUnlocked, nextQuantityThreshold, productionMultiplier, productionPerSecond } from '../src/core/economy.ts';
+import { checkAchievements } from '../src/core/achievements.ts';
+import { bulkPrice, clickValue, defenseProduction, isDefenseUnlocked, nextQuantityThreshold, productionMultiplier, productionPerSecond } from '../src/core/economy.ts';
 import { advance, buy, click } from '../src/core/game.ts';
+import { UPGRADES_BY_PRICE, buyUpgrade, clickShare, defenseUpgradeMultiplier, upgradeStatus } from '../src/core/upgrades.ts';
 import { createInitialState, type GameState } from '../src/core/state.ts';
-import { CLICK_PRODUCTION_SHARE, PRESTIGE_UNLOCK_EARNINGS } from '../src/data/balance.ts';
-import { DEFENSES, type DefenseId } from '../src/data/defenses.ts';
+import { PRESTIGE_UNLOCK_EARNINGS } from '../src/data/balance.ts';
+import { DEFENSES, getDefense, type DefenseId } from '../src/data/defenses.ts';
+import type { UpgradeId } from '../src/data/upgrades.ts';
 import { SIMULATION_PLAYER, SIMULATION_TARGETS, SIMULATION_TOLERANCE, type MilestoneId } from '../src/data/simulation.ts';
 
 export interface SimulationResult {
@@ -24,45 +30,76 @@ export interface SimulationResult {
   duration: number;
 }
 
-interface Plan {
-  id: DefenseId;
-  remaining: number;
+export interface SimulationOptions {
+  /** Le joueur achète aussi les améliorations. */
+  upgrades: boolean;
+  /** Les succès se débloquent et donnent leur bonus. */
+  achievements: boolean;
 }
+
+/** Mode du rythme visé de CLAUDE.md : sans améliorations ni succès. */
+export const BASE_SIMULATION: SimulationOptions = { upgrades: false, achievements: false };
+export const FULL_SIMULATION: SimulationOptions = { upgrades: true, achievements: true };
+
+type Plan = { kind: 'defense'; id: DefenseId; remaining: number } | { kind: 'upgrade'; id: UpgradeId; remaining: number };
 
 function clicksPerSecond(time: number): number {
   const p = SIMULATION_PLAYER;
   return time < p.activeDurationSeconds ? p.activeClicksPerSecond : p.idleClicksPerSecond;
 }
 
-function choosePlan(state: GameState, time: number): Plan | null {
+function choosePlan(state: GameState, time: number, options: SimulationOptions): Plan | null {
   const cps = clicksPerSecond(time);
   const production = productionPerSecond(state);
-  const income = production + cps * (1 + CLICK_PRODUCTION_SHARE * production);
+  const share = clickShare(state);
+  const income = production + cps * clickValue(state);
   const multiplier = productionMultiplier(state);
   let best: Plan | null = null;
   let bestScore = Infinity;
+  const consider = (plan: Plan, price: number, extraIncome: number) => {
+    if (!(extraIncome > 0)) return;
+    const score = Math.max(0, price - state.money) / income + price / extraIncome;
+    if (score < bestScore) {
+      bestScore = score;
+      best = plan;
+    }
+  };
   for (const def of DEFENSES) {
     if (!isDefenseUnlocked(state, def)) continue;
     const owned = state.owned[def.id];
     const counts = [1];
     const toThreshold = nextQuantityThreshold(owned) - owned;
     if (toThreshold > 1 && toThreshold <= SIMULATION_PLAYER.thresholdLookahead) counts.push(toThreshold);
+    const upgradeMultiplier = defenseUpgradeMultiplier(state, def.id);
     for (const count of counts) {
       const price = bulkPrice(def, owned, count);
-      const extra = (defenseProduction(def, owned + count) - defenseProduction(def, owned)) * multiplier;
+      const extra = (defenseProduction(def, owned + count) - defenseProduction(def, owned)) * upgradeMultiplier * multiplier;
       // Chaque mini-canard produit en plus augmente aussi la valeur des clics.
-      const gain = extra * (1 + cps * CLICK_PRODUCTION_SHARE);
-      const score = Math.max(0, price - state.money) / income + price / gain;
-      if (score < bestScore) {
-        bestScore = score;
-        best = { id: def.id, remaining: count };
+      consider({ kind: 'defense', id: def.id, remaining: count }, price, extra * (1 + cps * share));
+    }
+  }
+  if (options.upgrades) {
+    const unlocked = (id: DefenseId) => isDefenseUnlocked(state, getDefense(id));
+    for (const upgrade of UPGRADES_BY_PRICE) {
+      if (upgradeStatus(state, upgrade, unlocked) !== 'available') continue;
+      let extra: number;
+      if (upgrade.kind === 'defense') {
+        const def = getDefense(upgrade.defense);
+        const current = defenseProduction(def, state.owned[def.id]) * defenseUpgradeMultiplier(state, def.id) * multiplier;
+        extra = current * (upgrade.multiplier - 1) * (1 + cps * share);
+      } else {
+        extra = cps * (upgrade.share - share) * production;
       }
+      consider({ kind: 'upgrade', id: upgrade.id, remaining: 1 }, upgrade.price, extra);
     }
   }
   return best;
 }
 
-export function runSimulation(maxDuration: number = SIMULATION_PLAYER.maxDurationSeconds): SimulationResult {
+export function runSimulation(
+  options: SimulationOptions = BASE_SIMULATION,
+  maxDuration: number = SIMULATION_PLAYER.maxDurationSeconds,
+): SimulationResult {
   const state = createInitialState(0);
   const milestones: Partial<Record<MilestoneId, number>> = {};
   const firstPurchase: Partial<Record<DefenseId, number>> = {};
@@ -88,8 +125,14 @@ export function runSimulation(maxDuration: number = SIMULATION_PLAYER.maxDuratio
 
     // Achats : le joueur suit son plan, exemplaire par exemplaire.
     for (;;) {
-      plan ??= choosePlan(state, time);
+      plan ??= choosePlan(state, time, options);
       if (!plan) break;
+      if (plan.kind === 'upgrade') {
+        const unlocked = (id: DefenseId) => isDefenseUnlocked(state, getDefense(id));
+        if (!buyUpgrade(state, plan.id, unlocked)) break;
+        plan = null;
+        continue;
+      }
       const result = buy(state, plan.id, 'x1');
       if (result.bought === 0) break;
       if (firstPurchase[plan.id] === undefined) {
@@ -99,6 +142,7 @@ export function runSimulation(maxDuration: number = SIMULATION_PLAYER.maxDuratio
       plan.remaining -= 1;
       if (plan.remaining <= 0) plan = null;
     }
+    if (options.achievements) checkAchievements(state);
 
     if (targets.every((id) => milestones[id] !== undefined)) break;
   }

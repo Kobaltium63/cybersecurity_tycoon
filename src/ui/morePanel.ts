@@ -16,6 +16,8 @@ export interface MorePanelHandlers {
   reset(): void;
   storageAvailable: boolean;
   version: string;
+  /** Sections ajoutées en tête du panneau (succès, statistiques). */
+  extraSections: HTMLElement[];
 }
 
 let uid = 0;
@@ -143,6 +145,7 @@ export class MorePanel {
       'div',
       { class: 'more' },
       el('div', { class: 'panel-head' }, el('h2', { class: 'panel-title', text: t.more.title })),
+      ...handlers.extraSections,
       settings,
       save,
       exportSection,

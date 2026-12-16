@@ -45,3 +45,38 @@ export function confirmDialog(options: ConfirmOptions): Promise<boolean> {
     cancelButton.focus();
   });
 }
+
+export interface InfoOptions {
+  title: string;
+  lines: string[];
+  button: string;
+}
+
+/** Fenêtre d'information avec un seul bouton (par exemple, le résumé des gains hors ligne). */
+export function infoDialog(options: InfoOptions): Promise<void> {
+  return new Promise((resolve) => {
+    const titleId = `dialog-title-${Math.random().toString(36).slice(2)}`;
+    const button = el('button', { type: 'button', class: 'btn btn-primary', text: options.button });
+    const dialog = el(
+      'dialog',
+      { class: 'dialog', 'aria-labelledby': titleId },
+      el('h2', { id: titleId, class: 'dialog-title', text: options.title }),
+      ...options.lines.map((line) => el('p', { class: 'dialog-text', text: line })),
+      el('div', { class: 'dialog-actions' }, button),
+    );
+    const finish = () => {
+      if (!dialog.isConnected) return;
+      dialog.close();
+      dialog.remove();
+      resolve();
+    };
+    button.addEventListener('click', finish);
+    dialog.addEventListener('cancel', (event) => {
+      event.preventDefault();
+      finish();
+    });
+    document.body.append(dialog);
+    dialog.showModal();
+    button.focus();
+  });
+}
