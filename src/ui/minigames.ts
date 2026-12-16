@@ -16,7 +16,7 @@ import {
 } from '../core/minigames.ts';
 import { MINIGAMES, type AttackKind } from '../data/events.ts';
 import { t } from '../i18n/index.ts';
-import { ALERT_ICON, RANSOM_SYMBOLS, ROBOT_ICON } from './art.ts';
+import { ALERT_ICON, CHECK_SVG, RANSOM_SYMBOLS, ROBOT_ICON } from './art.ts';
 import { el, setText, svgArt } from './dom.ts';
 
 export interface AttackDialogOptions {
@@ -119,7 +119,8 @@ function ddosView(moreTime: boolean, random: Random): GameView {
     resolve({ outcome: game.status === 'success' ? 'success' : 'failure' });
   };
   const loop = (now: number) => {
-    tickDdos(game, (now - last) / 1000);
+    // Un onglet caché ne fait pas perdre de temps : au plus un quart de seconde par image.
+    tickDdos(game, Math.min(0.25, (now - last) / 1000));
     last = now;
     render();
     if (game.status === 'playing') raf = requestAnimationFrame(loop);
@@ -179,17 +180,11 @@ function ransomwareView(moreTime: boolean, random: Random): GameView {
     pad.append(button);
   });
   const memorizeSeconds = minigameSeconds(MINIGAMES.ransomware.memorizeSeconds, moreTime);
-  let timeout = 0;
   let raf = 0;
-  const start = performance.now();
-  const animate = (now: number) => {
-    const ratio = Math.max(0, 1 - (now - start) / (memorizeSeconds * 1000));
-    timerBar.style.transform = `scaleX(${ratio.toFixed(3)})`;
-    if (ratio > 0 && game.status === 'memorize') raf = requestAnimationFrame(animate);
-  };
+  let elapsed = 0;
+  let last = performance.now();
   const toInput = () => {
     if (game.status !== 'memorize') return;
-    window.clearTimeout(timeout);
     cancelAnimationFrame(raf);
     hideRansomwareSequence(game);
     readyButton.hidden = true;
@@ -199,15 +194,22 @@ function ransomwareView(moreTime: boolean, random: Random): GameView {
     showSlots();
     (pad.querySelector('button') as HTMLButtonElement | null)?.focus();
   };
+  const animate = (now: number) => {
+    // Comme pour le DDoS, le temps passé onglet caché ne compte pas.
+    elapsed += Math.min(0.25, (now - last) / 1000);
+    last = now;
+    const ratio = Math.max(0, 1 - elapsed / memorizeSeconds);
+    timerBar.style.transform = `scaleX(${ratio.toFixed(3)})`;
+    if (ratio === 0) toInput();
+    else if (game.status === 'memorize') raf = requestAnimationFrame(animate);
+  };
   readyButton.addEventListener('click', toInput);
-  timeout = window.setTimeout(toInput, memorizeSeconds * 1000);
   raf = requestAnimationFrame(animate);
   showSlots();
   return {
     body: el('div', {}, instruction, timerTrack, slots, readyButton, pad),
     result,
     stop() {
-      window.clearTimeout(timeout);
       cancelAnimationFrame(raf);
     },
   };
@@ -260,6 +262,7 @@ export function runAttackDialog(options: AttackDialogOptions): Promise<AttackOut
       const gain = options.onOutcome(result);
       dialog.dataset['outcome'] = result;
       setText(title.lastChild ?? title, result === 'success' ? t.attacks.successTitle : t.attacks.failureTitle);
+      if (result === 'success') title.firstElementChild?.replaceWith(svgArt(CHECK_SVG));
       const summary = result === 'success' ? t.attacks.successGain(formatAmount(gain)) : t.attacks.failurePenalty;
       const next = el('button', { type: 'button', class: 'btn btn-primary', text: t.attacks.continue });
       next.addEventListener('click', close);
