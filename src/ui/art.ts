@@ -21,6 +21,27 @@ export const DUCK_SVG = `
   <ellipse cx="126" cy="74" rx="8" ry="5" fill="#FF9F1C" opacity="0.35"/>
 </svg>`;
 
+/** Canard doré : plus orangé que le canard principal, avec des étincelles. */
+export const GOLDEN_DUCK_SVG = `
+<svg class="golden-svg" viewBox="0 0 200 180" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="or" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFF3B0"/>
+      <stop offset="0.45" stop-color="#FFC21A"/>
+      <stop offset="1" stop-color="#E08A00"/>
+    </linearGradient>
+  </defs>
+  <path d="M30 98 C22 80 30 68 46 82 C62 95 82 92 102 92 L148 92 C176 92 188 114 180 136 C170 162 132 168 98 168 C60 168 32 158 25 132 C21 117 23 106 30 98 Z" fill="url(#or)"/>
+  <path d="M72 120 C88 104 118 106 128 122 C116 140 86 142 72 120 Z" fill="#D98A00"/>
+  <circle cx="134" cy="62" r="38" fill="url(#or)"/>
+  <path d="M164 64 C178 56 194 60 197 68 C193 77 178 82 162 77 Z" fill="#FF7A1C"/>
+  <circle cx="146" cy="52" r="7" fill="#0A0E1A"/>
+  <circle cx="148.5" cy="49.5" r="2.4" fill="#FFFFFF"/>
+  <path d="M40 30 L44 42 L56 46 L44 50 L40 62 L36 50 L24 46 L36 42 Z" fill="#FFFFFF"/>
+  <path d="M176 112 L179 120 L187 123 L179 126 L176 134 L173 126 L165 123 L173 120 Z" fill="#FFFFFF"/>
+  <path d="M96 12 L98.5 19 L105 21.5 L98.5 24 L96 31 L93.5 24 L87 21.5 L93.5 19 Z" fill="#FFF3B0"/>
+</svg>`;
+
 export const COIN_SVG = `
 <svg class="coin-svg" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
   <path d="M3 12 C2 9 4 8 6 10 C8 11.5 10 11 12 11 L17 11 C21 11 22 14 21 16.5 C20 19.5 16 20 12 20 C7 20 4 18.5 3.3 15.5 C3 14 3 13 3 12 Z" fill="#FFD60A"/>
@@ -81,6 +102,22 @@ export const DEFENSE_ICONS: Record<DefenseId, string> = {
     '<rect x="5" y="5" width="22" height="14" rx="7"/><path d="M10 10 H15 M10 14 H15"/><circle cx="21" cy="12" r="1.5"/><path d="M3 25 C6 23 8 23 11 25 C14 27 16 27 19 25 C22 23 24 23 27 25 C28 25.6 29 26 29 26"/><circle cx="26" cy="2.5" r="1"/>',
   ),
 };
+
+/** Robot du mini-jeu DDoS. */
+export const ROBOT_ICON = icon('<rect x="7" y="10" width="18" height="14" rx="3"/><path d="M16 10 V5 M13 5 H19"/><circle cx="12.5" cy="16" r="1.8"/><circle cx="19.5" cy="16" r="1.8"/><path d="M12 21 H20 M4 15 V19 M28 15 V19"/>');
+
+/** Alerte : un triangle avec un point d'exclamation. */
+export const ALERT_ICON = icon('<path d="M16 4 L29 27 H3 Z"/><path d="M16 12 V19 M16 23 V23.5"/>');
+
+/** Symboles du mini-jeu rançongiciel (dans l'ordre des noms de fr.ts). */
+export const RANSOM_SYMBOLS: readonly string[] = [
+  icon('<rect x="7" y="14" width="18" height="13" rx="2"/><path d="M11 14 V10 C11 7 13.2 5 16 5 C18.8 5 21 7 21 10 V14"/><path d="M16 19 V22"/>'),
+  icon('<circle cx="10" cy="16" r="5"/><path d="M15 16 H28 M24 16 V21 M28 16 V20"/>'),
+  icon('<path d="M16 3 L27 7 V15 C27 22 22 27 16 29 C10 27 5 22 5 15 V7 Z"/>'),
+  icon('<path d="M5 5 H23 L27 9 V27 H5 Z"/><rect x="10" y="5" width="11" height="7"/><rect x="9" y="17" width="14" height="10"/>'),
+  icon('<path d="M9 24 C5 24 3 21 3 18 C3 15 5.5 12.5 9 12.8 C10 8.5 13.5 6 17.5 6 C22.5 6 26 9.8 26 14.5 C28.5 15 30 17 30 19.5 C30 22 28 24 25 24 Z"/>'),
+  icon('<path d="M5 17 C4 13 6 12 9 14 C11 15.5 13 15 16 15 L22 15 C27 15 28.5 19 27.5 22 C26 26 21 27 16 27 C10 27 6 25 5.2 21 C5 19.5 5 18 5 17 Z"/><circle cx="21" cy="9.5" r="5"/><path d="M25.5 9.5 L30 10.5 L26 12.5"/>'),
+];
 
 /** Icône des améliorations de clic : un curseur de souris. */
 export const CLICK_ICON = icon('<path d="M9 4 L9 25 L14 20 L18 28 L21.5 26.5 L17.5 18.5 L24 18.5 Z"/>');
