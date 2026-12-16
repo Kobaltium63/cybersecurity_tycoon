@@ -1,16 +1,31 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { createInitialState, type GameState } from '../../src/core/state.ts';
-import { EXPORT_PREFIX, exportGame, importGame } from '../../src/save/exportCode.ts';
+import { EXPORT_PREFIX, LEGACY_EXPORT_PREFIX, exportGame, importGame } from '../../src/save/exportCode.ts';
 import { migrate } from '../../src/save/migrations.ts';
-import { SAVE_VERSION } from '../../src/save/schema.ts';
-import { parseSave, stringifySave, toSaveData } from '../../src/save/serialize.ts';
+import { protect } from '../../src/save/protection.ts';
+import { LAST_UNPROTECTED_VERSION, SAVE_VERSION } from '../../src/save/schema.ts';
+import { decodeSave, encodeSave, parseLegacySave, stringifySave, toSaveData } from '../../src/save/serialize.ts';
+
+/** Graine fixe pour des tests reproductibles. */
+const fixedRandom = () => 0.4242;
+
+/** Des données (éventuellement fausses) enregistrées comme le ferait le jeu, empreinte comprise. */
+function protectedJson(data: unknown): string {
+  return protect(JSON.stringify(data), fixedRandom);
+}
+
+/** Une sauvegarde enregistrée en clair avant l'étape 5. */
+function legacyJson(data: object): string {
+  return JSON.stringify({ ...data, version: LAST_UNPROTECTED_VERSION });
+}
 
 function sampleState(): GameState {
   const state = createInitialState(1_700_000_000_000);
   state.money = 1234.5678;
   state.runEarnings = 9876.5;
-  state.totalEarnings = 19_876.5;
+  // Trois canards de platine demandent au moins 90 millions de gains cumulés.
+  state.totalEarnings = 100_000_000;
   state.platinum = 3;
   state.owned.stagiaire = 27;
   state.owned.antivirus = 12;
@@ -32,14 +47,14 @@ function sampleState(): GameState {
   state.stats.attacksLost = 1;
   state.stats.contractsCompleted = 5;
   state.stats.prestiges = 2;
-  state.contracts = [{ id: 'dentiste', startedAt: 1_700_000_050_000 }];
+  state.contracts = [{ id: 'boulangerie', startedAt: 1_700_000_050_000 }];
   return state;
 }
 
-describe('sauvegarde JSON', () => {
+describe('sauvegarde', () => {
   it('retrouve exactement la partie', () => {
     const state = sampleState();
-    const result = parseSave(stringifySave(state, 1_700_000_100_000), 0);
+    const result = decodeSave(encodeSave(state, 1_700_000_100_000), 0);
     expect(result.ok).toBe(true);
     if (!result.ok) return;
     expect(result.state).toEqual(state);
@@ -51,16 +66,16 @@ describe('sauvegarde JSON', () => {
   });
 
   it('refuse un JSON cassé', () => {
-    expect(parseSave('{pas du json', 0)).toEqual({ ok: false, error: 'format' });
-    expect(parseSave('[]', 0)).toEqual({ ok: false, error: 'format' });
-    expect(parseSave('null', 0)).toEqual({ ok: false, error: 'format' });
+    expect(decodeSave('{pas du json', 0)).toEqual({ ok: false, error: 'format' });
+    expect(decodeSave('[]', 0)).toEqual({ ok: false, error: 'format' });
+    expect(decodeSave('null', 0)).toEqual({ ok: false, error: 'format' });
   });
 
   it('refuse une version venue du futur ou inconnue', () => {
     const data = toSaveData(sampleState(), 0);
-    expect(parseSave(JSON.stringify({ ...data, version: SAVE_VERSION + 1 }), 0)).toEqual({ ok: false, error: 'version_future' });
-    expect(parseSave(JSON.stringify({ ...data, version: 0 }), 0)).toEqual({ ok: false, error: 'version_inconnue' });
-    expect(parseSave(JSON.stringify({ ...data, version: '1' }), 0)).toEqual({ ok: false, error: 'version_inconnue' });
+    expect(decodeSave(protectedJson({ ...data, version: SAVE_VERSION + 1 }), 0)).toEqual({ ok: false, error: 'version_future' });
+    expect(decodeSave(protectedJson({ ...data, version: 0 }), 0)).toEqual({ ok: false, error: 'version_inconnue' });
+    expect(decodeSave(protectedJson({ ...data, version: '1' }), 0)).toEqual({ ok: false, error: 'version_inconnue' });
   });
 
   it.each([
@@ -84,16 +99,16 @@ describe('sauvegarde JSON', () => {
     ['une liste d’améliorations démesurée', { upgrades: Array.from({ length: 500 }, () => 'clic1') }],
   ])('refuse %s', (_label, patch) => {
     const data = { ...toSaveData(sampleState(), 0), ...patch };
-    expect(parseSave(JSON.stringify(data), 0)).toEqual({ ok: false, error: 'donnees' });
+    expect(decodeSave(protectedJson(data), 0)).toEqual({ ok: false, error: 'donnees' });
   });
 
   it('ignore les défenses inconnues et complète les absentes', () => {
     const data = toSaveData(sampleState(), 0);
-    data.owned = { stagiaire: 4, defenseInventee: 99 };
-    const result = parseSave(JSON.stringify(data), 0);
+    data.owned = { stagiaire: 15, defenseInventee: 99 };
+    const result = decodeSave(protectedJson(data), 0);
     expect(result.ok).toBe(true);
     if (!result.ok) return;
-    expect(result.state.owned.stagiaire).toBe(4);
+    expect(result.state.owned.stagiaire).toBe(15);
     expect(result.state.owned.antivirus).toBe(0);
     expect('defenseInventee' in result.state.owned).toBe(false);
   });
@@ -108,7 +123,7 @@ describe('migrations', () => {
   it('une sauvegarde de l’étape 1 se charge sans perte', () => {
     const json = readFileSync(new URL('../fixtures/save-v1-etape1.json', import.meta.url), 'utf-8');
     const v1 = JSON.parse(json);
-    const result = parseSave(json, 0);
+    const result = decodeSave(json, 0);
     expect(result.ok).toBe(true);
     if (!result.ok) return;
     const { state, savedAt } = result;
@@ -134,7 +149,7 @@ describe('migrations', () => {
   it('une sauvegarde de l’étape 3 se charge sans perte, avec son contrat en cours', () => {
     const json = readFileSync(new URL('../fixtures/save-v3-etape3.json', import.meta.url), 'utf-8');
     const v3 = JSON.parse(json);
-    const result = parseSave(json, 0);
+    const result = decodeSave(json, 0);
     expect(result.ok).toBe(true);
     if (!result.ok) return;
     const { state } = result;
@@ -151,10 +166,85 @@ describe('migrations', () => {
 
   it('un code exporté à l’étape 1 s’importe toujours', () => {
     const json = readFileSync(new URL('../fixtures/save-v1-etape1.json', import.meta.url), 'utf-8');
-    const code = EXPORT_PREFIX + btoa(json);
+    const code = LEGACY_EXPORT_PREFIX + btoa(json);
     const result = importGame(code, 0);
     expect(result.ok).toBe(true);
     if (result.ok) expect(result.state.owned.stagiaire).toBe(12);
+  });
+
+  it('une sauvegarde de l’étape 4, en clair, se charge sans perte puis est protégée', () => {
+    const state = sampleState();
+    const result = decodeSave(legacyJson(toSaveData(state, 1_700_000_100_000)), 0);
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.state).toEqual(state);
+    expect(encodeSave(result.state, 0).startsWith(EXPORT_PREFIX)).toBe(true);
+  });
+
+  it('un code exporté à l’étape 4 s’importe toujours', () => {
+    const state = sampleState();
+    const code = LEGACY_EXPORT_PREFIX + btoa(legacyJson(toSaveData(state, 0)));
+    const result = importGame(code, 0);
+    expect(result.ok).toBe(true);
+    if (result.ok) expect(result.state).toEqual(state);
+  });
+});
+
+describe('protection de la sauvegarde', () => {
+  it('n’est pas lisible en clair', () => {
+    const saved = encodeSave(sampleState(), 0, fixedRandom);
+    const decoded = atob(saved.slice(EXPORT_PREFIX.length));
+    for (const word of ['money', 'stagiaire', 'platinum', '1234', '{"version"']) {
+      expect(saved).not.toContain(word);
+      expect(decoded).not.toContain(word);
+    }
+  });
+
+  it('change d’aspect à chaque enregistrement, mais se relit toujours', () => {
+    const state = sampleState();
+    const a = encodeSave(state, 0, () => 0.1);
+    const b = encodeSave(state, 0, () => 0.9);
+    expect(a).not.toBe(b);
+    expect(decodeSave(a, 0)).toEqual(decodeSave(b, 0));
+  });
+
+  it('refuse une sauvegarde dont un seul caractère a été changé', () => {
+    const saved = encodeSave(sampleState(), 0, fixedRandom);
+    const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+    const start = EXPORT_PREFIX.length + 8;
+    for (let i = start; i < saved.length - 4; i += 7) {
+      const char = saved[i] ?? 'A';
+      const other = alphabet[(alphabet.indexOf(char) + 1) % alphabet.length] ?? 'A';
+      const edited = saved.slice(0, i) + other + saved.slice(i + 1);
+      expect(decodeSave(edited, 0)).toEqual({ ok: false, error: 'modifiee' });
+    }
+  });
+
+  it('refuse un chiffre modifié sans refaire l’empreinte', () => {
+    // On change un chiffre du solde directement dans le texte brouillé : le brouillage
+    // garde la position des caractères, mais l'empreinte ne correspond plus.
+    const state = sampleState();
+    const json = stringifySave(state, 0);
+    const saved = encodeSave(state, 0, fixedRandom);
+    const bytes = Uint8Array.from(atob(saved.slice(EXPORT_PREFIX.length)), (c) => c.charCodeAt(0));
+    const position = 4 + 14 + json.indexOf('"money":1234') + '"money":'.length;
+    bytes[position] = (bytes[position] ?? 0) ^ ('1'.charCodeAt(0) ^ '9'.charCodeAt(0));
+    const edited = EXPORT_PREFIX + btoa(String.fromCharCode(...bytes));
+    expect(decodeSave(edited, 0)).toEqual({ ok: false, error: 'modifiee' });
+  });
+
+  it('refuse une sauvegarde récente réécrite en clair', () => {
+    const data = toSaveData(sampleState(), 0);
+    expect(decodeSave(JSON.stringify(data), 0)).toEqual({ ok: false, error: 'modifiee' });
+    expect(parseLegacySave(JSON.stringify({ ...data, version: SAVE_VERSION }), 0)).toEqual({ ok: false, error: 'modifiee' });
+    const code = LEGACY_EXPORT_PREFIX + btoa(JSON.stringify(data));
+    expect(importGame(code, 0)).toEqual({ ok: false, error: 'modifiee' });
+  });
+
+  it('refuse une sauvegarde aux chiffres impossibles, même bien protégée', () => {
+    const data = { ...toSaveData(sampleState(), 0), money: 1e15, runEarnings: 1e15, totalEarnings: 1e15 };
+    expect(decodeSave(protectedJson(data), 0)).toEqual({ ok: false, error: 'incoherente' });
+    expect(decodeSave(legacyJson(data), 0)).toEqual({ ok: false, error: 'incoherente' });
   });
 });
 
@@ -178,14 +268,16 @@ describe('export et import', () => {
     expect(importGame('', 0)).toEqual({ ok: false, error: 'vide' });
     expect(importGame('bonjour', 0)).toEqual({ ok: false, error: 'format' });
     expect(importGame(`${EXPORT_PREFIX}%%%`, 0)).toEqual({ ok: false, error: 'format' });
-    expect(importGame(`${EXPORT_PREFIX}${btoa('{"version":1}')}`, 0)).toEqual({ ok: false, error: 'donnees' });
+    expect(importGame(`${EXPORT_PREFIX}${btoa('{"version":1}')}`, 0)).toEqual({ ok: false, error: 'format' });
+    expect(importGame(protectedJson({ version: 1 }), 0)).toEqual({ ok: false, error: 'donnees' });
+    expect(importGame(`${LEGACY_EXPORT_PREFIX}${btoa('{"version":1}')}`, 0)).toEqual({ ok: false, error: 'donnees' });
     expect(importGame(EXPORT_PREFIX + 'A'.repeat(30_000), 0)).toEqual({ ok: false, error: 'trop_long' });
   });
 
   it('gère les caractères non ASCII sans erreur', () => {
-    const json = JSON.stringify({ ...toSaveData(sampleState(), 0), note: 'canard élégant' });
-    const bytes = new TextEncoder().encode(json);
-    const code = EXPORT_PREFIX + btoa(String.fromCharCode(...bytes));
-    expect(importGame(code, 0).ok).toBe(true);
+    const data = { ...toSaveData(sampleState(), 0), note: 'canard élégant' };
+    expect(importGame(protectedJson(data), 0).ok).toBe(true);
+    const bytes = new TextEncoder().encode(legacyJson(data));
+    expect(importGame(LEGACY_EXPORT_PREFIX + btoa(String.fromCharCode(...bytes)), 0).ok).toBe(true);
   });
 });

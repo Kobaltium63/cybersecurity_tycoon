@@ -21,7 +21,7 @@ import { getDefense, type DefenseId } from '../data/defenses.ts';
 import { getUpgrade, type UpgradeId } from '../data/upgrades.ts';
 import { t } from '../i18n/index.ts';
 import { exportGame, importGame } from '../save/exportCode.ts';
-import { parseSave, stringifySave } from '../save/serialize.ts';
+import { decodeSave, encodeSave } from '../save/serialize.ts';
 import { createSaveStorage } from '../save/storage.ts';
 import { COIN_SVG, DUCK_SVG, GARAGE_SVG, OFFICE_SVG, PLATINUM_SVG, TAB_ICONS, TOWER_SVG, WORLD_SVG } from './art.ts';
 import { ContractsPanel } from './contractsPanel.ts';
@@ -58,13 +58,16 @@ export function startApp(root: HTMLElement): void {
   let absenceOnLoad: AbsenceReport | null = null;
   const saved = storage.read();
   if (saved !== null) {
-    const loaded = parseSave(saved, now());
+    const loaded = decodeSave(saved, now());
     if (loaded.ok) {
       state = loaded.state;
       absenceOnLoad = applyAbsence(state, loaded.savedAt, now(), 'closed');
     } else {
+      // La sauvegarde refusée est gardée de côté, puis une nouvelle partie commence.
       storage.keepBroken(saved);
-      notices.push(t.storage.brokenSave);
+      notices.push(
+        loaded.error === 'modifiee' ? t.storage.tamperedSave : loaded.error === 'incoherente' ? t.storage.impossibleSave : t.storage.brokenSave,
+      );
     }
   }
   if (!storage.available) notices.push(t.storage.unavailable);
@@ -188,7 +191,7 @@ export function startApp(root: HTMLElement): void {
   let lastSave: Date | null = null;
   const saveGame = (): boolean => {
     if (!storage.available) return false;
-    const ok = storage.write(stringifySave(state, now()));
+    const ok = storage.write(encodeSave(state, now()));
     if (ok) {
       lastSave = new Date();
       morePanel.showSavedAt(lastSave);

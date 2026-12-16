@@ -501,6 +501,9 @@ export const fr = {
       version_inconnue: 'Ce code vient d’une version inconnue du jeu.',
       version_future: 'Ce code vient d’une version plus récente du jeu. Recharge la page pour mettre le jeu à jour.',
       donnees: 'Ce code est abîmé : certaines valeurs sont impossibles. Ta partie n’a pas été modifiée.',
+      modifiee: 'Ce code a été modifié ou abîmé : il est refusé. Ta partie n’a pas été modifiée.',
+      incoherente:
+        'Ce code contient des chiffres impossibles (par exemple plus de gains que ta production ne le permet). Il est refusé et ta partie n’a pas été modifiée.',
     },
     resetTitle: 'Tout recommencer',
     resetHelp: 'Efface complètement la partie, canards de platine compris.',
@@ -520,6 +523,10 @@ export const fr = {
     unavailable:
       'Ton navigateur bloque la sauvegarde : ta partie sera perdue en fermant la page. Utilise l’export dans « Plus » pour la garder.',
     brokenSave: 'Ta sauvegarde était illisible : une nouvelle partie commence. Une copie de l’ancienne a été gardée.',
+    tamperedSave:
+      'Ta sauvegarde a été modifiée en dehors du jeu : elle est refusée et une nouvelle partie commence. Une copie de l’ancienne a été gardée.',
+    impossibleSave:
+      'Ta sauvegarde contient des chiffres impossibles : elle est refusée et une nouvelle partie commence. Une copie de l’ancienne a été gardée.',
     close: 'Fermer',
   },
 };

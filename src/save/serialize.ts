@@ -10,13 +10,19 @@ import { isContractId } from '../data/contracts.ts';
 import { DEFENSE_IDS, type DefenseId } from '../data/defenses.ts';
 import { PERK_CONTRACT_SLOTS } from '../data/prestige.ts';
 import { isUpgradeId, type UpgradeId } from '../data/upgrades.ts';
+import { findImpossibleValues } from '../core/integrity.ts';
 import { migrate } from './migrations.ts';
-import { SAVE_VERSION, type SaveData } from './schema.ts';
+import { PROTECTED_PREFIX, protect, unprotect } from './protection.ts';
+import { LAST_UNPROTECTED_VERSION, SAVE_VERSION, type SaveData } from './schema.ts';
 
 /** Plus grand montant accepté : au-delà, la sauvegarde est considérée comme invalide. */
 const MAX_AMOUNT = 1e300;
 
-export type LoadError = 'format' | 'version_inconnue' | 'version_future' | 'donnees';
+/**
+ * Raisons d'un refus : texte illisible, version inconnue ou future, données mal formées,
+ * sauvegarde modifiée à la main (empreinte fausse) ou valeurs impossibles.
+ */
+export type LoadError = 'format' | 'version_inconnue' | 'version_future' | 'donnees' | 'modifiee' | 'incoherente';
 export type LoadResult = { ok: true; state: GameState; savedAt: number } | { ok: false; error: LoadError };
 
 export function toSaveData(state: GameState, now: number): SaveData {
@@ -77,7 +83,7 @@ export function fromSaveData(raw: unknown, now: number): LoadResult {
   const state = createInitialState(now);
   state.money = money;
   state.runEarnings = runEarnings;
-  state.totalEarnings = Math.max(totalEarnings, runEarnings);
+  state.totalEarnings = totalEarnings;
   state.platinum = platinum;
 
   for (const id of DEFENSE_IDS) {
@@ -115,20 +121,53 @@ export function fromSaveData(raw: unknown, now: number): LoadResult {
   const autoBuyIds = unique(autoBuy.filter((id): id is DefenseId => (DEFENSE_IDS as readonly string[]).includes(id)));
   state.settings = { reduceEffects, buyMode: buyMode as BuyMode, moreTime, autoBuy: autoBuyIds };
 
+  // Dernier filet : des chiffres qu'aucune vraie partie ne peut atteindre.
+  if (findImpossibleValues(state, savedAt).length > 0) return { ok: false, error: 'incoherente' };
+
   return { ok: true, state, savedAt };
 }
 
-/** Lit une sauvegarde au format JSON. */
-export function parseSave(json: string, now: number): LoadResult {
+/**
+ * Lit une sauvegarde en clair, enregistrée avant l'étape 5. Seules les versions d'avant la
+ * protection sont acceptées en clair : une version plus récente a été modifiée à la main.
+ */
+export function parseLegacySave(json: string, now: number): LoadResult {
   let raw: unknown;
   try {
     raw = JSON.parse(json);
   } catch {
     return { ok: false, error: 'format' };
   }
+  if (isRecord(raw)) {
+    const version = raw['version'];
+    if (typeof version === 'number' && version > LAST_UNPROTECTED_VERSION) return { ok: false, error: 'modifiee' };
+  }
   return fromSaveData(raw, now);
 }
 
+/** JSON de la sauvegarde, en clair (avant brouillage). */
 export function stringifySave(state: GameState, now: number): string {
   return JSON.stringify(toSaveData(state, now));
+}
+
+/** Sauvegarde protégée : brouillée et munie d'une empreinte de contrôle. */
+export function encodeSave(state: GameState, now: number, random: () => number = Math.random): string {
+  return protect(stringifySave(state, now), random);
+}
+
+/**
+ * Lit une sauvegarde du navigateur : protégée (étape 5 et suivantes) ou en clair (avant).
+ * Ne modifie rien : l'appelant ne remplace la partie que si tout va bien.
+ */
+export function decodeSave(text: string, now: number): LoadResult {
+  if (!text.startsWith(PROTECTED_PREFIX)) return parseLegacySave(text, now);
+  const opened = unprotect(text);
+  if (!opened.ok) return { ok: false, error: opened.error };
+  let raw: unknown;
+  try {
+    raw = JSON.parse(opened.json);
+  } catch {
+    return { ok: false, error: 'modifiee' };
+  }
+  return fromSaveData(raw, now);
 }
