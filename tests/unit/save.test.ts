@@ -1,0 +1,113 @@
+import { describe, expect, it } from 'vitest';
+import { createInitialState, type GameState } from '../../src/core/state.ts';
+import { EXPORT_PREFIX, exportGame, importGame } from '../../src/save/exportCode.ts';
+import { migrate } from '../../src/save/migrations.ts';
+import { SAVE_VERSION } from '../../src/save/schema.ts';
+import { parseSave, stringifySave, toSaveData } from '../../src/save/serialize.ts';
+
+function sampleState(): GameState {
+  const state = createInitialState(1_700_000_000_000);
+  state.money = 1234.5678;
+  state.runEarnings = 9876.5;
+  state.totalEarnings = 19_876.5;
+  state.platinum = 3;
+  state.owned.stagiaire = 27;
+  state.owned.antivirus = 12;
+  state.owned.pareFeu = 1;
+  state.stats.clicks = 420;
+  state.stats.clickEarnings = 512.25;
+  state.settings = { reduceEffects: true, buyMode: 'x10' };
+  return state;
+}
+
+describe('sauvegarde JSON', () => {
+  it('retrouve exactement la partie', () => {
+    const state = sampleState();
+    const result = parseSave(stringifySave(state, 1_700_000_100_000), 0);
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.state).toEqual(state);
+    expect(result.savedAt).toBe(1_700_000_100_000);
+  });
+
+  it('contient un numéro de version', () => {
+    expect(toSaveData(sampleState(), 0).version).toBe(SAVE_VERSION);
+  });
+
+  it('refuse un JSON cassé', () => {
+    expect(parseSave('{pas du json', 0)).toEqual({ ok: false, error: 'format' });
+    expect(parseSave('[]', 0)).toEqual({ ok: false, error: 'format' });
+    expect(parseSave('null', 0)).toEqual({ ok: false, error: 'format' });
+  });
+
+  it('refuse une version venue du futur ou inconnue', () => {
+    const data = toSaveData(sampleState(), 0);
+    expect(parseSave(JSON.stringify({ ...data, version: SAVE_VERSION + 1 }), 0)).toEqual({ ok: false, error: 'version_future' });
+    expect(parseSave(JSON.stringify({ ...data, version: 0 }), 0)).toEqual({ ok: false, error: 'version_inconnue' });
+    expect(parseSave(JSON.stringify({ ...data, version: '1' }), 0)).toEqual({ ok: false, error: 'version_inconnue' });
+  });
+
+  it.each([
+    ['un montant négatif', { money: -5 }],
+    ['un montant infini', { money: 'Infinity' }],
+    ['un texte à la place d’un nombre', { runEarnings: '<img src=x onerror=alert(1)>' }],
+    ['un nombre d’exemplaires à virgule', { owned: { stagiaire: 1.5 } }],
+    ['un nombre d’exemplaires énorme', { owned: { stagiaire: 1e9 } }],
+    ['un mode d’achat inconnu', { settings: { reduceEffects: false, buyMode: 'x1000' } }],
+    ['un réglage qui n’est pas un booléen', { settings: { reduceEffects: 'oui', buyMode: 'x1' } }],
+    ['des statistiques absentes', { stats: null }],
+  ])('refuse %s', (_label, patch) => {
+    const data = { ...toSaveData(sampleState(), 0), ...patch };
+    expect(parseSave(JSON.stringify(data), 0)).toEqual({ ok: false, error: 'donnees' });
+  });
+
+  it('ignore les défenses inconnues et complète les absentes', () => {
+    const data = toSaveData(sampleState(), 0);
+    data.owned = { stagiaire: 4, defenseInventee: 99 };
+    const result = parseSave(JSON.stringify(data), 0);
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.state.owned.stagiaire).toBe(4);
+    expect(result.state.owned.antivirus).toBe(0);
+    expect('defenseInventee' in result.state.owned).toBe(false);
+  });
+});
+
+describe('migrations', () => {
+  it('laisse passer une sauvegarde au format actuel', () => {
+    const data = { version: SAVE_VERSION, money: 1 };
+    expect(migrate(data)).toEqual({ ok: true, data });
+  });
+});
+
+describe('export et import', () => {
+  it('un code exporté se réimporte à l’identique', () => {
+    const state = sampleState();
+    const code = exportGame(state, 42);
+    expect(code.startsWith(EXPORT_PREFIX)).toBe(true);
+    const result = importGame(code, 0);
+    expect(result.ok).toBe(true);
+    if (result.ok) expect(result.state).toEqual(state);
+  });
+
+  it('accepte les espaces et retours à la ligne autour du code', () => {
+    const code = exportGame(sampleState(), 42);
+    const spaced = `  ${code.slice(0, 20)}\n${code.slice(20)}  `;
+    expect(importGame(spaced, 0).ok).toBe(true);
+  });
+
+  it('refuse clairement un code invalide', () => {
+    expect(importGame('', 0)).toEqual({ ok: false, error: 'vide' });
+    expect(importGame('bonjour', 0)).toEqual({ ok: false, error: 'format' });
+    expect(importGame(`${EXPORT_PREFIX}%%%`, 0)).toEqual({ ok: false, error: 'format' });
+    expect(importGame(`${EXPORT_PREFIX}${btoa('{"version":1}')}`, 0)).toEqual({ ok: false, error: 'donnees' });
+    expect(importGame(EXPORT_PREFIX + 'A'.repeat(30_000), 0)).toEqual({ ok: false, error: 'trop_long' });
+  });
+
+  it('gère les caractères non ASCII sans erreur', () => {
+    const json = JSON.stringify({ ...toSaveData(sampleState(), 0), note: 'canard élégant' });
+    const bytes = new TextEncoder().encode(json);
+    const code = EXPORT_PREFIX + btoa(String.fromCharCode(...bytes));
+    expect(importGame(code, 0).ok).toBe(true);
+  });
+});
