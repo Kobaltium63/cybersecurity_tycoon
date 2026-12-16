@@ -1,0 +1,50 @@
+/**
+ * npm run simulate : affiche le rythme de la simulation comparé au rythme visé.
+ * Sort avec une erreur si une étape s'écarte de plus de 15 %.
+ */
+import { formatAmount, formatRate } from '../src/core/format.ts';
+import { productionPerSecond } from '../src/core/economy.ts';
+import { SIMULATION_TOLERANCE } from '../src/data/simulation.ts';
+import { compareWithTargets, runSimulation } from './simulation.ts';
+
+const LABELS: Record<string, string> = {
+  antivirus: 'Antivirus',
+  pareFeu: 'Pare-feu',
+  analysteSoc: 'Analyste SOC',
+  pentester: 'Pentester',
+  honeypot: 'Honeypot',
+  iaDetection: 'IA de détection',
+  prestige: 'Premier prestige disponible',
+  datacenter: 'Datacenter sous-marin',
+};
+
+function duration(seconds: number | undefined): string {
+  if (seconds === undefined) return 'jamais';
+  const total = Math.round(seconds);
+  const h = Math.floor(total / 3600);
+  const m = Math.floor((total % 3600) / 60);
+  const s = total % 60;
+  return h > 0 ? `${h} h ${String(m).padStart(2, '0')} min` : `${m} min ${String(s).padStart(2, '0')} s`;
+}
+
+const started = performance.now();
+const result = runSimulation();
+const rows = compareWithTargets(result);
+
+console.log('Simulation : 3 clics/s pendant 30 min, puis 1 clic toutes les 2 s, achats au mieux.\n');
+console.log(`${'Moment'.padEnd(30)}${'Visé'.padEnd(16)}${'Simulé'.padEnd(16)}Écart`);
+for (const row of rows) {
+  const gap = row.gap === undefined ? '—' : `${row.gap >= 0 ? '+' : ''}${(row.gap * 100).toFixed(1).replace('.', ',')} %`;
+  const mark = row.withinTolerance ? 'ok' : 'HORS TOLÉRANCE';
+  console.log(`${(LABELS[row.id] ?? row.id).padEnd(30)}${duration(row.target).padEnd(16)}${duration(row.actual).padEnd(16)}${gap.padEnd(10)}${mark}`);
+}
+const owned = Object.entries(result.state.owned).map(([id, n]) => `${id} ${n}`).join(', ');
+console.log(`\nFin à ${duration(result.duration)} : ${formatAmount(result.state.totalEarnings)} gagnés, ${formatRate(productionPerSecond(result.state))}/s.`);
+console.log(`Défenses : ${owned}.`);
+console.log(`Calculé en ${Math.round(performance.now() - started)} ms.`);
+
+const failed = rows.filter((row) => !row.withinTolerance);
+if (failed.length > 0) {
+  console.error(`\n${failed.length} étape(s) à plus de ${SIMULATION_TOLERANCE * 100} % du rythme visé.`);
+  process.exitCode = 1;
+}
