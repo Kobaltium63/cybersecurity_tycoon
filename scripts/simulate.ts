@@ -5,7 +5,7 @@
 import { formatAmount, formatRate } from '../src/core/format.ts';
 import { productionPerSecond } from '../src/core/economy.ts';
 import { SIMULATION_TOLERANCE } from '../src/data/simulation.ts';
-import { compareWithTargets, runSimulation } from './simulation.ts';
+import { BASE_SIMULATION, FULL_SIMULATION, compareWithTargets, runSimulation } from './simulation.ts';
 
 const LABELS: Record<string, string> = {
   antivirus: 'Antivirus',
@@ -28,10 +28,11 @@ function duration(seconds: number | undefined): string {
 }
 
 const started = performance.now();
-const result = runSimulation();
+const result = runSimulation(BASE_SIMULATION);
 const rows = compareWithTargets(result);
 
-console.log('Simulation : 3 clics/s pendant 30 min, puis 1 clic toutes les 2 s, achats au mieux.\n');
+console.log('Simulation : 3 clics/s pendant 30 min, puis 1 clic toutes les 2 s, achats au mieux.');
+console.log('Mode de base, comme le rythme visé : sans améliorations ni succès.\n');
 console.log(`${'Moment'.padEnd(30)}${'Visé'.padEnd(16)}${'Simulé'.padEnd(16)}Écart`);
 for (const row of rows) {
   const gap = row.gap === undefined ? '—' : `${row.gap >= 0 ? '+' : ''}${(row.gap * 100).toFixed(1).replace('.', ',')} %`;
@@ -41,7 +42,15 @@ for (const row of rows) {
 const owned = Object.entries(result.state.owned).map(([id, n]) => `${id} ${n}`).join(', ');
 console.log(`\nFin à ${duration(result.duration)} : ${formatAmount(result.state.totalEarnings)} gagnés, ${formatRate(productionPerSecond(result.state))}/s.`);
 console.log(`Défenses : ${owned}.`);
-console.log(`Calculé en ${Math.round(performance.now() - started)} ms.`);
+
+// Pour information : la même partie avec les améliorations et les succès.
+const full = runSimulation(FULL_SIMULATION);
+console.log('\nMode complet (améliorations et succès), pour information :');
+for (const row of compareWithTargets(full)) {
+  console.log(`${(LABELS[row.id] ?? row.id).padEnd(30)}${duration(row.actual)}`);
+}
+console.log(`Succès débloqués : ${full.state.achievements.length}, améliorations : ${full.state.upgrades.length}.`);
+console.log(`\nCalculé en ${Math.round(performance.now() - started)} ms.`);
 
 const failed = rows.filter((row) => !row.withinTolerance);
 if (failed.length > 0) {
