@@ -23,7 +23,7 @@ async function seed(page: Page, random?: number) {
       if (rewind > 0 && stored) {
         const data = JSON.parse(stored);
         data.savedAt -= rewind;
-        if (data.contract) data.contract.startedAt -= rewind;
+        for (const contract of data.contracts ?? []) contract.startedAt -= rewind;
         localStorage.setItem(key, JSON.stringify(data));
         sessionStorage.removeItem('rewind');
       }
