@@ -1,0 +1,96 @@
+/**
+ * Dessins SVG originaux du jeu : le canard, la mini-icône de monnaie, les icônes des
+ * défenses et des onglets, et le décor du garage. Aucun emoji, logo ou personnage existant.
+ */
+import type { DefenseId } from '../data/defenses.ts';
+
+export const DUCK_SVG = `
+<svg class="duck-svg" viewBox="0 0 200 180" xmlns="http://www.w3.org/2000/svg">
+  <ellipse cx="100" cy="170" rx="70" ry="7" fill="#000" opacity="0.35"/>
+  <path d="M30 98 C22 80 30 68 46 82 C62 95 82 92 102 92 L148 92 C176 92 188 114 180 136 C170 162 132 168 98 168 C60 168 32 158 25 132 C21 117 23 106 30 98 Z" fill="#FFD60A"/>
+  <path d="M40 132 C52 152 80 160 112 158 C140 156 164 148 174 132 C168 154 138 164 104 164 C70 164 46 154 40 132 Z" fill="#E0B000"/>
+  <path d="M48 104 C60 110 74 110 86 106" stroke="#FFF1A8" stroke-width="6" stroke-linecap="round" fill="none" opacity="0.8"/>
+  <path d="M72 120 C88 104 118 106 128 122 C116 140 86 142 72 120 Z" fill="#E8BC00"/>
+  <path d="M82 121 C94 113 110 114 118 122" stroke="#C99A00" stroke-width="3" stroke-linecap="round" fill="none"/>
+  <circle cx="134" cy="62" r="38" fill="#FFD60A"/>
+  <path d="M106 40 C116 28 134 24 148 30" stroke="#FFF1A8" stroke-width="6" stroke-linecap="round" fill="none" opacity="0.8"/>
+  <path d="M164 64 C178 56 194 60 197 68 C193 77 178 82 162 77 Z" fill="#FF9F1C"/>
+  <path d="M164 72 C176 73 188 72 196 69" stroke="#D97800" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+  <circle cx="146" cy="52" r="7" fill="#0A0E1A"/>
+  <circle cx="148.5" cy="49.5" r="2.4" fill="#FFFFFF"/>
+  <ellipse cx="126" cy="74" rx="8" ry="5" fill="#FF9F1C" opacity="0.35"/>
+</svg>`;
+
+export const COIN_SVG = `
+<svg class="coin-svg" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+  <path d="M3 12 C2 9 4 8 6 10 C8 11.5 10 11 12 11 L17 11 C21 11 22 14 21 16.5 C20 19.5 16 20 12 20 C7 20 4 18.5 3.3 15.5 C3 14 3 13 3 12 Z" fill="#FFD60A"/>
+  <circle cx="16" cy="7" r="4.6" fill="#FFD60A"/>
+  <path d="M19.8 7.2 L23 7.8 L20 9.6 Z" fill="#FF9F1C"/>
+  <circle cx="17.2" cy="6" r="1" fill="#0A0E1A"/>
+</svg>`;
+
+export const LOCK_SVG = `
+<svg class="lock-svg" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <rect x="5" y="11" width="14" height="10" rx="2"/>
+  <path d="M8 11 V8 C8 5.5 9.8 4 12 4 C14.2 4 16 5.5 16 8 V11"/>
+</svg>`;
+
+const icon = (body: string) =>
+  `<svg class="icon-svg" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
+
+export const DEFENSE_ICONS: Record<DefenseId, string> = {
+  stagiaire: icon(
+    '<circle cx="16" cy="10" r="5"/><path d="M6 28 C6 20 11 18 16 18 C21 18 26 20 26 28"/><rect x="12" y="21" width="8" height="4.5" rx="1"/>',
+  ),
+  antivirus: icon(
+    '<path d="M16 3 L27 7 V15 C27 22 22 27 16 29 C10 27 5 22 5 15 V7 Z"/><path d="M11 16 L15 20 L21 12"/>',
+  ),
+  pareFeu: icon(
+    '<rect x="4" y="8" width="24" height="18" rx="1"/><path d="M4 14 H28 M4 20 H28 M12 8 V14 M20 8 V14 M8 14 V20 M16 14 V20 M24 14 V20 M12 20 V26 M20 20 V26"/>',
+  ),
+  analysteSoc: icon(
+    '<rect x="3" y="5" width="26" height="17" rx="2"/><path d="M12 27 H20 M16 22 V27"/><path d="M7 14 H11 L13 9 L16 18 L18 12 L20 14 H25"/>',
+  ),
+  pentester: icon(
+    '<circle cx="13" cy="13" r="8"/><path d="M19 19 L28 28"/><circle cx="13" cy="11.5" r="2"/><path d="M13 13.5 V16.5"/>',
+  ),
+  honeypot: icon(
+    '<rect x="8" y="5" width="16" height="4" rx="1"/><path d="M9 9 H23 C25 12 26 16 26 20 C26 25 22 28 16 28 C10 28 6 25 6 20 C6 16 7 12 9 9 Z"/><path d="M14 9 V13 C14 15 12 15 12 13"/><path d="M10 19 H22"/>',
+  ),
+  iaDetection: icon(
+    '<rect x="8" y="8" width="16" height="16" rx="2"/><path d="M12 4 V8 M16 4 V8 M20 4 V8 M12 24 V28 M16 24 V28 M20 24 V28 M4 12 H8 M4 16 H8 M4 20 H8 M24 12 H28 M24 16 H28 M24 20 H28"/><path d="M11 16 C13 13 19 13 21 16 C19 19 13 19 11 16 Z"/><circle cx="16" cy="16" r="1.2"/>',
+  ),
+  datacenter: icon(
+    '<rect x="5" y="5" width="22" height="14" rx="7"/><path d="M10 10 H15 M10 14 H15"/><circle cx="21" cy="12" r="1.5"/><path d="M3 25 C6 23 8 23 11 25 C14 27 16 27 19 25 C22 23 24 23 27 25 C28 25.6 29 26 29 26"/><circle cx="26" cy="2.5" r="1"/>',
+  ),
+};
+
+const tabIcon = (body: string) =>
+  `<svg class="tab-svg" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
+
+export const TAB_ICONS = {
+  defenses: tabIcon('<path d="M12 2.5 L20 5.5 V11.5 C20 16.5 16.5 20 12 21.5 C7.5 20 4 16.5 4 11.5 V5.5 Z"/>'),
+  upgrades: tabIcon('<circle cx="12" cy="12" r="9"/><path d="M12 16.5 V8 M8 11.5 L12 7.5 L16 11.5"/>'),
+  contracts: tabIcon('<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4 V2.5 H15 V4 M8.5 10 H15.5 M8.5 14 H15.5 M8.5 18 H12.5"/>'),
+  prestige: tabIcon('<path d="M12 3 L20 9.5 L12 21 L4 9.5 Z"/><path d="M4 9.5 H20 M9 9.5 L12 21 L15 9.5 M8.5 4 L9 9.5 M15.5 4 L15 9.5"/>'),
+  more: tabIcon('<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>'),
+} as const;
+
+/** Décor du garage, derrière le canard : porte de garage, établi et vieux PC. */
+export const GARAGE_SVG = `
+<svg class="decor-svg" viewBox="0 0 400 300" preserveAspectRatio="xMidYMax meet" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#22E6FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <g opacity="0.22">
+    <path d="M60 260 V70 L200 30 L340 70 V260"/>
+    <path d="M90 260 V96 H310 V260"/>
+    <path d="M90 124 H310 M90 152 H310 M90 180 H310 M90 208 H310 M90 236 H310"/>
+  </g>
+  <g opacity="0.3">
+    <path d="M8 262 H392"/>
+    <rect x="300" y="186" width="70" height="46" rx="6"/>
+    <rect x="309" y="194" width="52" height="30" rx="3"/>
+    <path d="M318 232 L312 248 H358 L352 232"/>
+    <path d="M318 206 H330 M318 214 H344" stroke="#3DFFA2"/>
+    <path d="M24 248 H86 M30 248 V262 M80 248 V262"/>
+    <rect x="34" y="230" width="20" height="18" rx="2"/>
+  </g>
+</svg>`;

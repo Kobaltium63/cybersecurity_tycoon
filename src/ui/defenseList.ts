@@ -1,0 +1,176 @@
+/**
+ * Liste des défenses : cartes construites une seule fois, puis mises à jour seulement
+ * quand une valeur affichée change.
+ */
+import {
+  defenseProduction,
+  isDefenseUnlocked,
+  nextQuantityThreshold,
+  previousQuantityThreshold,
+  productionMultiplier,
+  quantityMultiplier,
+} from '../core/economy.ts';
+import { formatAmount, formatPrice, formatRate } from '../core/format.ts';
+import { nextLockedDefense, purchaseQuote } from '../core/game.ts';
+import { BUY_MODES, type BuyMode, type GameState } from '../core/state.ts';
+import { DEFENSES, type DefenseDef, type DefenseId } from '../data/defenses.ts';
+import { t } from '../i18n/index.ts';
+import { COIN_SVG, DEFENSE_ICONS, LOCK_SVG } from './art.ts';
+import { el, setAttr, setText, svgArt, toggleClass } from './dom.ts';
+
+type CardMode = 'hidden' | 'locked' | 'unlocked';
+
+interface Card {
+  def: DefenseDef;
+  root: HTMLElement;
+  name: HTMLElement;
+  detail: HTMLElement;
+  description: HTMLElement;
+  owned: HTMLElement;
+  production: HTMLElement;
+  bonus: HTMLElement;
+  next: HTMLElement;
+  progress: HTMLElement;
+  buyButton: HTMLButtonElement;
+  buyLabel: HTMLElement;
+  buyPrice: HTMLElement;
+  mode: CardMode | null;
+}
+
+export interface DefenseListHandlers {
+  onBuy(id: DefenseId, card: HTMLElement): void;
+  onBuyModeChange(mode: BuyMode): void;
+}
+
+export class DefenseList {
+  readonly element: HTMLElement;
+  private readonly cards: Card[];
+  private readonly modeButtons = new Map<BuyMode, HTMLButtonElement>();
+
+  constructor(handlers: DefenseListHandlers) {
+    const modeGroup = el('div', { class: 'buy-modes', role: 'group', 'aria-label': t.buyMode.label });
+    for (const mode of BUY_MODES) {
+      const button = el('button', { type: 'button', class: 'buy-mode', 'aria-pressed': 'false', text: t.buyMode[mode] });
+      button.addEventListener('click', () => handlers.onBuyModeChange(mode));
+      this.modeButtons.set(mode, button);
+      modeGroup.append(button);
+    }
+
+    this.cards = DEFENSES.map((def) => this.createCard(def, handlers));
+    this.element = el(
+      'div',
+      { class: 'defenses' },
+      el('div', { class: 'panel-head' }, el('h2', { class: 'panel-title', text: t.defenses.title }), modeGroup),
+      el('ul', { class: 'defense-list', role: 'list' }, ...this.cards.map((card) => card.root)),
+    );
+  }
+
+  private createCard(def: DefenseDef, handlers: DefenseListHandlers): Card {
+    const info = t.defenseInfo[def.id];
+    const name = el('h3', { class: 'defense-name', text: info.name });
+    const detail = el('p', { class: 'defense-detail', text: info.detail });
+    const description = el('p', { class: 'defense-description', text: info.description });
+    const owned = el('span', { class: 'defense-owned num' });
+    const production = el('span', { class: 'defense-production num' });
+    const bonus = el('span', { class: 'defense-bonus num' });
+    const next = el('span', { class: 'defense-next num' });
+    const progress = el('span', { class: 'progress-fill' });
+    const buyLabel = el('span', { class: 'buy-label' });
+    const buyPrice = el('span', { class: 'buy-price num' });
+    const buyButton = el(
+      'button',
+      { type: 'button', class: 'buy-btn' },
+      buyLabel,
+      el('span', { class: 'buy-cost' }, svgArt(LOCK_SVG), svgArt(COIN_SVG), buyPrice),
+    );
+    const root = el(
+      'li',
+      { class: 'defense', 'data-defense': def.id },
+      el('div', { class: 'defense-icon' }, svgArt(DEFENSE_ICONS[def.id])),
+      el(
+        'div',
+        { class: 'defense-body' },
+        el('div', { class: 'defense-title-row' }, name, owned),
+        detail,
+        description,
+        el('div', { class: 'defense-stats' }, production, bonus, next),
+        el('span', { class: 'progress', 'aria-hidden': 'true' }, progress),
+      ),
+      buyButton,
+    );
+    buyButton.addEventListener('click', () => {
+      if (buyButton.getAttribute('aria-disabled') === 'true') return;
+      handlers.onBuy(def.id, root);
+    });
+    return { def, root, name, detail, description, owned, production, bonus, next, progress, buyButton, buyLabel, buyPrice, mode: null };
+  }
+
+  cardElement(id: DefenseId): HTMLElement | undefined {
+    return this.cards.find((card) => card.def.id === id)?.root;
+  }
+
+  update(state: GameState): void {
+    const mode = state.settings.buyMode;
+    for (const [buttonMode, button] of this.modeButtons) setAttr(button, 'aria-pressed', String(buttonMode === mode));
+
+    const locked = nextLockedDefense(state);
+    const multiplier = productionMultiplier(state);
+    for (const card of this.cards) {
+      const cardMode: CardMode = isDefenseUnlocked(state, card.def) ? 'unlocked' : card.def === locked ? 'locked' : 'hidden';
+      if (cardMode !== card.mode) this.applyMode(card, cardMode);
+      if (cardMode === 'unlocked') this.updateUnlocked(card, state, mode, multiplier);
+    }
+  }
+
+  private applyMode(card: Card, mode: CardMode): void {
+    card.mode = mode;
+    card.root.dataset['state'] = mode;
+    card.root.hidden = mode === 'hidden';
+    const info = t.defenseInfo[card.def.id];
+    if (mode === 'locked') {
+      setText(card.name, t.defenses.lockedName);
+      setText(card.detail, '');
+      setText(card.description, t.defenses.lockedHint);
+    } else {
+      setText(card.name, info.name);
+      setText(card.detail, info.detail);
+      setText(card.description, info.description);
+    }
+  }
+
+  private updateUnlocked(card: Card, state: GameState, mode: BuyMode, multiplier: number): void {
+    const { def } = card;
+    const owned = state.owned[def.id];
+    const info = t.defenseInfo[def.id];
+    const quote = purchaseQuote(state, def, mode);
+
+    setText(card.owned, formatAmount(owned));
+    setAttr(card.owned, 'aria-label', t.defenses.owned(formatAmount(owned)));
+
+    const total = defenseProduction(def, owned) * multiplier;
+    const unit = def.baseProduction * quantityMultiplier(owned) * multiplier;
+    const productionText = owned > 0 ? t.defenses.production(formatRate(total)) : t.defenses.perUnit(formatRate(unit));
+    setText(card.production, productionText);
+
+    const qty = quantityMultiplier(owned);
+    setText(card.bonus, qty > 1 ? t.defenses.bonusActive(formatAmount(qty)) : '');
+    toggleClass(card.bonus, 'is-empty', qty <= 1);
+
+    const next = nextQuantityThreshold(owned);
+    setText(card.next, t.defenses.nextBonus(formatAmount(next)));
+    const previous = previousQuantityThreshold(owned);
+    const ratio = Math.max(0, Math.min(1, (owned - previous) / (next - previous)));
+    card.progress.style.transform = `scaleX(${ratio.toFixed(3)})`;
+
+    const count = formatAmount(quote.count);
+    const price = formatPrice(quote.price);
+    setText(card.buyLabel, t.defenses.buy(count));
+    setText(card.buyPrice, price);
+    const label = quote.affordable
+      ? t.defenses.buyLabel(count, info.name, price)
+      : `${t.defenses.buyLabel(count, info.name, price)}. ${t.defenses.tooExpensive}`;
+    setAttr(card.buyButton, 'aria-label', label);
+    setAttr(card.buyButton, 'aria-disabled', String(!quote.affordable));
+    toggleClass(card.root, 'is-affordable', quote.affordable);
+  }
+}

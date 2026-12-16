@@ -1,0 +1,23 @@
+/* Couleurs et mesures du style néon (section 4 de CLAUDE.md). */
+:root {
+  --bg: #0a0e1a;
+  --panel: #121a2e;
+  --panel-raised: #18233d;
+  --line: #26324f;
+  --text: #e6f1ff;
+  --text-2: #8a9bb8;
+  --duck: #ffd60a;
+  --cyan: #22e6ff;
+  --magenta: #ff3dcb;
+  --green: #3dffa2;
+  --red: #ff4d5e;
+
+  --glow-duck: 0 0 18px rgb(255 214 10 / 0.55), 0 0 42px rgb(255 214 10 / 0.25);
+  --glow-green: 0 0 10px rgb(61 255 162 / 0.35);
+
+  --radius: 12px;
+  --radius-sm: 8px;
+  --touch: 44px;
+  --tabbar-h: 60px;
+  --font: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}

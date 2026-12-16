@@ -1,0 +1,145 @@
+/*
+ * Téléphone (par défaut) : compteur en haut, canard dessous, panneau, onglets en bas.
+ * PC (900 px et plus) : canard et compteur à gauche, défenses au centre, colonne de droite.
+ */
+.app {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.layout {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    'hero'
+    'panels'
+    'tabs';
+}
+
+.hero {
+  grid-area: hero;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border-bottom: 1px solid var(--line);
+  background: linear-gradient(180deg, rgb(18 26 46 / 0.9), rgb(10 14 26 / 0.6));
+}
+
+.panels {
+  grid-area: panels;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.panel {
+  height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 12px 12px 20px;
+}
+
+.panel:focus {
+  outline: none;
+}
+
+/* Sur téléphone, seul le panneau de l'onglet actif est visible. */
+.app:not([data-tab='defenses']) [data-panel='defenses'],
+.app:not([data-tab='upgrades']) [data-panel='upgrades'],
+.app:not([data-tab='contracts']) [data-panel='contracts'],
+.app:not([data-tab='prestige']) [data-panel='prestige'],
+.app:not([data-tab='more']) [data-panel='more'] {
+  display: none;
+}
+
+.tabbar {
+  grid-area: tabs;
+  display: grid;
+  /* « Améliorations » est le libellé le plus long : sa colonne est un peu plus large. */
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 0.85fr);
+  background: var(--panel);
+  border-top: 1px solid var(--line);
+  padding-bottom: env(safe-area-inset-bottom, 0);
+}
+
+.game-title {
+  display: none;
+}
+
+@media (min-width: 900px) {
+  .layout {
+    grid-template-columns: minmax(300px, 340px) minmax(0, 1fr) minmax(320px, 380px);
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-areas:
+      'hero defenses tabs'
+      'hero defenses side';
+  }
+
+  .hero {
+    border-bottom: 0;
+    border-right: 1px solid var(--line);
+    justify-content: flex-start;
+    padding-top: 24px;
+  }
+
+  .game-title {
+    display: block;
+    text-align: center;
+    font-size: 1rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-2);
+    font-weight: 600;
+  }
+
+  .panels {
+    display: contents;
+  }
+
+  [data-panel='defenses'] {
+    grid-area: defenses;
+    display: block !important;
+    padding: 20px 24px 32px;
+  }
+
+  [data-panel='upgrades'],
+  [data-panel='contracts'],
+  [data-panel='prestige'],
+  [data-panel='more'] {
+    grid-area: side;
+    border-left: 1px solid var(--line);
+    background: rgb(18 26 46 / 0.55);
+    padding: 16px 18px 28px;
+  }
+
+  /* Sur PC, la colonne de droite suit data-side plutôt que data-tab. */
+  .app[data-side='upgrades'] [data-panel='upgrades'],
+  .app[data-side='contracts'] [data-panel='contracts'],
+  .app[data-side='prestige'] [data-panel='prestige'],
+  .app[data-side='more'] [data-panel='more'] {
+    display: block;
+  }
+
+  .app:not([data-side='upgrades']) [data-panel='upgrades'],
+  .app:not([data-side='contracts']) [data-panel='contracts'],
+  .app:not([data-side='prestige']) [data-panel='prestige'],
+  .app:not([data-side='more']) [data-panel='more'] {
+    display: none;
+  }
+
+  .tabbar {
+    grid-area: tabs;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    border-top: 0;
+    border-left: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 0;
+  }
+
+  .tabbar [data-tab='defenses'] {
+    display: none;
+  }
+}

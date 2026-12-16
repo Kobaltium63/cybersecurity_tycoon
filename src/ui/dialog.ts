@@ -1,0 +1,47 @@
+/** Fenêtre de confirmation accessible, basée sur l'élément <dialog> natif. */
+import { el } from './dom.ts';
+
+export interface ConfirmOptions {
+  title: string;
+  text: string;
+  confirm: string;
+  cancel: string;
+  danger?: boolean;
+}
+
+export function confirmDialog(options: ConfirmOptions): Promise<boolean> {
+  return new Promise((resolve) => {
+    const titleId = `dialog-title-${Math.random().toString(36).slice(2)}`;
+    const cancelButton = el('button', { type: 'button', class: 'btn', text: options.cancel });
+    const confirmButton = el('button', {
+      type: 'button',
+      class: options.danger ? 'btn btn-danger' : 'btn btn-primary',
+      text: options.confirm,
+    });
+    const dialog = el(
+      'dialog',
+      { class: 'dialog', 'aria-labelledby': titleId },
+      el('h2', { id: titleId, class: 'dialog-title', text: options.title }),
+      el('p', { class: 'dialog-text', text: options.text }),
+      el('div', { class: 'dialog-actions' }, cancelButton, confirmButton),
+    );
+    let answered = false;
+    const finish = (value: boolean) => {
+      if (answered) return;
+      answered = true;
+      dialog.close();
+      dialog.remove();
+      resolve(value);
+    };
+    cancelButton.addEventListener('click', () => finish(false));
+    confirmButton.addEventListener('click', () => finish(true));
+    dialog.addEventListener('cancel', (event) => {
+      event.preventDefault();
+      finish(false);
+    });
+    document.body.append(dialog);
+    dialog.showModal();
+    // Le bouton sans risque reçoit le focus en premier.
+    cancelButton.focus();
+  });
+}
