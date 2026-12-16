@@ -28,40 +28,47 @@ function duration(seconds: number | undefined): string {
 }
 
 const started = performance.now();
-const result = runSimulation(BASE_SIMULATION);
-const rows = compareWithTargets(result);
 
 console.log('Simulation : 3 clics/s pendant 30 min, puis 1 clic toutes les 2 s, achats au mieux.');
-console.log('Mode de base, comme le rythme visé : sans améliorations ni succès.\n');
-console.log(`${'Moment'.padEnd(30)}${'Visé'.padEnd(16)}${'Simulé'.padEnd(16)}Écart`);
+console.log('Avec tous les bonus : améliorations, succès, canard doré attrapé, attaques repoussées, contrats.\n');
+
+// Rythme visé de CLAUDE.md : une première partie avec tous les bonus.
+const campaign = runCampaign(FULL_SIMULATION);
+const rows = compareWithTargets(campaign.first);
+console.log(`${'Moment'.padEnd(30)}${'Visé'.padEnd(16)}${'Simulé'.padEnd(16)}${'Écart'.padEnd(10)}${''.padEnd(16)}Partie 2`);
 for (const row of rows) {
   const gap = row.gap === undefined ? '—' : `${row.gap >= 0 ? '+' : ''}${(row.gap * 100).toFixed(1).replace('.', ',')} %`;
   const mark = row.withinTolerance ? 'ok' : 'HORS TOLÉRANCE';
-  console.log(`${(LABELS[row.id] ?? row.id).padEnd(30)}${duration(row.target).padEnd(16)}${duration(row.actual).padEnd(16)}${gap.padEnd(10)}${mark}`);
-}
-const owned = Object.entries(result.state.owned).map(([id, n]) => `${id} ${n}`).join(', ');
-console.log(`\nFin à ${duration(result.duration)} : ${formatAmount(result.state.totalEarnings)} gagnés, ${formatRate(productionPerSecond(result.state))}/s.`);
-console.log(`Défenses : ${owned}.`);
-
-// Avec tous les bonus : améliorations, succès, canard doré, attaques et contrats.
-const campaign = runCampaign(FULL_SIMULATION);
-console.log('\nAvec tous les bonus (améliorations, succès, canard doré attrapé, attaques repoussées, contrats) :');
-console.log(`${'Moment'.padEnd(30)}${'Partie 1'.padEnd(16)}Partie 2 (après revente)`);
-for (const row of compareWithTargets(campaign.first)) {
   const second = row.id === 'prestige' ? '—' : duration(campaign.second.milestones[row.id]);
-  console.log(`${(LABELS[row.id] ?? row.id).padEnd(30)}${duration(row.actual).padEnd(16)}${second}`);
+  console.log(
+    `${(LABELS[row.id] ?? row.id).padEnd(30)}${duration(row.target).padEnd(16)}${duration(row.actual).padEnd(16)}${gap.padEnd(10)}${mark.padEnd(16)}${second}`,
+  );
 }
-console.log(`Revente à la fin de la partie 1 : ${campaign.platinum} canards de platine.`);
-console.log(`Succès débloqués : ${campaign.first.state.achievements.length}, améliorations : ${campaign.first.state.upgrades.length}.`);
+const final = campaign.first.state;
+const owned = Object.entries(final.owned).map(([id, n]) => `${id} ${n}`).join(', ');
+console.log(`\nFin de la partie 1 à ${duration(campaign.first.duration)} : ${formatAmount(final.totalEarnings)} gagnés, ${formatRate(productionPerSecond(final))}/s.`);
+console.log(`Défenses : ${owned}.`);
+console.log(`Succès débloqués : ${final.achievements.length}, améliorations : ${final.upgrades.length}.`);
+console.log(`Revente à la fin de la partie 1 : ${campaign.platinum} canards de platine, puis partie 2 (colonne de droite).`);
+
 const firstPrestige = campaign.first.milestones.prestige;
 const prestigeOk = firstPrestige !== undefined && firstPrestige >= PRESTIGE_WINDOW[0] && firstPrestige <= PRESTIGE_WINDOW[1];
-console.log(`Premier prestige avec tous les bonus : ${duration(firstPrestige)} (objectif : entre 1 h 30 et 2 h 30) ${prestigeOk ? 'ok' : 'HORS OBJECTIF'}`);
+console.log(`\nPremier prestige : ${duration(firstPrestige)} (objectif : entre 1 h 30 et 2 h 30) ${prestigeOk ? 'ok' : 'HORS OBJECTIF'}`);
 const shorter = (campaign.second.milestones.datacenter ?? Infinity) < (campaign.first.milestones.datacenter ?? Infinity);
 console.log(`Partie 2 plus courte que la partie 1 : ${shorter ? 'oui' : 'NON'}`);
+
+// Pour information : la même partie sans aucun bonus (formules seules).
+const base = runSimulation(BASE_SIMULATION, 8 * 3600);
+console.log('\nPour information, sans aucun bonus (formules seules) :');
+for (const row of compareWithTargets(base)) console.log(`${(LABELS[row.id] ?? row.id).padEnd(30)}${duration(row.actual)}`);
 console.log(`\nCalculé en ${Math.round(performance.now() - started)} ms.`);
 
 const failed = rows.filter((row) => !row.withinTolerance);
 if (failed.length > 0) {
   console.error(`\n${failed.length} étape(s) à plus de ${SIMULATION_TOLERANCE * 100} % du rythme visé.`);
+  process.exitCode = 1;
+}
+if (!prestigeOk || !shorter) {
+  console.error('\nObjectif de prestige non tenu.');
   process.exitCode = 1;
 }

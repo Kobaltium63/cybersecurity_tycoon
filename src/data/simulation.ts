@@ -24,16 +24,16 @@ export const SIMULATION_TOLERANCE = 0.15;
 
 export type MilestoneId = Exclude<DefenseId, 'stagiaire'> | 'prestige';
 
-/** Rythme visé, en secondes de jeu. */
+/** Rythme visé avec tous les bonus (section 2 de CLAUDE.md), en secondes de jeu. */
 export const SIMULATION_TARGETS: Readonly<Partial<Record<MilestoneId, number>>> = {
   antivirus: 60,
   pareFeu: 6 * 60,
   analysteSoc: 14 * 60,
   pentester: 28 * 60,
   honeypot: 52 * 60,
-  iaDetection: 90 * 60,
-  prestige: 120 * 60,
-  datacenter: 160 * 60,
+  iaDetection: 75 * 60,
+  prestige: 95 * 60,
+  datacenter: 127 * 60,
 };
 
 /** Objectif avec tous les bonus : premier prestige entre 1 h 30 et 2 h 30 de jeu. */
