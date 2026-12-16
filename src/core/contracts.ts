@@ -1,22 +1,34 @@
 /**
  * Contrats clients. Ils avancent selon l'horloge réelle (Date.now), donc aussi quand le
  * jeu est fermé. La récompense est calculée à la fin, sur la production sans bonus temporaires.
+ * Un seul contrat à la fois, deux avec l'avantage de prestige à 50 canards de platine.
  */
 import { CONTRACTS, getContract, type ContractDef, type ContractId } from '../data/contracts.ts';
+import { PERK_CONTRACT_SLOTS } from '../data/prestige.ts';
 import { baseProductionPerSecond } from './economy.ts';
 import { earn } from './game.ts';
-import type { GameState } from './state.ts';
+import { hasPerk } from './prestige.ts';
+import type { ActiveContract, GameState } from './state.ts';
 
 export function isContractUnlocked(state: GameState, contract: ContractDef): boolean {
   return state.runEarnings >= contract.requiredRunEarnings;
 }
 
-/** Démarre un contrat s'il est débloqué et qu'aucun autre n'est en cours. */
+/** Nombre de contrats possibles en même temps. */
+export function contractSlots(state: GameState): number {
+  return hasPerk(state, 'secondContract') ? PERK_CONTRACT_SLOTS : 1;
+}
+
+export function activeContract(state: GameState, id: ContractId): ActiveContract | undefined {
+  return state.contracts.find((c) => c.id === id);
+}
+
+/** Démarre un contrat s'il est débloqué, pas déjà en cours, et qu'il reste une place. */
 export function startContract(state: GameState, id: ContractId, now: number): boolean {
-  if (state.contract !== null) return false;
+  if (state.contracts.length >= contractSlots(state) || activeContract(state, id)) return false;
   const contract = getContract(id);
   if (!isContractUnlocked(state, contract)) return false;
-  state.contract = { id, startedAt: now };
+  state.contracts.push({ id, startedAt: now });
   return true;
 }
 
@@ -28,10 +40,12 @@ export interface ContractProgress {
   ratio: number;
 }
 
-export function contractProgress(state: GameState, now: number): ContractProgress | null {
-  if (!state.contract) return null;
-  const contract = getContract(state.contract.id);
-  const elapsed = Math.min(contract.durationSeconds, Math.max(0, (now - state.contract.startedAt) / 1000));
+/** Avancement d'un contrat en cours, ou null s'il n'est pas en cours. */
+export function contractProgress(state: GameState, id: ContractId, now: number): ContractProgress | null {
+  const active = activeContract(state, id);
+  if (!active) return null;
+  const contract = getContract(id);
+  const elapsed = Math.min(contract.durationSeconds, Math.max(0, (now - active.startedAt) / 1000));
   return { contract, elapsed, remaining: contract.durationSeconds - elapsed, ratio: elapsed / contract.durationSeconds };
 }
 
@@ -40,15 +54,19 @@ export interface ContractResult {
   reward: number;
 }
 
-/** Termine le contrat en cours si sa durée est écoulée, et verse la récompense. */
-export function completeContractIfDone(state: GameState, now: number): ContractResult | null {
-  const progress = contractProgress(state, now);
-  if (!progress || progress.remaining > 0) return null;
-  const reward = baseProductionPerSecond(state) * progress.contract.rewardSeconds;
-  earn(state, reward);
-  state.contract = null;
-  state.stats.contractsCompleted += 1;
-  return { contract: progress.contract, reward };
+/** Termine les contrats dont la durée est écoulée, et verse leurs récompenses. */
+export function completeContractsIfDone(state: GameState, now: number): ContractResult[] {
+  const results: ContractResult[] = [];
+  for (const active of [...state.contracts]) {
+    const progress = contractProgress(state, active.id, now);
+    if (!progress || progress.remaining > 0) continue;
+    const reward = baseProductionPerSecond(state) * progress.contract.rewardSeconds;
+    earn(state, reward);
+    state.contracts = state.contracts.filter((c) => c !== active);
+    state.stats.contractsCompleted += 1;
+    results.push({ contract: progress.contract, reward });
+  }
+  return results;
 }
 
 export { CONTRACTS };
