@@ -1,0 +1,289 @@
+# Projet : Cybersecurity Tycoon
+
+Ce document est la référence du projet pour toutes les sessions de travail.
+
+## 1. Le projet en bref
+
+- **Nom** : Cybersecurity Tycoon
+- **Dépôt** : https://github.com/Kobaltium63/cybersecurity_tycoon (public, branche `main`)
+- **Adresse du jeu** : https://kobaltium63.github.io/cybersecurity_tycoon/
+- **Langue** : français. Tous les textes sont rangés dans un fichier à part, pour pouvoir ajouter l'anglais plus tard.
+- **Public** : joueurs occasionnels, sans connaissance en cybersécurité.
+- **Ton** : humoristique et bienveillant, avec de vraies notions de sécurité expliquées simplement.
+
+**Histoire** : le joueur démarre dans un garage avec un vieux PC et finit à la tête d'un empire mondial de la cybersécurité.
+
+**Monnaie** : le mini-canard, un petit canard jaune en plastique. C'est un clin d'œil au « rubber duck debugging » des développeurs.
+
+**Boucle de jeu** : cliquer sur le canard → gagner des mini-canards → acheter des défenses qui en produisent seules → débloquer le palier suivant → revendre l'entreprise (prestige) et repartir plus fort.
+
+### Vocabulaire à respecter
+
+| Terme | Sens |
+| --- | --- |
+| Mini-canard | La monnaie du jeu |
+| Canard doré | Le bonus qui traverse l'écran au hasard |
+| Canard de platine | La monnaie de prestige, permanente |
+| Défense | Un des 8 générateurs de mini-canards |
+| Partie | La période entre deux prestiges |
+
+## 2. Économie du jeu
+
+### Les 8 défenses
+
+| # | Défense | Prix de départ | Production/s |
+| --- | --- | ---: | ---: |
+| 1 | Stagiaire (mot de passe : 1234) | 10 | 0,1 |
+| 2 | Antivirus | 120 | 1 |
+| 3 | Pare-feu | 1 500 | 9 |
+| 4 | Analyste SOC | 20 000 | 80 |
+| 5 | Pentester | 300 000 | 750 |
+| 6 | Honeypot (pot de miel) | 5 000 000 | 7 500 |
+| 7 | IA de détection | 90 000 000 | 80 000 |
+| 8 | Datacenter sous-marin | 1 800 000 000 | 950 000 |
+
+Une défense apparaît quand les gains de la partie atteignent 50 % de son prix de départ. La suivante est affichée en silhouette avec « ??? ».
+
+### Formules
+
+- **Prix du prochain exemplaire** : prixDepart × 1,15^possédés
+- **Prix de k exemplaires** : prixDepart × 1,15^possédés × (1,15^k − 1) / 0,15
+- **Bonus de quantité** : la production d'une défense double à 10, 25, 50 et 100 exemplaires, puis tous les 50 (150, 200…). Ce bonus est automatique et gratuit.
+- **Production totale** : somme des défenses × bonus de prestige × bonus de succès × bonus temporaires
+- **Valeur d'un clic** : 1 × bonus de prestige + 1 % de la production par seconde
+
+Les calculs gardent les décimales ; seul l'affichage arrondit. Les prix affichés sont arrondis au supérieur. Les nombres JavaScript standards suffisent, sans bibliothèque de grands nombres.
+
+### Valeurs de contrôle pour les tests
+
+| Cas | Résultat attendu |
+| --- | --- |
+| 51e Antivirus (50 possédés) | environ 130 039 |
+| 10 premiers Stagiaires, achetés ensemble | environ 203,04 |
+| Canards de platine pour 1 milliard de gains cumulés | 10 |
+| Canards de platine pour 4 milliards | 20 |
+| Canards de platine pour 100 milliards | 100 |
+
+### Rythme visé
+
+Ces temps viennent d'une simulation faite avec les formules ci-dessus : un joueur qui achète toujours au mieux, avec 3 clics par seconde pendant 30 minutes, puis un clic toutes les 2 secondes. Elle ne compte ni les améliorations, ni les succès, ni les événements, ni les contrats.
+
+| Moment | Temps de jeu |
+| --- | --- |
+| Antivirus | 1 min |
+| Pare-feu | 6 min |
+| Analyste SOC | 14 min |
+| Pentester | 28 min |
+| Honeypot | 52 min |
+| IA de détection | 1 h 30 |
+| Premier prestige disponible | 2 h |
+| Datacenter sous-marin | 2 h 40 |
+
+Le premier prestige arrive volontairement avant le Datacenter : le joueur le débloque en général à sa deuxième partie.
+
+Objectif une fois tous les bonus ajoutés : premier prestige entre 1 h 30 et 2 h 30, parties suivantes plus courtes. Crée un script `npm run simulate` qui rejoue cette simulation avec le vrai code du jeu, et utilise-le avant tout changement d'équilibrage. Préviens-moi avant de modifier un chiffre de ce document.
+
+## 3. Fonctionnalités
+
+### Améliorations à acheter
+
+- Une par défense : production × 1,5. Prix : 50 fois le prix de départ. Condition : posséder 15 exemplaires.
+- Quatre pour le clic : la part de production par clic passe à 2 %, 3 %, 4 % puis 5 %. Prix : 10 000, 1 million, 100 millions, 10 milliards.
+- Elles sont perdues au prestige.
+
+### Canard doré
+
+- Il traverse l'écran toutes les 3 à 6 minutes et reste visible 12 secondes.
+- L'attraper multiplie tous les gains par 5 pendant 30 secondes.
+
+### Cyberattaques
+
+- Elles commencent après l'achat du premier Pare-feu, puis surviennent toutes les 4 à 8 minutes.
+- Réussite : gain équivalent à 90 secondes de production.
+- Échec : production réduite de 25 % pendant 60 secondes. Le joueur ne perd jamais de mini-canards ni de défenses.
+- Le joueur voit un avertissement et lance lui-même le mini-jeu. S'il l'ignore pendant 30 secondes, l'attaque disparaît sans effet.
+
+| Attaque | Mini-jeu |
+| --- | --- |
+| Phishing | Repérer le message frauduleux parmi trois, puis voir l'indice expliqué |
+| DDoS | Toucher 15 robots en 10 secondes |
+| Ransomware | Mémoriser et reproduire une suite de 4 symboles |
+
+Les mini-jeux sont purement défensifs et pédagogiques : aucune technique d'attaque réelle, et uniquement des marques et adresses inventées (domaines en `.example`).
+
+### Contrats clients
+
+Un seul contrat à la fois. Il avance aussi quand le jeu est fermé. La récompense est calculée à la fin, sur la production sans bonus temporaires.
+
+| Client | Gains de la partie requis | Durée | Récompense (temps de production) |
+| --- | ---: | --- | --- |
+| Boulangerie du coin | 5 000 | 1 min | 30 s |
+| Cabinet dentaire | 500 000 | 5 min | 2 min |
+| Lycée | 50 millions | 15 min | 5 min |
+| Banque | 5 milliards | 30 min | 9 min |
+| Hôpital | 500 milliards | 1 h | 15 min |
+| Agence spatiale | 50 000 milliards | 4 h | 50 min |
+
+### Prestige : revendre l'entreprise
+
+- Total de canards de platine : partie entière de 10 × √(gains cumulés depuis toujours / 1 milliard). Le joueur reçoit la différence avec ce qu'il possède déjà.
+- Le bouton apparaît à partir de 1 milliard de gains cumulés.
+- Effet : chaque canard de platine donne +10 % de production et de clic. Ils ne se dépensent pas.
+- Remis à zéro : mini-canards, défenses, améliorations, contrat en cours.
+- Conservé : canards de platine, succès, statistiques, réglages.
+- Avant de confirmer, l'écran montre le gain, le nouveau bonus et ce qui sera perdu.
+
+| Canards de platine | Avantage permanent |
+| ---: | --- |
+| 10 | Gains hors ligne jusqu'à 12 h au lieu de 8 h |
+| 50 | Deuxième contrat simultané |
+| 100 | Achat automatique, activable défense par défense |
+| 500 | Canard doré deux fois plus fréquent |
+
+### Gains hors ligne
+
+- 50 % de la production normale, dans la limite de 8 heures, à partir d'une minute d'absence.
+- Une fenêtre résume les gains au retour.
+- Si l'horloge de l'appareil a reculé, le gain est nul et le jeu continue normalement.
+- Un onglet resté en arrière-plan produit à 100 % jusqu'à 5 minutes ; au-delà, la règle hors ligne s'applique. Les événements sont suspendus quand l'onglet est caché.
+
+### Succès et mini-infos
+
+- Environ 30 succès. Chacun donne +1 % de production.
+- Au moins 40 mini-infos dans un bandeau : de vrais conseils de cybersécurité mélangés à de l'humour. Les conseils doivent être exacts et actuels (phrases de passe longues, gestionnaire de mots de passe, double authentification, mises à jour, sauvegardes).
+
+## 4. Style visuel : néon
+
+Ambiance : une salle de contrôle de nuit, sombre et lumineuse à la fois. Le canard jaune est la star et l'élément le plus brillant de l'écran.
+
+| Rôle | Couleur |
+| --- | --- |
+| Fond | `#0A0E1A` |
+| Panneaux | `#121A2E` |
+| Texte principal | `#E6F1FF` |
+| Texte secondaire | `#8A9BB8` |
+| Canard, monnaie, action principale | `#FFD60A` |
+| Éléments interactifs | `#22E6FF` |
+| Prestige, événements rares | `#FF3DCB` |
+| Succès, achat possible | `#3DFFA2` |
+| Attaque, danger | `#FF4D5E` |
+
+- Le halo néon est réservé à ce qui compte : le canard, les achats possibles, les événements. S'il y en a partout, plus rien ne ressort.
+- Le texte courant n'a jamais de halo, pour rester lisible.
+- Les chiffres ont une largeur fixe (`tabular-nums`), pour que les compteurs ne tremblent pas.
+- Le canard, les icônes et les décors sont des SVG originaux créés pour le projet. Pas d'emoji comme illustration, pas de personnage ni de logo existant.
+- Le décor évolue avec l'entreprise : garage, bureau, tour, centre mondial.
+- À chaque clic, le canard s'écrase légèrement et le gain s'envole. Chaque bonus de quantité déclenche une courte animation.
+
+### Mise en page
+
+- **PC (à partir de 900 px)** : canard et compteur à gauche, défenses au centre, améliorations et contrats à droite.
+- **Téléphone** : compteur toujours visible en haut, canard dessous, onglets en bas (Défenses, Améliorations, Contrats, Prestige, Plus). Jouable d'une main en portrait, dès 360 px de large.
+
+### Confort et accessibilité
+
+- Zones tactiles d'au moins 44 × 44 px, sans zoom accidentel lors des touchers rapides.
+- Jeu utilisable au clavier, focus visible, contraste de texte d'au moins 4,5:1.
+- L'information ne repose jamais sur la couleur seule.
+- Respect de `prefers-reduced-motion` et option pour réduire les effets. Aucun clignotement rapide.
+- Option « plus de temps » pour les mini-jeux.
+- Sons désactivables, jamais lancés avant une première action du joueur.
+
+### Affichage des nombres
+
+Format français avec espaces et virgule : 1 234, puis 12,3 k, 4,56 M, 7,89 Md (10⁹), 1,23 Bn (10¹²), Bd (10¹⁵), Tn (10¹⁸), puis notation scientifique.
+
+## 5. Technique
+
+- TypeScript en mode strict et Vite, sans framework d'interface.
+- Vitest pour les tests de logique, Playwright pour un test de parcours aux formats PC et téléphone.
+- HTML et CSS pour l'interface ; canvas réservé aux particules.
+- Aucun serveur, compte, traceur, publicité ou achat réel. Le moins de dépendances possible.
+- `base: '/cybersecurity_tycoon/'` dans la configuration Vite (avec un tiret bas, comme le dépôt).
+
+### Organisation
+
+```
+src/
+  core/      logique pure, sans accès à la page : économie, prestige, hors ligne, événements
+  data/      défenses, améliorations, contrats, succès
+  i18n/      fr.ts : tous les textes
+  save/      sauvegarde, export, import, migrations
+  ui/        affichage et interactions
+  styles/    couleurs et mise en page
+scripts/     simulation d'équilibrage
+tests/
+```
+
+### Règles de code
+
+- `core/` ne dépend jamais de `ui/`. Le temps et le hasard y sont passés en paramètres, pour être testables.
+- Les chiffres d'équilibrage vivent uniquement dans `data/`, jamais dans l'interface.
+- La progression se calcule sur le temps réellement écoulé, pas sur le nombre d'images affichées.
+- L'affichage ne met à jour que ce qui change, et reste fluide sur un téléphone de milieu de gamme.
+
+### Sauvegarde
+
+- `localStorage`, toutes les 10 secondes, après chaque prestige et quand la page est masquée ou fermée.
+- Format JSON avec numéro de version et migrations, pour ne jamais casser la partie d'un joueur après une mise à jour.
+- Export et import par un code texte. Un code invalide est refusé avec un message clair, sans toucher à la partie en cours.
+- Les données importées sont entièrement vérifiées et jamais insérées comme HTML.
+- Si `localStorage` est indisponible, le jeu fonctionne quand même et prévient le joueur.
+- La remise à zéro complète demande une confirmation.
+
+### Mise en ligne
+
+- Un workflow GitHub Actions lance les vérifications de types, les tests et la compilation, puis publie sur GitHub Pages à chaque mise à jour de `main`.
+- Je dois activer Pages moi-même : Settings → Pages → Source → GitHub Actions. Rappelle-le-moi à la fin de l'étape 1.
+- Si tu n'as pas le droit d'envoyer le fichier de workflow, donne-moi son contenu et l'endroit où le créer.
+
+## 6. Feuille de route
+
+Une étape à la fois. Ne commence pas la suivante sans mon accord.
+
+### Étape 1 : version jouable
+
+Clic, 8 défenses, achat ×1 / ×10 / Max, bonus de quantité, sauvegarde avec export et import, style néon, affichage PC et téléphone, script de simulation, mise en ligne.
+
+Terminé quand :
+
+- les valeurs de contrôle de la section 2 sont couvertes par des tests qui passent ;
+- la partie est retrouvée après rechargement de la page ;
+- le jeu est jouable en 360 × 640 et en 1440 × 900, sans défilement horizontal ;
+- la simulation retrouve le rythme visé à 15 % près ;
+- la compilation de production fonctionne avec le chemin `/cybersecurity_tycoon/`.
+
+### Étape 2 : profondeur
+
+Améliorations, gains hors ligne, succès, mini-infos, statistiques.
+
+Terminé quand : les gains hors ligne sont testés (absence courte, longue, horloge reculée) et une sauvegarde de l'étape 1 se charge sans perte.
+
+### Étape 3 : événements
+
+Canard doré, trois cyberattaques avec mini-jeux, contrats clients.
+
+Terminé quand : chaque mini-jeu est jouable au doigt et au clavier, deux événements ne se chevauchent jamais, et un contrat se termine correctement jeu fermé.
+
+### Étape 4 : longue durée
+
+Prestige, avantages permanents, évolution du décor, équilibrage complet.
+
+Terminé quand : la simulation avec tous les bonus donne un premier prestige entre 1 h 30 et 2 h 30, et des tests vérifient ce qui est conservé et remis à zéro.
+
+### Étape 5 : finition
+
+Sons, animations, installation sur l'écran d'accueil et jeu sans connexion (PWA), image de partage, README avec captures d'écran.
+
+Terminé quand : le jeu s'installe et se relance sans connexion sur téléphone, et une nouvelle version remplace bien l'ancienne.
+
+## 7. Notre façon de travailler
+
+- Parle-moi en français, simplement, sans jargon inutile.
+- Le tout premier envoi se fait sur `main`, puisque le dépôt est vide. Ensuite, une branche et une pull request par étape. C'est moi qui fusionne.
+- Commits petits et clairs, en français.
+- Avant de dire qu'une étape est terminée, lance les tests et la compilation, puis regarde le jeu avec des captures aux deux formats. Si quelque chose n'a pas pu être vérifié, dis-le.
+- Corrige un test en échec à la source : ne le supprime pas et ne l'affaiblis pas pour le faire passer.
+- N'ajoute pas de fonctionnalité absente de ce document sans me la proposer d'abord.
+- Ne mets jamais de mot de passe, clé ou jeton dans le dépôt : il est public.
+- Termine chaque étape par un court résumé : ce qui marche, comment tester, ce que je dois faire, les points à surveiller.
