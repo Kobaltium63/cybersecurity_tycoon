@@ -1,4 +1,6 @@
+import type { AchievementId } from '../data/achievements.ts';
 import { DEFENSE_IDS, type DefenseId } from '../data/defenses.ts';
+import type { UpgradeId } from '../data/upgrades.ts';
 
 export type BuyMode = 'x1' | 'x10' | 'max';
 export const BUY_MODES: readonly BuyMode[] = ['x1', 'x10', 'max'];
@@ -10,6 +12,20 @@ export interface GameStats {
   clickEarnings: number;
   /** Date de création de la sauvegarde (ms depuis 1970). */
   createdAt: number;
+  /** Temps passé le jeu ouvert, en secondes. */
+  playSeconds: number;
+  /** Mini-canards gagnés hors ligne. */
+  offlineEarnings: number;
+  /** Nombre de retours avec des gains hors ligne. */
+  offlineReturns: number;
+  /** Exemplaires de défenses achetés au total. */
+  defensesBought: number;
+  /** Améliorations achetées au total. */
+  upgradesBought: number;
+  /** Nombre de codes de sauvegarde exportés. */
+  exports: number;
+  /** Meilleure production par seconde atteinte. */
+  bestProduction: number;
 }
 
 export interface GameSettings {
@@ -30,6 +46,10 @@ export interface GameState {
   platinum: number;
   /** Nombre d'exemplaires de chaque défense. */
   owned: Record<DefenseId, number>;
+  /** Améliorations achetées pendant la partie (perdues au prestige). */
+  upgrades: UpgradeId[];
+  /** Succès débloqués (conservés au prestige). */
+  achievements: AchievementId[];
   stats: GameStats;
   settings: GameSettings;
 }
@@ -40,6 +60,21 @@ export function emptyOwned(): Record<DefenseId, number> {
   return owned;
 }
 
+export function createInitialStats(now: number): GameStats {
+  return {
+    clicks: 0,
+    clickEarnings: 0,
+    createdAt: now,
+    playSeconds: 0,
+    offlineEarnings: 0,
+    offlineReturns: 0,
+    defensesBought: 0,
+    upgradesBought: 0,
+    exports: 0,
+    bestProduction: 0,
+  };
+}
+
 export function createInitialState(now: number): GameState {
   return {
     money: 0,
@@ -47,7 +82,9 @@ export function createInitialState(now: number): GameState {
     totalEarnings: 0,
     platinum: 0,
     owned: emptyOwned(),
-    stats: { clicks: 0, clickEarnings: 0, createdAt: now },
+    upgrades: [],
+    achievements: [],
+    stats: createInitialStats(now),
     settings: { reduceEffects: false, buyMode: 'x1' },
   };
 }

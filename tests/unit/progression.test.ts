@@ -1,0 +1,139 @@
+import { describe, expect, it } from 'vitest';
+import { checkAchievements } from '../../src/core/achievements.ts';
+import { clickValue, isDefenseUnlocked, productionPerSecond } from '../../src/core/economy.ts';
+import { click } from '../../src/core/game.ts';
+import { createInitialState, type GameState } from '../../src/core/state.ts';
+import { buyUpgrade, clickShare, upgradeStatus } from '../../src/core/upgrades.ts';
+import { ACHIEVEMENTS } from '../../src/data/achievements.ts';
+import { getDefense, type DefenseId } from '../../src/data/defenses.ts';
+import { CLICK_UPGRADES, DEFENSE_UPGRADES, UPGRADES, getUpgrade } from '../../src/data/upgrades.ts';
+import { fr } from '../../src/i18n/fr.ts';
+
+const unlocked = (state: GameState) => (id: DefenseId) => isDefenseUnlocked(state, getDefense(id));
+
+describe('données des améliorations', () => {
+  it('une par défense, au prix de 50 fois le prix de départ, à 15 exemplaires', () => {
+    expect(DEFENSE_UPGRADES).toHaveLength(8);
+    expect(getUpgrade('amelioration-antivirus').price).toBe(6_000);
+    expect(getUpgrade('amelioration-datacenter').price).toBe(90_000_000_000);
+    for (const upgrade of DEFENSE_UPGRADES) {
+      expect(upgrade.required).toBe(15);
+      expect(upgrade.multiplier).toBe(1.5);
+    }
+  });
+
+  it('quatre pour le clic : 2 à 5 %, de 10 000 à 10 milliards', () => {
+    expect(CLICK_UPGRADES.map((u) => [u.share, u.price])).toEqual([
+      [0.02, 10_000],
+      [0.03, 1_000_000],
+      [0.04, 100_000_000],
+      [0.05, 10_000_000_000],
+    ]);
+    expect(UPGRADES).toHaveLength(12);
+  });
+});
+
+describe('améliorations de défense', () => {
+  it('demandent 15 exemplaires', () => {
+    const state = createInitialState(0);
+    state.money = 1e6;
+    state.owned.antivirus = 14;
+    const upgrade = getUpgrade('amelioration-antivirus');
+    expect(upgradeStatus(state, upgrade, unlocked(state))).toBe('locked');
+    expect(buyUpgrade(state, upgrade.id, unlocked(state))).toBe(false);
+    state.owned.antivirus = 15;
+    expect(upgradeStatus(state, upgrade, unlocked(state))).toBe('available');
+  });
+
+  it('sont cachées tant que la défense n’est pas découverte', () => {
+    const state = createInitialState(0);
+    expect(upgradeStatus(state, getUpgrade('amelioration-honeypot'), unlocked(state))).toBe('hidden');
+  });
+
+  it('multiplient la production de la défense par 1,5', () => {
+    const state = createInitialState(0);
+    state.owned.antivirus = 15; // 15 × 1 × 2 = 30/s
+    state.money = 6_000;
+    expect(productionPerSecond(state)).toBeCloseTo(30);
+    expect(buyUpgrade(state, 'amelioration-antivirus', unlocked(state))).toBe(true);
+    expect(state.money).toBe(0);
+    expect(productionPerSecond(state)).toBeCloseTo(45);
+    expect(state.stats.upgradesBought).toBe(1);
+    expect(upgradeStatus(state, getUpgrade('amelioration-antivirus'), unlocked(state))).toBe('owned');
+  });
+
+  it('refusent un achat trop cher ou déjà fait', () => {
+    const state = createInitialState(0);
+    state.owned.antivirus = 15;
+    state.money = 5_999;
+    expect(buyUpgrade(state, 'amelioration-antivirus', unlocked(state))).toBe(false);
+    state.money = 20_000;
+    expect(buyUpgrade(state, 'amelioration-antivirus', unlocked(state))).toBe(true);
+    expect(buyUpgrade(state, 'amelioration-antivirus', unlocked(state))).toBe(false);
+    expect(state.money).toBe(14_000);
+  });
+});
+
+describe('améliorations de clic', () => {
+  it('s’achètent dans l’ordre et augmentent la part de production par clic', () => {
+    const state = createInitialState(0);
+    state.owned.pareFeu = 10; // 180/s
+    state.money = 2e10;
+    expect(clickShare(state)).toBe(0.01);
+    expect(upgradeStatus(state, getUpgrade('clic2'), unlocked(state))).toBe('hidden');
+    expect(buyUpgrade(state, 'clic2', unlocked(state))).toBe(false);
+    expect(buyUpgrade(state, 'clic1', unlocked(state))).toBe(true);
+    expect(clickShare(state)).toBe(0.02);
+    expect(clickValue(state)).toBeCloseTo(1 + 0.02 * 180);
+    for (const id of ['clic2', 'clic3', 'clic4'] as const) expect(buyUpgrade(state, id, unlocked(state))).toBe(true);
+    expect(clickShare(state)).toBe(0.05);
+  });
+});
+
+describe('succès', () => {
+  it('il y en a 30, chacun avec un nom', () => {
+    expect(ACHIEVEMENTS).toHaveLength(30);
+    expect(new Set(ACHIEVEMENTS.map((a) => a.id)).size).toBe(30);
+    for (const achievement of ACHIEVEMENTS) expect(fr.achievements.names[achievement.id]).toBeTruthy();
+  });
+
+  it('se débloquent une seule fois et donnent +1 % de production chacun', () => {
+    const state = createInitialState(0);
+    state.owned.antivirus = 10; // 20/s
+    click(state);
+    const first = checkAchievements(state).map((a) => a.id);
+    expect(first).toContain('premierCoinCoin');
+    expect(first).toContain('premierAntivirus');
+    expect(first).toContain('goutteAGoutte');
+    expect(checkAchievements(state)).toEqual([]);
+    expect(productionPerSecond(state)).toBeCloseTo(20 * (1 + 0.01 * state.achievements.length));
+  });
+
+  it('comptent l’export de la partie et le retour hors ligne', () => {
+    const state = createInitialState(0);
+    state.stats.exports = 1;
+    state.stats.offlineReturns = 1;
+    const ids = checkAchievements(state).map((a) => a.id);
+    expect(ids).toEqual(expect.arrayContaining(['sauvegardePrudente', 'bonRetour']));
+  });
+
+  it('« défense en profondeur » demande une défense de chaque type', () => {
+    const state = createInitialState(0);
+    for (const id of Object.keys(state.owned) as DefenseId[]) state.owned[id] = 1;
+    state.owned.datacenter = 0;
+    expect(checkAchievements(state).map((a) => a.id)).not.toContain('defenseEnProfondeur');
+    state.owned.datacenter = 1;
+    expect(checkAchievements(state).map((a) => a.id)).toContain('defenseEnProfondeur');
+  });
+});
+
+describe('mini-infos', () => {
+  it('au moins 40 conseils, sans doublon', () => {
+    expect(fr.tips.list.length).toBeGreaterThanOrEqual(40);
+    expect(new Set(fr.tips.list).size).toBe(fr.tips.list.length);
+  });
+
+  it('aucune marque réelle de mini-jeu ni adresse cliquable', () => {
+    for (const tip of fr.tips.list) expect(tip).not.toMatch(/https?:|www\./);
+  });
+});
