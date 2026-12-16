@@ -26,7 +26,12 @@ function sampleState(): GameState {
   state.stats.bestProduction = 42.5;
   state.upgrades = ['amelioration-stagiaire'];
   state.achievements = ['premierCoinCoin', 'premierStagiaire'];
-  state.settings = { reduceEffects: true, buyMode: 'x10' };
+  state.settings = { reduceEffects: true, buyMode: 'x10', moreTime: true };
+  state.stats.goldenDucks = 4;
+  state.stats.attacksWon = 2;
+  state.stats.attacksLost = 1;
+  state.stats.contractsCompleted = 5;
+  state.contract = { id: 'dentiste', startedAt: 1_700_000_050_000 };
   return state;
 }
 
@@ -63,8 +68,10 @@ describe('sauvegarde JSON', () => {
     ['un texte à la place d’un nombre', { runEarnings: '<img src=x onerror=alert(1)>' }],
     ['un nombre d’exemplaires à virgule', { owned: { stagiaire: 1.5 } }],
     ['un nombre d’exemplaires énorme', { owned: { stagiaire: 1e9 } }],
-    ['un mode d’achat inconnu', { settings: { reduceEffects: false, buyMode: 'x1000' } }],
-    ['un réglage qui n’est pas un booléen', { settings: { reduceEffects: 'oui', buyMode: 'x1' } }],
+    ['un mode d’achat inconnu', { settings: { reduceEffects: false, buyMode: 'x1000', moreTime: false } }],
+    ['un réglage qui n’est pas un booléen', { settings: { reduceEffects: 'oui', buyMode: 'x1', moreTime: false } }],
+    ['un contrat inconnu', { contract: { id: 'casino', startedAt: 0 } }],
+    ['un contrat sans date', { contract: { id: 'banque' } }],
     ['des statistiques absentes', { stats: null }],
     ['des améliorations qui ne sont pas une liste', { upgrades: 'clic1' }],
     ['des succès qui ne sont pas des textes', { achievements: [1, 2] }],
@@ -105,7 +112,8 @@ describe('migrations', () => {
     expect(state.totalEarnings).toBe(v1.totalEarnings);
     expect(state.platinum).toBe(v1.platinum);
     expect(state.owned).toEqual(v1.owned);
-    expect(state.settings).toEqual(v1.settings);
+    expect(state.settings).toEqual({ ...v1.settings, moreTime: false });
+    expect(state.contract).toBeNull();
     expect(state.stats.clicks).toBe(v1.stats.clicks);
     expect(state.stats.clickEarnings).toBe(v1.stats.clickEarnings);
     expect(state.stats.createdAt).toBe(v1.stats.createdAt);

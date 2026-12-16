@@ -37,6 +37,14 @@ const MIGRATIONS: Readonly<Record<number, (data: RawSave) => RawSave>> = {
       },
     };
   },
+  // Étape 3 : contrats, option « plus de temps » et statistiques d'événements.
+  2: (data) => ({
+    ...data,
+    version: 3,
+    contract: null,
+    stats: { ...asRecord(data['stats']), goldenDucks: 0, attacksWon: 0, attacksLost: 0, contractsCompleted: 0 },
+    settings: { ...asRecord(data['settings']), moreTime: false },
+  }),
 };
 
 export type MigrationResult =
