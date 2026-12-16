@@ -16,7 +16,7 @@ import {
 } from '../../src/core/prestige.ts';
 import { createInitialState, type GameState } from '../../src/core/state.ts';
 import { GOLDEN_DUCK } from '../../src/data/events.ts';
-import { parseSave, stringifySave } from '../../src/save/serialize.ts';
+import { decodeSave, encodeSave } from '../../src/save/serialize.ts';
 import { TEN_ANTIVIRUS } from './production.ts';
 
 const T0 = 1_800_000_000_000;
@@ -35,6 +35,9 @@ function richState(): GameState {
   state.achievements = ['premierCoinCoin', 'premierStagiaire'];
   state.stats.clicks = 5000;
   state.stats.goldenDucks = 7;
+  // Deux heures de jeu, avec une production qui a atteint 1 million par seconde.
+  state.stats.playSeconds = 2 * 3600;
+  state.stats.bestProduction = 1e6;
   state.settings = { reduceEffects: true, buyMode: 'max', moreTime: true, autoBuy: ['antivirus'] };
   state.runEarnings = 4e9;
   startContract(state, 'lycee', T0);
@@ -123,7 +126,7 @@ describe('revendre l’entreprise', () => {
   it('la revente est enregistrée par la sauvegarde', () => {
     const state = richState();
     sellCompany(state);
-    const loaded = parseSave(stringifySave(state, T0), T0);
+    const loaded = decodeSave(encodeSave(state, T0), T0);
     expect(loaded.ok).toBe(true);
     if (!loaded.ok) return;
     expect(loaded.state.platinum).toBe(20);

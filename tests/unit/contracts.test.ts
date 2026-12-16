@@ -3,7 +3,7 @@ import { completeContractsIfDone, contractProgress, contractSlots, isContractUnl
 import { applyAbsence } from '../../src/core/offline.ts';
 import { createInitialState, type GameState } from '../../src/core/state.ts';
 import { CONTRACTS, getContract } from '../../src/data/contracts.ts';
-import { parseSave, stringifySave } from '../../src/save/serialize.ts';
+import { decodeSave, encodeSave } from '../../src/save/serialize.ts';
 import { TEN_ANTIVIRUS } from './production.ts';
 
 /** Termine le contrat s'il est fini et retourne son résultat (ou null). */
@@ -76,11 +76,11 @@ describe('contrats clients', () => {
     // Le joueur accepte le contrat puis ferme le jeu : la partie est sauvegardée.
     const state = readyState();
     startContract(state, 'dentiste', T0);
-    const saved = stringifySave(state, T0 + 10 * SECOND);
+    const saved = encodeSave(state, T0 + 10 * SECOND);
 
     // Il revient 2 heures plus tard.
     const back = T0 + 2 * 60 * MINUTE;
-    const loaded = parseSave(saved, back);
+    const loaded = decodeSave(saved, back);
     if (!loaded.ok) throw new Error('sauvegarde illisible');
     const game = loaded.state;
     expect(game.contracts).toEqual([{ id: 'dentiste', startedAt: T0 }]);
@@ -96,7 +96,7 @@ describe('contrats clients', () => {
   it('jeu fermé avant la fin : le contrat continue avec le temps restant', () => {
     const state = readyState();
     startContract(state, 'dentiste', T0);
-    const loaded = parseSave(stringifySave(state, T0 + MINUTE), T0 + 3 * MINUTE);
+    const loaded = decodeSave(encodeSave(state, T0 + MINUTE), T0 + 3 * MINUTE);
     if (!loaded.ok) throw new Error('sauvegarde illisible');
     expect(completeContractIfDone(loaded.state, T0 + 3 * MINUTE)).toBeNull();
     expect(contractProgress(loaded.state, 'dentiste', T0 + 3 * MINUTE)?.remaining).toBeCloseTo(120);

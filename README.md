@@ -76,15 +76,16 @@ Disponible aujourd’hui :
 
 ## Feuille de route
 
-Le jeu se construit en cinq étapes, chacune livrée et vérifiée avant la suivante.
+Le jeu se construit en six étapes, chacune livrée et vérifiée avant la suivante.
 
 | Étape | Contenu | État |
 | --- | --- | --- |
 | 1. Version jouable | Clic, 8 défenses, achat ×1 / ×10 / Max, bonus de quantité, sauvegarde, export et import, style néon, PC et téléphone, simulation, mise en ligne | ✅ Terminée |
-| 2. Profondeur | Améliorations, gains hors ligne, succès, mini-infos de cybersécurité, statistiques | ⏳ À venir |
-| 3. Événements | Canard doré, cyberattaques avec mini-jeux (phishing, DDoS, ransomware), contrats clients | ⏳ À venir |
-| 4. Longue durée | Prestige avec canards de platine, avantages permanents, décor qui évolue, équilibrage complet | ⏳ À venir |
-| 5. Finition | Sons, animations, installation sur l’écran d’accueil et jeu sans connexion (PWA) | ⏳ À venir |
+| 2. Profondeur | Améliorations, gains hors ligne, succès, mini-infos de cybersécurité, statistiques | ✅ Terminée |
+| 3. Événements | Canard doré, cyberattaques avec mini-jeux (phishing, DDoS, ransomware), contrats clients | ✅ Terminée |
+| 4. Longue durée | Prestige avec canards de platine, avantages permanents, décor qui évolue, équilibrage complet | ✅ Terminée |
+| 5. Sécurité de la sauvegarde | Sauvegarde et code d’export brouillés, empreinte de contrôle, valeurs impossibles repérées, anciennes sauvegardes toujours acceptées | ✅ Terminée |
+| 6. Finition | Sons, animations, installation sur l’écran d’accueil et jeu sans connexion (PWA) | ⏳ À venir |
 
 Le détail des règles, des chiffres et des critères de fin de chaque étape se trouve dans [`CLAUDE.md`](CLAUDE.md), la référence du projet.
 

@@ -145,6 +145,7 @@ export function runSimulation(
     state.platinum = start.platinum;
     state.totalEarnings = start.totalEarnings;
     state.achievements = [...start.achievements];
+    state.stats.prestiges = 1;
   }
   const milestones: Partial<Record<MilestoneId, number>> = {};
   const firstPurchase: Partial<Record<DefenseId, number>> = {};

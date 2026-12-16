@@ -4,7 +4,12 @@
  */
 import type { BuyMode } from '../core/state.ts';
 
-export const SAVE_VERSION = 4;
+export const SAVE_VERSION = 5;
+/**
+ * Dernière version enregistrée en clair (avant l'étape 5). Une sauvegarde en clair d'une
+ * version plus récente a forcément été modifiée à la main.
+ */
+export const LAST_UNPROTECTED_VERSION = 4;
 
 /** Sauvegarde au format de la version 1 (étape 1). */
 export interface SaveDataV1 {
@@ -63,4 +68,12 @@ export interface SaveDataV4 extends Omit<SaveDataV3, 'version' | 'contract' | 's
   settings: SaveDataV3['settings'] & { autoBuy: string[] };
 }
 
-export type SaveData = SaveDataV4;
+/**
+ * Version 5 (étape 5) : mêmes données, mais la sauvegarde est brouillée et porte une
+ * empreinte de contrôle (voir protection.ts).
+ */
+export interface SaveDataV5 extends Omit<SaveDataV4, 'version'> {
+  version: 5;
+}
+
+export type SaveData = SaveDataV5;

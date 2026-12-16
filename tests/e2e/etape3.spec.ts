@@ -17,16 +17,6 @@ async function seed(page: Page, random?: number) {
         localStorage.setItem(key, value);
         sessionStorage.setItem('seeded', '1');
       }
-      // Simule un jeu resté fermé : on recule l'heure de la sauvegarde et du contrat.
-      const rewind = Number(sessionStorage.getItem('rewind') ?? 0);
-      const stored = localStorage.getItem(key);
-      if (rewind > 0 && stored) {
-        const data = JSON.parse(stored);
-        data.savedAt -= rewind;
-        for (const contract of data.contracts ?? []) contract.startedAt -= rewind;
-        localStorage.setItem(key, JSON.stringify(data));
-        sessionStorage.removeItem('rewind');
-      }
       // Hasard contrôlé par le test tant que window.__random est défini.
       (window as unknown as { __random?: number }).__random = fixedRandom ?? undefined;
       const original = Math.random.bind(Math);
@@ -225,6 +215,7 @@ test('une attaque ignorée disparaît sans effet, et Échap abandonne un mini-je
 test('contrat : accepté, puis terminé pendant que le jeu est fermé', async ({ page }, testInfo) => {
   const mode = modeOf(testInfo.project.name);
   await seed(page);
+  await page.clock.install();
   await page.goto('./');
   await page.locator('#tab-contracts').click();
   const bakery = page.locator('[data-contract="boulangerie"]');
@@ -237,9 +228,12 @@ test('contrat : accepté, puis terminé pendant que le jeu est fermé', async ({
   await expect(bakery).toContainText('En cours');
   await page.screenshot({ path: testInfo.outputPath('6-contrat.png') });
 
-  // Le joueur ferme le jeu et revient 2 minutes plus tard (contrat de 1 minute).
-  await page.evaluate(() => sessionStorage.setItem('rewind', String(2 * 60 * 1000)));
-  await page.reload();
+  // Le joueur ferme le jeu (la partie est enregistrée en quittant la page) et revient
+  // 2 minutes plus tard (contrat de 1 minute).
+  await page.goto('about:blank');
+  const closedAt = await page.evaluate(() => Date.now());
+  await page.clock.setSystemTime(closedAt + 2 * 60 * 1000);
+  await page.goto('./');
   await expect(page.locator('.toasts')).toContainText('Contrat terminé : Boulangerie du coin');
   const welcome = page.getByRole('dialog', { name: 'Bon retour !' });
   await expect(welcome).toBeVisible();

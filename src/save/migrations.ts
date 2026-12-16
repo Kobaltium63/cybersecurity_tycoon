@@ -56,6 +56,8 @@ const MIGRATIONS: Readonly<Record<number, (data: RawSave) => RawSave>> = {
       settings: { ...asRecord(data['settings']), autoBuy: [] },
     };
   },
+  // Étape 5 : les données ne changent pas, seul l'enregistrement est protégé.
+  4: (data) => ({ ...data, version: 5 }),
 };
 
 export type MigrationResult =
