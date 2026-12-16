@@ -12,6 +12,7 @@ import {
 import { advance } from '../../src/core/game.ts';
 import { createInitialState, type GameState } from '../../src/core/state.ts';
 import { ATTACKS, EVENT_GAP_SECONDS, GOLDEN_DUCK } from '../../src/data/events.ts';
+import { PARE_FEU, TEN_ANTIVIRUS } from './production.ts';
 
 const T0 = 1_800_000_000_000;
 
@@ -26,7 +27,8 @@ function seeded(seed: number): Random {
   };
 }
 
-/** 10 Antivirus et 1 Pare-feu : 20 + 9 = 29 mini-canards par seconde. Les attaques sont actives. */
+/** 10 Antivirus et 1 Pare-feu. Les attaques sont actives. */
+const RATE = TEN_ANTIVIRUS + PARE_FEU;
 function defendedState(): GameState {
   const state = createInitialState(T0);
   state.owned.antivirus = 10;
@@ -70,9 +72,9 @@ describe('canard doré', () => {
     expect(clickValue(state)).toBeCloseTo(clickBefore * 5);
     expect(effectRemaining(state, 'golden')).toBe(30);
 
-    // Pendant 10 secondes : 10 × 29 × 5 mini-canards.
+    // Pendant 10 secondes : production × 5.
     advance(state, 10);
-    expect(state.money).toBeCloseTo(29 * 5 * 10);
+    expect(state.money).toBeCloseTo(RATE * 5 * 10);
 
     run(state, 30, () => 0.99);
     expect(effectRemaining(state, 'golden')).toBe(0);
@@ -116,8 +118,8 @@ describe('cyberattaques', () => {
     expect(startAttack(state)).toBe('phishing');
     expect(state.events.active).toEqual({ kind: 'attack', attack: 'phishing', phase: 'playing' });
     const gain = finishAttack(state, 'success');
-    expect(gain).toBeCloseTo(29 * 90);
-    expect(state.money).toBeCloseTo(29 * 90);
+    expect(gain).toBeCloseTo(RATE * 90);
+    expect(state.money).toBeCloseTo(RATE * 90);
     expect(state.stats.attacksWon).toBe(1);
     expect(state.events.active).toBeNull();
   });
@@ -131,10 +133,10 @@ describe('cyberattaques', () => {
     expect(state.money).toBe(1000);
     expect(state.owned.antivirus).toBe(10);
     expect(state.stats.attacksLost).toBe(1);
-    expect(productionPerSecond(state)).toBeCloseTo(29 * 0.75);
+    expect(productionPerSecond(state)).toBeCloseTo(RATE * 0.75);
     expect(effectRemaining(state, 'attackPenalty')).toBe(ATTACKS.failureSeconds);
     run(state, ATTACKS.failureSeconds + 0.5, () => 0.99);
-    expect(productionPerSecond(state)).toBeCloseTo(29);
+    expect(productionPerSecond(state)).toBeCloseTo(RATE);
   });
 
   it('abandon : l’attaque disparaît sans effet', () => {

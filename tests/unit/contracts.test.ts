@@ -4,6 +4,7 @@ import { applyAbsence } from '../../src/core/offline.ts';
 import { createInitialState, type GameState } from '../../src/core/state.ts';
 import { CONTRACTS, getContract } from '../../src/data/contracts.ts';
 import { parseSave, stringifySave } from '../../src/save/serialize.ts';
+import { TEN_ANTIVIRUS } from './production.ts';
 
 /** Termine le contrat s'il est fini et retourne son résultat (ou null). */
 const completeContractIfDone = (state: GameState, now: number) => completeContractsIfDone(state, now)[0] ?? null;
@@ -12,7 +13,8 @@ const SECOND = 1000;
 const MINUTE = 60 * SECOND;
 const T0 = 1_800_000_000_000;
 
-/** 10 Antivirus = 20 mini-canards par seconde, et assez de gains pour le Cabinet dentaire. */
+/** 10 Antivirus, et assez de gains pour le Cabinet dentaire. */
+const RATE = TEN_ANTIVIRUS;
 function readyState(): GameState {
   const state = createInitialState(T0);
   state.owned.antivirus = 10;
@@ -54,9 +56,9 @@ describe('contrats clients', () => {
     expect(completeContractIfDone(state, T0 + 4 * MINUTE)).toBeNull();
     expect(contractProgress(state, 'dentiste', T0 + 4 * MINUTE)?.remaining).toBeCloseTo(60);
     const result = completeContractIfDone(state, T0 + 5 * MINUTE);
-    // 2 minutes de production à 20/s.
-    expect(result?.reward).toBeCloseTo(20 * 120);
-    expect(state.money).toBeCloseTo(2400);
+    // 2 minutes de production.
+    expect(result?.reward).toBeCloseTo(RATE * 120);
+    expect(state.money).toBeCloseTo(RATE * 120);
     expect(state.contracts).toEqual([]);
     expect(state.stats.contractsCompleted).toBe(1);
     // Une seule récompense.
@@ -67,7 +69,7 @@ describe('contrats clients', () => {
     const state = readyState();
     startContract(state, 'boulangerie', T0);
     state.events.effects.push({ kind: 'golden', endsAt: 1e9, productionMultiplier: 5, clickMultiplier: 5 });
-    expect(completeContractIfDone(state, T0 + MINUTE)?.reward).toBeCloseTo(20 * 30);
+    expect(completeContractIfDone(state, T0 + MINUTE)?.reward).toBeCloseTo(RATE * 30);
   });
 
   it('se termine correctement quand le jeu est fermé', () => {
@@ -85,8 +87,8 @@ describe('contrats clients', () => {
     const absence = applyAbsence(game, loaded.savedAt, back, 'closed');
     const result = completeContractIfDone(game, back);
     expect(result?.contract.id).toBe('dentiste');
-    expect(result?.reward).toBeCloseTo(20 * 120);
-    expect(game.money).toBeCloseTo(absence.offlineGain + 20 * 120);
+    expect(result?.reward).toBeCloseTo(RATE * 120);
+    expect(game.money).toBeCloseTo(absence.offlineGain + RATE * 120);
     expect(game.contracts).toEqual([]);
     expect(game.stats.contractsCompleted).toBe(1);
   });

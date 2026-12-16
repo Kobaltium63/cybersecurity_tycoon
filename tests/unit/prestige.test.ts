@@ -17,6 +17,7 @@ import {
 import { createInitialState, type GameState } from '../../src/core/state.ts';
 import { GOLDEN_DUCK } from '../../src/data/events.ts';
 import { parseSave, stringifySave } from '../../src/save/serialize.ts';
+import { TEN_ANTIVIRUS } from './production.ts';
 
 const T0 = 1_800_000_000_000;
 const HOUR = 3600 * 1000;
@@ -95,8 +96,8 @@ describe('revendre l’entreprise', () => {
     // 1 × bonus de prestige (×3) au clic, sans production.
     expect(clickValue(state)).toBeCloseTo(3);
     state.owned.antivirus = 10;
-    // 10 Antivirus = 20/s, × 3 (prestige) × 1,02 (2 succès).
-    expect(productionPerSecond(state)).toBeCloseTo(20 * 3 * 1.02);
+    // × 3 (prestige) × 1,02 (2 succès).
+    expect(productionPerSecond(state)).toBeCloseTo(TEN_ANTIVIRUS * 3 * 1.02);
   });
 
   it('on ne reçoit que la différence avec ce qu’on possède déjà', () => {

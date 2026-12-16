@@ -4,6 +4,7 @@ import { advance, buy, click, nextLockedDefense, purchaseQuote } from '../../src
 import { createInitialState } from '../../src/core/state.ts';
 import { MAX_LIVE_STEP_SECONDS } from '../../src/data/balance.ts';
 import { getDefense } from '../../src/data/defenses.ts';
+import { ANTIVIRUS } from './production.ts';
 
 describe('clic', () => {
   it('ajoute des mini-canards et compte les gains', () => {
@@ -22,9 +23,9 @@ describe('temps qui passe', () => {
     const state = createInitialState(0);
     state.owned.antivirus = 2;
     advance(state, 1.5);
-    expect(state.money).toBeCloseTo(3);
+    expect(state.money).toBeCloseTo(2 * ANTIVIRUS * 1.5);
     advance(state, 0.25);
-    expect(state.money).toBeCloseTo(3.5);
+    expect(state.money).toBeCloseTo(2 * ANTIVIRUS * 1.75);
   });
 
   it('une durée négative (horloge qui recule) ne rapporte rien', () => {
@@ -39,7 +40,7 @@ describe('temps qui passe', () => {
     const state = createInitialState(0);
     state.owned.antivirus = 1;
     advance(state, 3600);
-    expect(state.money).toBeCloseTo(MAX_LIVE_STEP_SECONDS);
+    expect(state.money).toBeCloseTo(ANTIVIRUS * MAX_LIVE_STEP_SECONDS);
   });
 });
 
