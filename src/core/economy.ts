@@ -97,12 +97,28 @@ export function achievementMultiplier(state: GameState): number {
   return 1 + ACHIEVEMENT_BONUS * state.achievements.length;
 }
 
-/**
- * Multiplicateur global de production : bonus de prestige × bonus de succès × bonus temporaires.
- * Les bonus temporaires arrivent à l'étape 3.
- */
-export function productionMultiplier(state: GameState): number {
+/** Bonus permanents : prestige × succès. */
+export function permanentMultiplier(state: GameState): number {
   return prestigeMultiplier(state.platinum) * achievementMultiplier(state);
+}
+
+/** Bonus temporaires sur la production : canard doré (×5), attaque perdue (×0,75). */
+export function temporaryProductionMultiplier(state: GameState): number {
+  let multiplier = 1;
+  for (const effect of state.events.effects) multiplier *= effect.productionMultiplier;
+  return multiplier;
+}
+
+/** Bonus temporaires sur la partie fixe du clic (canard doré : tous les gains ×5). */
+export function temporaryClickMultiplier(state: GameState): number {
+  let multiplier = 1;
+  for (const effect of state.events.effects) multiplier *= effect.clickMultiplier;
+  return multiplier;
+}
+
+/** Multiplicateur global de production : bonus de prestige × bonus de succès × bonus temporaires. */
+export function productionMultiplier(state: GameState): number {
+  return permanentMultiplier(state) * temporaryProductionMultiplier(state);
 }
 
 /** Production totale, en mini-canards par seconde. */
@@ -110,9 +126,20 @@ export function productionPerSecond(state: GameState): number {
   return rawProduction(state) * productionMultiplier(state);
 }
 
+/**
+ * Production sans bonus temporaires : sert aux gains hors ligne, aux contrats et à la
+ * récompense des attaques repoussées.
+ */
+export function baseProductionPerSecond(state: GameState): number {
+  return rawProduction(state) * permanentMultiplier(state);
+}
+
 /** Valeur d'un clic : 1 × bonus de prestige + 1 % (jusqu'à 5 %) de la production par seconde. */
 export function clickValue(state: GameState): number {
-  return CLICK_BASE * prestigeMultiplier(state.platinum) + clickShare(state) * productionPerSecond(state);
+  return (
+    CLICK_BASE * prestigeMultiplier(state.platinum) * temporaryClickMultiplier(state) +
+    clickShare(state) * productionPerSecond(state)
+  );
 }
 
 /** Une défense est visible dès que les gains de la partie atteignent 50 % de son prix de départ. */

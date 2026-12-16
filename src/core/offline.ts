@@ -8,7 +8,7 @@
  * La production prise en compte est celle du moment du départ, sans bonus temporaires.
  */
 import { HIDDEN_FULL_RATE_SECONDS, OFFLINE_MAX_SECONDS, OFFLINE_MIN_SECONDS, OFFLINE_RATE } from '../data/offline.ts';
-import { productionPerSecond } from './economy.ts';
+import { baseProductionPerSecond } from './economy.ts';
 import { earn } from './game.ts';
 import type { GameState } from './state.ts';
 
@@ -45,7 +45,7 @@ export function computeAbsence(state: GameState, leftAt: number, now: number, ki
     report.clockWentBack = true;
     return report;
   }
-  const production = productionPerSecond(state);
+  const production = baseProductionPerSecond(state);
   let remaining = elapsedSeconds;
 
   if (kind === 'hidden') {
