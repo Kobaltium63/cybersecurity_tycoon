@@ -8,6 +8,7 @@ import { ACHIEVEMENTS } from '../../src/data/achievements.ts';
 import { getDefense, type DefenseId } from '../../src/data/defenses.ts';
 import { CLICK_UPGRADES, DEFENSE_UPGRADES, UPGRADES, getUpgrade } from '../../src/data/upgrades.ts';
 import { fr } from '../../src/i18n/fr.ts';
+import { ANTIVIRUS, TEN_ANTIVIRUS, TEN_FIREWALLS } from './production.ts';
 
 const unlocked = (state: GameState) => (id: DefenseId) => isDefenseUnlocked(state, getDefense(id));
 
@@ -52,12 +53,12 @@ describe('améliorations de défense', () => {
 
   it('multiplient la production de la défense par 1,5', () => {
     const state = createInitialState(0);
-    state.owned.antivirus = 15; // 15 × 1 × 2 = 30/s
+    state.owned.antivirus = 15; // bonus de quantité ×2
     state.money = 6_000;
-    expect(productionPerSecond(state)).toBeCloseTo(30);
+    expect(productionPerSecond(state)).toBeCloseTo(15 * ANTIVIRUS * 2);
     expect(buyUpgrade(state, 'amelioration-antivirus', unlocked(state))).toBe(true);
     expect(state.money).toBe(0);
-    expect(productionPerSecond(state)).toBeCloseTo(45);
+    expect(productionPerSecond(state)).toBeCloseTo(15 * ANTIVIRUS * 2 * 1.5);
     expect(state.stats.upgradesBought).toBe(1);
     expect(upgradeStatus(state, getUpgrade('amelioration-antivirus'), unlocked(state))).toBe('owned');
   });
@@ -77,14 +78,14 @@ describe('améliorations de défense', () => {
 describe('améliorations de clic', () => {
   it('s’achètent dans l’ordre et augmentent la part de production par clic', () => {
     const state = createInitialState(0);
-    state.owned.pareFeu = 10; // 180/s
+    state.owned.pareFeu = 10;
     state.money = 2e10;
     expect(clickShare(state)).toBe(0.01);
     expect(upgradeStatus(state, getUpgrade('clic2'), unlocked(state))).toBe('hidden');
     expect(buyUpgrade(state, 'clic2', unlocked(state))).toBe(false);
     expect(buyUpgrade(state, 'clic1', unlocked(state))).toBe(true);
     expect(clickShare(state)).toBe(0.02);
-    expect(clickValue(state)).toBeCloseTo(1 + 0.02 * 180);
+    expect(clickValue(state)).toBeCloseTo(1 + 0.02 * TEN_FIREWALLS);
     for (const id of ['clic2', 'clic3', 'clic4'] as const) expect(buyUpgrade(state, id, unlocked(state))).toBe(true);
     expect(clickShare(state)).toBe(0.05);
   });
@@ -99,14 +100,14 @@ describe('succès', () => {
 
   it('se débloquent une seule fois et donnent +1 % de production chacun', () => {
     const state = createInitialState(0);
-    state.owned.antivirus = 10; // 20/s
+    state.owned.antivirus = 10;
     click(state);
     const first = checkAchievements(state).map((a) => a.id);
     expect(first).toContain('premierCoinCoin');
     expect(first).toContain('premierAntivirus');
     expect(first).toContain('goutteAGoutte');
     expect(checkAchievements(state)).toEqual([]);
-    expect(productionPerSecond(state)).toBeCloseTo(20 * (1 + 0.01 * state.achievements.length));
+    expect(productionPerSecond(state)).toBeCloseTo(TEN_ANTIVIRUS * (1 + 0.01 * state.achievements.length));
   });
 
   it('comptent l’export de la partie et le retour hors ligne', () => {

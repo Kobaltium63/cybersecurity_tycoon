@@ -6,8 +6,10 @@
  * est à l'écran, il attend que le premier soit terminé, plus une courte pause.
  */
 import { ATTACKS, ATTACK_KINDS, EVENT_GAP_SECONDS, GOLDEN_DUCK, type AttackKind } from '../data/events.ts';
+import { PERK_GOLDEN_FREQUENCY } from '../data/prestige.ts';
 import { baseProductionPerSecond } from './economy.ts';
 import { earn } from './game.ts';
+import { hasPerk } from './prestige.ts';
 import type { GameState } from './state.ts';
 
 export type Random = () => number;
@@ -21,6 +23,12 @@ export type EventNotice =
 
 function between(random: Random, min: number, max: number): number {
   return min + random() * (max - min);
+}
+
+/** Délai avant le prochain canard doré : 3 à 6 minutes, deux fois moins avec l'avantage de prestige. */
+function goldenDelay(state: GameState, random: Random): number {
+  const frequency = hasPerk(state, 'goldenFrequency') ? PERK_GOLDEN_FREQUENCY : 1;
+  return between(random, GOLDEN_DUCK.minInterval, GOLDEN_DUCK.maxInterval) / frequency;
 }
 
 /** Les attaques commencent après l'achat du premier Pare-feu. */
@@ -57,7 +65,7 @@ export function tickEvents(state: GameState, seconds: number, random: Random): E
   }
 
   // Programmation des prochains événements.
-  if (events.nextGoldenAt < 0) events.nextGoldenAt = now + between(random, GOLDEN_DUCK.minInterval, GOLDEN_DUCK.maxInterval);
+  if (events.nextGoldenAt < 0) events.nextGoldenAt = now + goldenDelay(state, random);
   if (events.nextAttackAt < 0 && attacksEnabled(state)) {
     events.nextAttackAt = now + between(random, ATTACKS.minInterval, ATTACKS.maxInterval);
   }
@@ -66,7 +74,7 @@ export function tickEvents(state: GameState, seconds: number, random: Random): E
   if (events.active === null && now >= events.lastEventEndedAt + EVENT_GAP_SECONDS) {
     if (now >= events.nextGoldenAt) {
       events.active = { kind: 'golden', endsAt: now + GOLDEN_DUCK.visibleSeconds };
-      events.nextGoldenAt = now + between(random, GOLDEN_DUCK.minInterval, GOLDEN_DUCK.maxInterval);
+      events.nextGoldenAt = now + goldenDelay(state, random);
       notices.push({ type: 'goldenSpawned' });
     } else if (events.nextAttackAt >= 0 && now >= events.nextAttackAt && attacksEnabled(state)) {
       const attack = ATTACK_KINDS[Math.min(ATTACK_KINDS.length - 1, Math.floor(random() * ATTACK_KINDS.length))] ?? 'phishing';

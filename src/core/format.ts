@@ -105,9 +105,9 @@ export function formatPrice(value: number): string {
   return formatNumber(value, { rounding: 'ceil' });
 }
 
-/** Production par seconde ou gain d'un clic : une décimale pour les petites valeurs. */
+/** Production par seconde ou gain d'un clic : deux décimales sous 1, une sous 100. */
 export function formatRate(value: number): string {
-  return formatNumber(value, { rounding: 'floor', decimals: value < 100 ? 1 : 0 });
+  return formatNumber(value, { rounding: 'floor', decimals: value < 1 ? 2 : value < 100 ? 1 : 0 });
 }
 
 /**

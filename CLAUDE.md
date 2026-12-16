@@ -33,14 +33,14 @@ Ce document est la référence du projet pour toutes les sessions de travail.
 
 | # | Défense | Prix de départ | Production/s |
 | --- | --- | ---: | ---: |
-| 1 | Stagiaire (mot de passe : 1234) | 10 | 0,1 |
-| 2 | Antivirus | 120 | 1 |
-| 3 | Pare-feu | 1 500 | 9 |
-| 4 | Analyste SOC | 20 000 | 80 |
-| 5 | Pentester | 300 000 | 750 |
-| 6 | Honeypot (pot de miel) | 5 000 000 | 7 500 |
-| 7 | IA de détection | 90 000 000 | 80 000 |
-| 8 | Datacenter sous-marin | 1 800 000 000 | 950 000 |
+| 1 | Stagiaire (mot de passe : 1234) | 10 | 0,05 |
+| 2 | Antivirus | 120 | 0,5 |
+| 3 | Pare-feu | 1 500 | 4,5 |
+| 4 | Analyste SOC | 20 000 | 40 |
+| 5 | Pentester | 300 000 | 375 |
+| 6 | Honeypot (pot de miel) | 5 000 000 | 3 750 |
+| 7 | IA de détection | 90 000 000 | 40 000 |
+| 8 | Datacenter sous-marin | 1 800 000 000 | 475 000 |
 
 Une défense apparaît quand les gains de la partie atteignent 50 % de son prix de départ. La suivante est affichée en silhouette avec « ??? ».
 
@@ -66,7 +66,7 @@ Les calculs gardent les décimales ; seul l'affichage arrondit. Les prix affich�
 
 ### Rythme visé
 
-Ces temps viennent d'une simulation faite avec les formules ci-dessus : un joueur qui achète toujours au mieux, avec 3 clics par seconde pendant 30 minutes, puis un clic toutes les 2 secondes. Elle ne compte ni les améliorations, ni les succès, ni les événements, ni les contrats.
+Ces temps viennent de la simulation `npm run simulate`, faite avec le vrai code du jeu : un joueur qui achète toujours au mieux, avec 3 clics par seconde pendant 30 minutes, puis un clic toutes les 2 secondes. Depuis l'étape 4, elle compte tous les bonus : améliorations, succès, canard doré attrapé, attaques repoussées et contrats enchaînés. Sans aucun bonus, le même joueur met environ deux fois plus de temps.
 
 | Moment | Temps de jeu |
 | --- | --- |
@@ -75,9 +75,9 @@ Ces temps viennent d'une simulation faite avec les formules ci-dessus : un joueu
 | Analyste SOC | 14 min |
 | Pentester | 28 min |
 | Honeypot | 52 min |
-| IA de détection | 1 h 30 |
-| Premier prestige disponible | 2 h |
-| Datacenter sous-marin | 2 h 40 |
+| IA de détection | 1 h 15 |
+| Premier prestige disponible | 1 h 35 |
+| Datacenter sous-marin | 2 h 07 |
 
 Le premier prestige arrive volontairement avant le Datacenter : le joueur le débloque en général à sa deuxième partie.
 

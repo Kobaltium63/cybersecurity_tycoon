@@ -15,6 +15,7 @@ import {
 import { platinumForEarnings, platinumGain, prestigeMultiplier } from '../../src/core/prestige.ts';
 import { createInitialState } from '../../src/core/state.ts';
 import { DEFENSES, getDefense } from '../../src/data/defenses.ts';
+import { ANTIVIRUS, STAGIAIRE, TEN_FIREWALLS } from './production.ts';
 
 const stagiaire = getDefense('stagiaire');
 const antivirus = getDefense('antivirus');
@@ -110,9 +111,9 @@ describe('bonus de quantité', () => {
   });
 
   it('s’applique à la production de la défense', () => {
-    expect(defenseProduction(antivirus, 9)).toBeCloseTo(9);
-    expect(defenseProduction(antivirus, 10)).toBeCloseTo(20);
-    expect(defenseProduction(antivirus, 25)).toBeCloseTo(100);
+    expect(defenseProduction(antivirus, 9)).toBeCloseTo(9 * ANTIVIRUS);
+    expect(defenseProduction(antivirus, 10)).toBeCloseTo(10 * ANTIVIRUS * 2);
+    expect(defenseProduction(antivirus, 25)).toBeCloseTo(25 * ANTIVIRUS * 4);
   });
 });
 
@@ -121,14 +122,14 @@ describe('production et clic', () => {
     const state = createInitialState(0);
     state.owned.stagiaire = 3;
     state.owned.antivirus = 2;
-    expect(productionPerSecond(state)).toBeCloseTo(0.3 + 2);
+    expect(productionPerSecond(state)).toBeCloseTo(3 * STAGIAIRE + 2 * ANTIVIRUS);
   });
 
   it('un clic vaut 1 + 1 % de la production par seconde', () => {
     const state = createInitialState(0);
     expect(clickValue(state)).toBe(1);
-    state.owned.pareFeu = 10; // 10 × 9 × 2 = 180/s
-    expect(clickValue(state)).toBeCloseTo(1 + 1.8);
+    state.owned.pareFeu = 10;
+    expect(clickValue(state)).toBeCloseTo(1 + 0.01 * TEN_FIREWALLS);
   });
 
   it('le prestige donne +10 % par canard de platine', () => {
@@ -137,8 +138,8 @@ describe('production et clic', () => {
     const state = createInitialState(0);
     state.platinum = 5;
     state.owned.antivirus = 1;
-    expect(productionPerSecond(state)).toBeCloseTo(1.5);
-    expect(clickValue(state)).toBeCloseTo(1.5 + 0.015);
+    expect(productionPerSecond(state)).toBeCloseTo(ANTIVIRUS * 1.5);
+    expect(clickValue(state)).toBeCloseTo(1.5 + 0.01 * ANTIVIRUS * 1.5);
   });
 
   it('platinumGain donne la différence avec ce qui est déjà possédé', () => {

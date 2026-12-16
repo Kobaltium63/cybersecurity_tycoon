@@ -4,7 +4,7 @@
  */
 import type { BuyMode } from '../core/state.ts';
 
-export const SAVE_VERSION = 3;
+export const SAVE_VERSION = 4;
 
 /** Sauvegarde au format de la version 1 (étape 1). */
 export interface SaveDataV1 {
@@ -52,4 +52,15 @@ export interface SaveDataV3 extends Omit<SaveDataV2, 'version' | 'stats' | 'sett
   settings: SaveDataV2['settings'] & { moreTime: boolean };
 }
 
-export type SaveData = SaveDataV3;
+/**
+ * Version 4 (étape 4) : plusieurs contrats possibles (avantage de prestige), achat
+ * automatique par défense, nombre de reventes.
+ */
+export interface SaveDataV4 extends Omit<SaveDataV3, 'version' | 'contract' | 'stats' | 'settings'> {
+  version: 4;
+  contracts: { id: string; startedAt: number }[];
+  stats: SaveDataV3['stats'] & { prestiges: number };
+  settings: SaveDataV3['settings'] & { autoBuy: string[] };
+}
+
+export type SaveData = SaveDataV4;

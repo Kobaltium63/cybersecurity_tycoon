@@ -3,6 +3,8 @@
  * forme (type Strings) et choisir la langue dans i18n/index.ts.
  */
 import type { ContractId } from '../data/contracts.ts';
+import type { DecorId } from '../data/decor.ts';
+import type { PerkId } from '../data/prestige.ts';
 import type { DefenseId } from '../data/defenses.ts';
 import type { ClickUpgradeId } from '../data/upgrades.ts';
 
@@ -56,6 +58,8 @@ export const fr = {
     lockedName: '???',
     lockedHint: 'Continue à gagner des mini-canards pour découvrir cette défense.',
     thresholdToast: (name: string, threshold: string) => `${name} : ${threshold} exemplaires, production ×2 !`,
+    autoBuy: 'Achat automatique',
+    autoBuyLabel: (name: string) => `Acheter automatiquement des ${name}`,
   },
 
   defenseInfo: {
@@ -206,6 +210,7 @@ export const fr = {
     attacksWon: 'Attaques repoussées',
     attacksLost: 'Attaques subies',
     contractsCompleted: 'Contrats terminés',
+    prestiges: 'Entreprises revendues',
   },
 
   duration: {
@@ -390,6 +395,7 @@ export const fr = {
     title: 'Contrats',
     intro: 'Un client te confie sa sécurité. Le contrat avance même quand le jeu est fermé.',
     oneAtATime: 'Un seul contrat à la fois.',
+    twoAtATime: 'Grâce à ta réputation, deux contrats à la fois.',
     start: 'Accepter',
     startLabel: (name: string) => `Accepter le contrat ${name}`,
     duration: (time: string) => `Durée : ${time}`,
@@ -419,12 +425,46 @@ export const fr = {
     } satisfies Record<ContractId, string>,
   },
 
-  comingSoon: {
-    prestige: {
-      title: 'Prestige',
-      text: 'Bientôt : revendre ton entreprise contre des canards de platine et repartir plus fort.',
-    },
-    badge: 'À venir',
+  prestige: {
+    title: 'Prestige',
+    intro: 'Revends ton entreprise contre des canards de platine, puis repars du garage avec un bonus permanent.',
+    platinum: (count: string) => `${count} canard${count === '1' ? '' : 's'} de platine`,
+    bonus: (percent: string) => `+${percent} % de production et de clic`,
+    noBonus: 'Pas encore de bonus permanent',
+    locked: (amount: string) => `La revente sera possible à 1 Md de mini-canards gagnés depuis toujours. Encore ${amount}.`,
+    gain: (count: string) => `Revendre maintenant rapporte ${count} canard${count === '1' ? '' : 's'} de platine.`,
+    noGain: 'Revendre maintenant ne rapporterait aucun canard de platine.',
+    nextAt: (amount: string) => `Prochain canard de platine à ${amount} mini-canards gagnés depuis toujours.`,
+    sell: 'Revendre l’entreprise',
+    perksTitle: 'Avantages permanents',
+    perkUnlocked: 'Débloqué',
+    perkLocked: (count: string) => `À ${count} canards de platine`,
+    perks: {
+      offline12h: { name: 'Nuit blanche', text: 'Gains hors ligne jusqu’à 12 h au lieu de 8 h.' },
+      secondContract: { name: 'Carnet d’adresses', text: 'Deux contrats clients en même temps.' },
+      autoBuy: { name: 'Pilote automatique', text: 'Achat automatique, à activer défense par défense.' },
+      goldenFrequency: { name: 'Aimant à canards', text: 'Le canard doré passe deux fois plus souvent.' },
+    } satisfies Record<PerkId, { name: string; text: string }>,
+    confirmTitle: 'Revendre l’entreprise ?',
+    confirmGain: (count: string, total: string) => `Tu reçois ${count} canards de platine (${total} au total).`,
+    confirmBonus: (from: string, to: string) => `Bonus permanent : +${from} % → +${to} % de production et de clic.`,
+    confirmPerk: (name: string) => `Nouvel avantage : ${name}.`,
+    lostTitle: 'Tu repars de zéro :',
+    lostMoney: (amount: string) => `${amount} mini-canards`,
+    lostDefenses: (count: string) => `${count} défenses`,
+    lostUpgrades: (count: string) => `${count} améliorations`,
+    lostContracts: (count: string) => `${count} contrat${count === '1' ? '' : 's'} en cours`,
+    keptTitle: 'Tu gardes :',
+    kept: 'tes canards de platine, tes succès, tes statistiques et tes réglages.',
+    confirm: 'Revendre',
+    cancel: 'Garder mon entreprise',
+    done: (count: string) => `Entreprise revendue : +${count} canards de platine ! Retour au garage, en plus fort.`,
+  },
+
+  decor: {
+    names: { garage: 'Garage', bureau: 'Bureau', tour: 'Tour', centreMondial: 'Centre mondial' } satisfies Record<DecorId, string>,
+    label: (name: string) => `Siège de l’entreprise : ${name}`,
+    moved: (name: string) => `Ton entreprise déménage : ${name} !`,
   },
 
   more: {

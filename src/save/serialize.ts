@@ -7,7 +7,8 @@ import { BUY_MODES, createInitialState, type BuyMode, type GameState } from '../
 import { MAX_OWNED } from '../data/balance.ts';
 import { isAchievementId } from '../data/achievements.ts';
 import { isContractId } from '../data/contracts.ts';
-import { DEFENSE_IDS } from '../data/defenses.ts';
+import { DEFENSE_IDS, type DefenseId } from '../data/defenses.ts';
+import { PERK_CONTRACT_SLOTS } from '../data/prestige.ts';
 import { isUpgradeId, type UpgradeId } from '../data/upgrades.ts';
 import { migrate } from './migrations.ts';
 import { SAVE_VERSION, type SaveData } from './schema.ts';
@@ -32,8 +33,8 @@ export function toSaveData(state: GameState, now: number): SaveData {
     upgrades: [...state.upgrades],
     achievements: [...state.achievements],
     stats: { ...state.stats },
-    settings: { ...state.settings },
-    contract: state.contract ? { ...state.contract } : null,
+    settings: { ...state.settings, autoBuy: [...state.settings.autoBuy] },
+    contracts: state.contracts.map((c) => ({ ...c })),
   };
 }
 
@@ -67,7 +68,7 @@ export function fromSaveData(raw: unknown, now: number): LoadResult {
   if (!migrated.ok) return { ok: false, error: migrated.error };
   const data = migrated.data;
 
-  const { money, runEarnings, totalEarnings, platinum, savedAt, owned, stats, settings, upgrades, achievements, contract } = data;
+  const { money, runEarnings, totalEarnings, platinum, savedAt, owned, stats, settings, upgrades, achievements, contracts } = data;
   if (!isAmount(money) || !isAmount(runEarnings) || !isAmount(totalEarnings)) return { ok: false, error: 'donnees' };
   if (!isCount(platinum, Number.MAX_SAFE_INTEGER)) return { ok: false, error: 'donnees' };
   if (!isAmount(savedAt)) return { ok: false, error: 'donnees' };
@@ -90,7 +91,7 @@ export function fromSaveData(raw: unknown, now: number): LoadResult {
   state.upgrades = unique(upgrades.filter(isUpgradeId)) as UpgradeId[];
   state.achievements = unique(achievements.filter(isAchievementId));
 
-  const counts = ['clicks', 'offlineReturns', 'defensesBought', 'upgradesBought', 'exports', 'goldenDucks', 'attacksWon', 'attacksLost', 'contractsCompleted'] as const;
+  const counts = ['clicks', 'offlineReturns', 'defensesBought', 'upgradesBought', 'exports', 'goldenDucks', 'attacksWon', 'attacksLost', 'contractsCompleted', 'prestiges'] as const;
   const amounts = ['clickEarnings', 'createdAt', 'playSeconds', 'offlineEarnings', 'bestProduction'] as const;
   const max = Number.MAX_SAFE_INTEGER;
   for (const key of counts) if (!isCount(stats[key], max)) return { ok: false, error: 'donnees' };
@@ -98,16 +99,21 @@ export function fromSaveData(raw: unknown, now: number): LoadResult {
   for (const key of counts) state.stats[key] = stats[key] as number;
   for (const key of amounts) state.stats[key] = stats[key] as number;
 
-  // Contrat en cours : identifiant connu et date valide, sinon la sauvegarde est refusée.
-  if (contract === null) state.contract = null;
-  else if (isRecord(contract) && isContractId(contract['id']) && isAmount(contract['startedAt'])) {
-    state.contract = { id: contract['id'], startedAt: contract['startedAt'] };
-  } else return { ok: false, error: 'donnees' };
+  // Contrats en cours : identifiants connus, sans doublon, dates valides, au plus deux.
+  if (!Array.isArray(contracts) || contracts.length > PERK_CONTRACT_SLOTS) return { ok: false, error: 'donnees' };
+  for (const contract of contracts as unknown[]) {
+    if (!isRecord(contract) || !isContractId(contract['id']) || !isAmount(contract['startedAt'])) return { ok: false, error: 'donnees' };
+    if (state.contracts.some((c) => c.id === contract['id'])) return { ok: false, error: 'donnees' };
+    state.contracts.push({ id: contract['id'], startedAt: contract['startedAt'] });
+  }
 
-  const { reduceEffects, buyMode, moreTime } = settings;
+  const { reduceEffects, buyMode, moreTime, autoBuy } = settings;
   if (typeof reduceEffects !== 'boolean' || typeof moreTime !== 'boolean') return { ok: false, error: 'donnees' };
   if (typeof buyMode !== 'string' || !BUY_MODES.includes(buyMode as BuyMode)) return { ok: false, error: 'donnees' };
-  state.settings = { reduceEffects, buyMode: buyMode as BuyMode, moreTime };
+  // Achat automatique : uniquement des défenses connues (les inconnues sont ignorées).
+  if (!isIdList(autoBuy)) return { ok: false, error: 'donnees' };
+  const autoBuyIds = unique(autoBuy.filter((id): id is DefenseId => (DEFENSE_IDS as readonly string[]).includes(id)));
+  state.settings = { reduceEffects, buyMode: buyMode as BuyMode, moreTime, autoBuy: autoBuyIds };
 
   return { ok: true, state, savedAt };
 }

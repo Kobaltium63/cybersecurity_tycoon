@@ -12,6 +12,7 @@ import {
 } from '../core/economy.ts';
 import { formatAmount, formatPrice, formatRate } from '../core/format.ts';
 import { nextLockedDefense, purchaseQuote } from '../core/game.ts';
+import { hasPerk } from '../core/prestige.ts';
 import { BUY_MODES, type BuyMode, type GameState } from '../core/state.ts';
 import { DEFENSES, type DefenseDef, type DefenseId } from '../data/defenses.ts';
 import { t } from '../i18n/index.ts';
@@ -34,12 +35,15 @@ interface Card {
   buyButton: HTMLButtonElement;
   buyLabel: HTMLElement;
   buyPrice: HTMLElement;
+  autoBuyRow: HTMLElement;
+  autoBuyBox: HTMLInputElement;
   mode: CardMode | null;
 }
 
 export interface DefenseListHandlers {
   onBuy(id: DefenseId, card: HTMLElement): void;
   onBuyModeChange(mode: BuyMode): void;
+  onAutoBuyChange(id: DefenseId, on: boolean): void;
 }
 
 export class DefenseList {
@@ -83,6 +87,10 @@ export class DefenseList {
       buyLabel,
       el('span', { class: 'buy-cost' }, svgArt(LOCK_SVG), svgArt(COIN_SVG), buyPrice),
     );
+    // Achat automatique : visible seulement avec l'avantage de prestige.
+    const autoBuyBox = el('input', { type: 'checkbox', class: 'checkbox', 'aria-label': t.defenses.autoBuyLabel(info.name) });
+    autoBuyBox.addEventListener('change', () => handlers.onAutoBuyChange(def.id, autoBuyBox.checked));
+    const autoBuyRow = el('label', { class: 'auto-buy', hidden: true }, autoBuyBox, el('span', { text: t.defenses.autoBuy }));
     const root = el(
       'li',
       { class: 'defense', 'data-defense': def.id },
@@ -95,6 +103,7 @@ export class DefenseList {
         description,
         el('div', { class: 'defense-stats' }, production, bonus, next),
         el('span', { class: 'progress', 'aria-hidden': 'true' }, progress),
+        autoBuyRow,
       ),
       buyButton,
     );
@@ -102,7 +111,7 @@ export class DefenseList {
       if (buyButton.getAttribute('aria-disabled') === 'true') return;
       handlers.onBuy(def.id, root);
     });
-    return { def, root, name, detail, description, owned, production, bonus, next, progress, buyButton, buyLabel, buyPrice, mode: null };
+    return { def, root, name, detail, description, owned, production, bonus, next, progress, buyButton, buyLabel, buyPrice, autoBuyRow, autoBuyBox, mode: null };
   }
 
   cardElement(id: DefenseId): HTMLElement | undefined {
@@ -115,10 +124,14 @@ export class DefenseList {
 
     const locked = nextLockedDefense(state);
     const multiplier = productionMultiplier(state);
+    const autoBuyAvailable = hasPerk(state, 'autoBuy');
     for (const card of this.cards) {
       const cardMode: CardMode = isDefenseUnlocked(state, card.def) ? 'unlocked' : card.def === locked ? 'locked' : 'hidden';
       if (cardMode !== card.mode) this.applyMode(card, cardMode);
       if (cardMode === 'unlocked') this.updateUnlocked(card, state, mode, multiplier);
+      card.autoBuyRow.hidden = !autoBuyAvailable || cardMode !== 'unlocked';
+      const auto = state.settings.autoBuy.includes(card.def.id);
+      if (card.autoBuyBox.checked !== auto) card.autoBuyBox.checked = auto;
     }
   }
 

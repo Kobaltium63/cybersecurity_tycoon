@@ -1,16 +1,24 @@
 /**
  * Gains pendant une absence (section 3 de CLAUDE.md, « Gains hors ligne »).
  *
- * - Jeu fermé : 50 % de la production, au plus 8 heures, à partir d'une minute d'absence.
+ * - Jeu fermé : 50 % de la production, au plus 8 heures (12 avec l'avantage de prestige),
+ *   à partir d'une minute d'absence.
  * - Onglet caché : 100 % pendant au plus 5 minutes, puis la règle hors ligne pour le reste.
  * - Horloge qui a reculé : aucun gain, le jeu continue normalement.
  *
  * La production prise en compte est celle du moment du départ, sans bonus temporaires.
  */
 import { HIDDEN_FULL_RATE_SECONDS, OFFLINE_MAX_SECONDS, OFFLINE_MIN_SECONDS, OFFLINE_RATE } from '../data/offline.ts';
+import { PERK_OFFLINE_MAX_SECONDS } from '../data/prestige.ts';
 import { baseProductionPerSecond } from './economy.ts';
 import { earn } from './game.ts';
+import { hasPerk } from './prestige.ts';
 import type { GameState } from './state.ts';
+
+/** Durée maximale comptée hors ligne : 8 heures, 12 avec l'avantage de prestige. */
+export function offlineMaxSeconds(state: GameState): number {
+  return hasPerk(state, 'offline12h') ? PERK_OFFLINE_MAX_SECONDS : OFFLINE_MAX_SECONDS;
+}
 
 export type AbsenceKind = 'closed' | 'hidden';
 
@@ -56,7 +64,7 @@ export function computeAbsence(state: GameState, leftAt: number, now: number, ki
     return report;
   }
 
-  report.offlineSeconds = Math.min(remaining, OFFLINE_MAX_SECONDS);
+  report.offlineSeconds = Math.min(remaining, offlineMaxSeconds(state));
   report.ignoredSeconds = remaining - report.offlineSeconds;
   report.fullRateGain = production * report.fullRateSeconds;
   report.offlineGain = production * OFFLINE_RATE * report.offlineSeconds;

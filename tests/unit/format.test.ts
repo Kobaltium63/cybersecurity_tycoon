@@ -36,6 +36,8 @@ describe('affichage des nombres', () => {
 
   it('garde une décimale pour les petites productions', () => {
     expect(formatRate(0.1)).toBe('0,1');
+    expect(formatRate(0.05)).toBe('0,05');
+    expect(formatRate(0.5)).toBe('0,5');
     expect(formatRate(0.3)).toBe('0,3');
     expect(formatRate(2)).toBe('2');
     expect(formatRate(12.34)).toBe('12,3');

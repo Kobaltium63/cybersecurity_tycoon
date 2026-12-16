@@ -36,6 +36,8 @@ export interface GameStats {
   attacksLost: number;
   /** Contrats terminés. */
   contractsCompleted: number;
+  /** Entreprises revendues (prestiges). */
+  prestiges: number;
 }
 
 export interface GameSettings {
@@ -45,6 +47,8 @@ export interface GameSettings {
   buyMode: BuyMode;
   /** Option « plus de temps » pour les mini-jeux. */
   moreTime: boolean;
+  /** Défenses achetées automatiquement (avantage à 100 canards de platine). */
+  autoBuy: DefenseId[];
 }
 
 /** Contrat en cours : il avance selon l'horloge réelle, même jeu fermé. */
@@ -103,8 +107,8 @@ export interface GameState {
   achievements: AchievementId[];
   stats: GameStats;
   settings: GameSettings;
-  /** Contrat client en cours (sauvegardé). */
-  contract: ActiveContract | null;
+  /** Contrats clients en cours (un seul, ou deux avec l'avantage de prestige). */
+  contracts: ActiveContract[];
   /** Événements et effets temporaires (non sauvegardés). */
   events: EventState;
 }
@@ -131,6 +135,7 @@ export function createInitialStats(now: number): GameStats {
     attacksWon: 0,
     attacksLost: 0,
     contractsCompleted: 0,
+    prestiges: 0,
   };
 }
 
@@ -148,8 +153,8 @@ export function createInitialState(now: number): GameState {
     upgrades: [],
     achievements: [],
     stats: createInitialStats(now),
-    settings: { reduceEffects: false, buyMode: 'x1', moreTime: false },
-    contract: null,
+    settings: { reduceEffects: false, buyMode: 'x1', moreTime: false, autoBuy: [] },
+    contracts: [],
     events: createEventState(),
   };
 }
