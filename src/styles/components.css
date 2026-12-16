@@ -562,24 +562,6 @@
   }
 }
 
-/* ---------- Bientôt ---------- */
-.coming-soon-body {
-  display: grid;
-  justify-items: center;
-  gap: 12px;
-  padding: 28px 16px;
-  border: 1px dashed var(--line);
-  border-radius: var(--radius);
-  color: var(--text-2);
-  text-align: center;
-}
-
-.coming-soon-body .tab-svg {
-  width: 40px;
-  height: 40px;
-  color: var(--text-2);
-}
-
 /* ---------- Plus ---------- */
 .more-section {
   padding: 14px;
@@ -1639,4 +1621,232 @@ button.phishing-message:hover {
 .result-lesson {
   padding-top: 8px;
   border-top: 1px solid var(--line);
+}
+
+/* ---------- Déménagement du décor ---------- */
+.decor.level-up {
+  animation: decor-move 1.2s ease-out;
+}
+
+@keyframes decor-move {
+  0% {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ---------- Canards de platine ---------- */
+.platinum-svg {
+  width: 1.2em;
+  height: 1.2em;
+  flex: none;
+}
+
+.platinum-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+  color: var(--magenta);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.platinum-chip[hidden] {
+  display: none;
+}
+
+/* ---------- Prestige ---------- */
+.prestige-intro {
+  margin-bottom: 12px;
+}
+
+.platinum-summary {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--magenta);
+  border-radius: var(--radius);
+  background: var(--panel);
+}
+
+.platinum-summary .platinum-svg {
+  width: 56px;
+  height: 56px;
+  filter: drop-shadow(0 0 10px rgb(255 61 203 / 0.45));
+}
+
+.platinum-summary p {
+  display: grid;
+  gap: 2px;
+}
+
+.platinum-count {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.platinum-bonus {
+  color: var(--magenta);
+  font-weight: 700;
+}
+
+.prestige-locked,
+.prestige-sell {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0 18px;
+}
+
+.prestige-locked[hidden],
+.prestige-sell[hidden] {
+  display: none;
+}
+
+.prestige-gain {
+  font-weight: 700;
+}
+
+.btn-prestige {
+  justify-self: stretch;
+  border-color: var(--magenta);
+  color: var(--magenta);
+}
+
+.btn-prestige:hover {
+  background: rgb(255 61 203 / 0.12);
+}
+
+.prestige-sell[data-ready='true'] .btn-prestige {
+  background: var(--magenta);
+  color: var(--bg);
+  box-shadow: 0 0 16px rgb(255 61 203 / 0.45);
+}
+
+.perk-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.perk {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  align-items: start;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+}
+
+.perk-mark {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--panel-raised);
+  color: var(--text-2);
+}
+
+.perk-mark svg {
+  width: 18px;
+  height: 18px;
+}
+
+.perk[data-state='unlocked'] {
+  border-color: var(--magenta);
+}
+
+.perk[data-state='unlocked'] .perk-mark {
+  color: var(--magenta);
+}
+
+.perk[data-state='unlocked'] .lock-svg,
+.perk[data-state='locked'] .check-svg {
+  display: none;
+}
+
+.perk-name {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.perk-text {
+  font-size: 0.88rem;
+  color: var(--text);
+}
+
+.perk-status {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.8rem;
+  color: var(--text-2);
+}
+
+.perk[data-state='unlocked'] .perk-status {
+  color: var(--magenta);
+  font-weight: 700;
+}
+
+/* ---------- Écran de confirmation du prestige ---------- */
+.prestige-dialog {
+  border-color: var(--magenta);
+}
+
+.prestige-dialog .dialog-text {
+  margin-bottom: 8px;
+}
+
+.prestige-dialog .prestige-confirm-bonus,
+.prestige-dialog .prestige-confirm-perk {
+  color: var(--magenta);
+  font-weight: 700;
+}
+
+.dialog-subtitle {
+  font-weight: 700;
+  margin-top: 4px;
+}
+
+.dialog-list {
+  margin: 4px 0 10px;
+  padding-left: 20px;
+  color: var(--text-2);
+}
+
+.prestige-dialog .btn-primary {
+  background: var(--magenta);
+  border-color: var(--magenta);
+}
+
+/* ---------- Achat automatique ---------- */
+.auto-buy {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--touch);
+  margin-top: 2px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-2);
+  cursor: pointer;
+}
+
+.auto-buy[hidden] {
+  display: none;
+}
+
+.auto-buy .checkbox {
+  margin: 0;
 }

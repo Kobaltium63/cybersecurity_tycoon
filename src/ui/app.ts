@@ -3,24 +3,27 @@
  * Toute la logique de jeu vient de core/ ; ici, on affiche et on réagit aux actions.
  */
 import { checkAchievements } from '../core/achievements.ts';
-import { completeContractIfDone, startContract } from '../core/contracts.ts';
+import { autoBuy, setAutoBuy } from '../core/autoBuy.ts';
+import { decorFor } from '../core/decor.ts';
+import { sellCompany } from '../core/prestige.ts';
+import { completeContractsIfDone, startContract } from '../core/contracts.ts';
 import { catchGoldenDuck, finishAttack, startAttack, tickEvents, type EventNotice } from '../core/events.ts';
 import { clickValue, isDefenseUnlocked, productionPerSecond } from '../core/economy.ts';
 import { formatAmount, formatRate } from '../core/format.ts';
 import { advance, buy, click } from '../core/game.ts';
-import { applyAbsence, type AbsenceReport } from '../core/offline.ts';
+import { applyAbsence, offlineMaxSeconds, type AbsenceReport } from '../core/offline.ts';
 import { buyUpgrade } from '../core/upgrades.ts';
 import { createInitialState, type BuyMode, type GameState } from '../core/state.ts';
 import { AUTOSAVE_INTERVAL_MS } from '../data/balance.ts';
 import type { ContractId } from '../data/contracts.ts';
+import { DECOR_IDS, type DecorId } from '../data/decor.ts';
 import { getDefense, type DefenseId } from '../data/defenses.ts';
-import { OFFLINE_MAX_SECONDS } from '../data/offline.ts';
 import { getUpgrade, type UpgradeId } from '../data/upgrades.ts';
 import { t } from '../i18n/index.ts';
 import { exportGame, importGame } from '../save/exportCode.ts';
 import { parseSave, stringifySave } from '../save/serialize.ts';
 import { createSaveStorage } from '../save/storage.ts';
-import { COIN_SVG, DUCK_SVG, GARAGE_SVG, TAB_ICONS } from './art.ts';
+import { COIN_SVG, DUCK_SVG, GARAGE_SVG, OFFICE_SVG, PLATINUM_SVG, TAB_ICONS, TOWER_SVG, WORLD_SVG } from './art.ts';
 import { ContractsPanel } from './contractsPanel.ts';
 import { DefenseList } from './defenseList.ts';
 import { infoDialog } from './dialog.ts';
@@ -29,6 +32,7 @@ import { Particles, Toasts, floatGain, levelUp, squash } from './effects.ts';
 import { EventsLayer } from './eventsLayer.ts';
 import { runAttackDialog } from './minigames.ts';
 import { MorePanel } from './morePanel.ts';
+import { PrestigePanel } from './prestigePanel.ts';
 import { AchievementsView, StatsView, achievementName, formatDuration } from './progressViews.ts';
 import { TipBanner } from './tipBanner.ts';
 import { UpgradesPanel, upgradeName } from './upgradesPanel.ts';
@@ -36,18 +40,10 @@ import { UpgradesPanel, upgradeName } from './upgradesPanel.ts';
 type TabId = 'defenses' | 'upgrades' | 'contracts' | 'prestige' | 'more';
 const TABS: readonly TabId[] = ['defenses', 'upgrades', 'contracts', 'prestige', 'more'];
 const DESKTOP_QUERY = '(min-width: 900px)';
+const DECOR_STEPS_ORDER: readonly DecorId[] = DECOR_IDS;
+const DECOR_ART: Record<DecorId, string> = { garage: GARAGE_SVG, bureau: OFFICE_SVG, tour: TOWER_SVG, centreMondial: WORLD_SVG };
 
 declare const __APP_VERSION__: string;
-
-function comingSoon(kind: 'prestige'): HTMLElement {
-  const info = t.comingSoon[kind];
-  return el(
-    'div',
-    { class: 'coming-soon' },
-    el('div', { class: 'panel-head' }, el('h2', { class: 'panel-title', text: info.title }), el('span', { class: 'badge', text: t.comingSoon.badge })),
-    el('div', { class: 'coming-soon-body' }, svgArt(TAB_ICONS[kind]), el('p', { text: info.text })),
-  );
-}
 
 export function startApp(root: HTMLElement): void {
   const storage = createSaveStorage();
@@ -81,11 +77,15 @@ export function startApp(root: HTMLElement): void {
   const moneyValue = el('span', { class: 'money-value num' });
   const rateValue = el('span', { class: 'rate num' });
   const clickInfo = el('span', { class: 'click-info num' });
+  // Canards de platine, affichés sous le compteur dès la première revente.
+  const platinumValue = el('span', { class: 'num' });
+  const platinumChip = el('p', { class: 'platinum-chip', hidden: true }, svgArt(PLATINUM_SVG), platinumValue);
   const counter = el(
     'div',
     { class: 'counter' },
     el('p', { class: 'money' }, svgArt(COIN_SVG), moneyValue, el('span', { class: 'visually-hidden', text: ` ${t.currency.many}` })),
     el('p', { class: 'counter-sub' }, rateValue, el('span', { class: 'sep', 'aria-hidden': 'true', text: '·' }), clickInfo),
+    platinumChip,
   );
 
   const eventsLayer = new EventsLayer({
@@ -99,6 +99,10 @@ export function startApp(root: HTMLElement): void {
     onDefend: () => void defend(),
   });
 
+  // Décor : garage, bureau, tour, centre mondial.
+  let decor: DecorId = decorFor(state);
+  const decorBox = el('div', { class: 'decor', 'aria-hidden': 'true', 'data-decor': decor }, svgArt(DECOR_ART[decor]));
+
   const duckButton = el('button', { type: 'button', class: 'duck-button' }, svgArt(DUCK_SVG));
   const floaterLayer = el('div', { class: 'floater-layer', 'aria-hidden': 'true' });
   const canvas = el('canvas', { class: 'particles', 'aria-hidden': 'true' });
@@ -106,7 +110,7 @@ export function startApp(root: HTMLElement): void {
   const stage = el(
     'div',
     { class: 'duck-stage' },
-    el('div', { class: 'decor', 'aria-hidden': 'true' }, svgArt(GARAGE_SVG)),
+    decorBox,
     el('div', { class: 'duck-glow', 'aria-hidden': 'true' }),
     duckButton,
     canvas,
@@ -148,6 +152,11 @@ export function startApp(root: HTMLElement): void {
       state.settings.buyMode = mode;
       render();
     },
+    onAutoBuyChange(id: DefenseId, on: boolean) {
+      setAutoBuy(state, id, on);
+      saveGame();
+      render();
+    },
   });
 
   const upgradesPanel = new UpgradesPanel((id: UpgradeId) => {
@@ -162,6 +171,16 @@ export function startApp(root: HTMLElement): void {
     toasts.show(t.contracts.started(t.contracts.names[id]), 'success');
     saveGame();
     render();
+  });
+  const prestigePanel = new PrestigePanel(() => {
+    const gain = sellCompany(state);
+    if (gain <= 0) return;
+    toasts.show(t.prestige.done(formatAmount(gain)), 'success');
+    // Sauvegarde juste après la revente, comme le demande CLAUDE.md.
+    saveGame();
+    unlockAchievements();
+    render();
+    statsView.update(state);
   });
   const achievementsView = new AchievementsView();
   const statsView = new StatsView();
@@ -225,7 +244,7 @@ export function startApp(root: HTMLElement): void {
     defenses: defenseList.element,
     upgrades: upgradesPanel.element,
     contracts: contractsPanel.element,
-    prestige: comingSoon('prestige'),
+    prestige: prestigePanel.element,
     more: morePanel.element,
   };
   const tabButtons = new Map<TabId, HTMLButtonElement>();
@@ -317,11 +336,29 @@ export function startApp(root: HTMLElement): void {
     const value = formatRate(clickValue(state));
     setText(clickInfo, t.counter.perClick(value));
     setAttr(duckButton, 'aria-label', t.duck.label(value));
+    platinumChip.hidden = state.platinum <= 0;
+    if (state.platinum > 0) setText(platinumValue, t.prestige.platinum(formatAmount(state.platinum)));
+    updateDecor();
     defenseList.update(state);
     upgradesPanel.update(state);
+    prestigePanel.update(state);
     contractsPanel.update(state, now());
     eventsLayer.update(state);
     achievementsView.update(state);
+  }
+
+  /** L'entreprise déménage quand elle recrute sa première défense d'un nouveau palier. */
+  function updateDecor(): void {
+    const next = decorFor(state);
+    if (next === decor) return;
+    const moved = DECOR_STEPS_ORDER.indexOf(next) > DECOR_STEPS_ORDER.indexOf(decor);
+    decor = next;
+    decorBox.dataset['decor'] = next;
+    decorBox.replaceChildren(svgArt(DECOR_ART[next]));
+    if (moved) {
+      toasts.show(t.decor.moved(t.decor.names[next]), 'success');
+      levelUp(decorBox, effects);
+    }
   }
 
   // --- Événements : canard doré et cyberattaques (suspendus quand l'onglet est caché) ---
@@ -354,11 +391,21 @@ export function startApp(root: HTMLElement): void {
     render();
   }
 
+  /** Achat automatique (avantage de prestige), deux fois par seconde. */
+  const runAutoBuy = () => {
+    const result = autoBuy(state);
+    for (const { id, threshold } of result.thresholds) {
+      toasts.show(t.defenses.thresholdToast(t.defenseInfo[id].name, formatAmount(threshold)), 'success');
+      const card = defenseList.cardElement(id);
+      if (card) levelUp(card, effects);
+    }
+  };
+
   /** Contrat terminé (y compris pendant que le jeu était fermé). */
   const checkContract = () => {
-    const done = completeContractIfDone(state, now());
-    if (!done) return;
-    toasts.show(t.contracts.done(t.contracts.names[done.contract.id], formatAmount(done.reward)), 'success');
+    const done = completeContractsIfDone(state, now());
+    if (done.length === 0) return;
+    for (const result of done) toasts.show(t.contracts.done(t.contracts.names[result.contract.id], formatAmount(result.reward)), 'success');
     unlockAchievements();
     saveGame();
   };
@@ -393,6 +440,7 @@ export function startApp(root: HTMLElement): void {
     if (time - lastSlowUpdate >= 500) {
       lastSlowUpdate = time;
       checkContract();
+      runAutoBuy();
       unlockAchievements();
       statsView.update(state);
     }
@@ -413,7 +461,7 @@ export function startApp(root: HTMLElement): void {
       t.offline.gain(formatAmount(report.fullRateGain + report.offlineGain)),
       report.fullRateSeconds > 0 ? t.offline.fullRate(formatDuration(report.fullRateSeconds)) : t.offline.halfRate,
     ];
-    if (report.ignoredSeconds > 0) lines.push(t.offline.capped(formatDuration(OFFLINE_MAX_SECONDS)));
+    if (report.ignoredSeconds > 0) lines.push(t.offline.capped(formatDuration(offlineMaxSeconds(state))));
     unlockAchievements();
     void infoDialog({ title: t.offline.title, lines, button: t.offline.collect });
   };

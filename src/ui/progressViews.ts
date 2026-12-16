@@ -108,6 +108,7 @@ export class StatsView {
       ['attacksWon', t.stats.attacksWon],
       ['attacksLost', t.stats.attacksLost],
       ['contractsCompleted', t.stats.contractsCompleted],
+      ['prestiges', t.stats.prestiges],
       ['achievements', t.stats.achievements],
       ['startedOn', t.stats.startedOn],
     ];
@@ -139,6 +140,7 @@ export class StatsView {
     set('attacksWon', formatAmount(s.attacksWon));
     set('attacksLost', formatAmount(s.attacksLost));
     set('contractsCompleted', formatAmount(s.contractsCompleted));
+    set('prestiges', formatAmount(s.prestiges));
     set('achievements', t.achievements.count(formatAmount(state.achievements.length), formatAmount(ACHIEVEMENTS.length)));
     set('startedOn', new Date(s.createdAt).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }));
   }

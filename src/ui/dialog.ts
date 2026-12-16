@@ -4,9 +4,13 @@ import { el } from './dom.ts';
 export interface ConfirmOptions {
   title: string;
   text: string;
+  /** Contenu supplémentaire, construit avec el() (jamais du HTML). */
+  body?: Node[];
   confirm: string;
   cancel: string;
   danger?: boolean;
+  /** Classe en plus pour la fenêtre (par exemple « prestige »). */
+  className?: string;
 }
 
 export function confirmDialog(options: ConfirmOptions): Promise<boolean> {
@@ -20,9 +24,10 @@ export function confirmDialog(options: ConfirmOptions): Promise<boolean> {
     });
     const dialog = el(
       'dialog',
-      { class: 'dialog', 'aria-labelledby': titleId },
+      { class: options.className ? `dialog ${options.className}` : 'dialog', 'aria-labelledby': titleId },
       el('h2', { id: titleId, class: 'dialog-title', text: options.title }),
       el('p', { class: 'dialog-text', text: options.text }),
+      ...(options.body ?? []),
       el('div', { class: 'dialog-actions' }, cancelButton, confirmButton),
     );
     let answered = false;

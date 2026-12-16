@@ -154,3 +154,74 @@ export const GARAGE_SVG = `
     <rect x="34" y="230" width="20" height="18" rx="2"/>
   </g>
 </svg>`;
+
+/** Canard de platine : la monnaie de prestige, argentée avec un reflet magenta. */
+export const PLATINUM_SVG = `
+<svg class="platinum-svg" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+  <path d="M3 12 C2 9 4 8 6 10 C8 11.5 10 11 12 11 L17 11 C21 11 22 14 21 16.5 C20 19.5 16 20 12 20 C7 20 4 18.5 3.3 15.5 C3 14 3 13 3 12 Z" fill="#DDE3EE"/>
+  <path d="M4.5 16 C6.5 18.6 10 19.2 13 19.1 C16 19 18.8 18.2 20.4 16.4 C19.4 18.8 16 19.8 12.2 19.8 C8.4 19.8 5.6 18.6 4.5 16 Z" fill="#B8C1D6"/>
+  <circle cx="16" cy="7" r="4.6" fill="#EEF2F8"/>
+  <path d="M13.2 4.6 C14.2 3.6 15.6 3.3 16.8 3.6" stroke="#FFFFFF" stroke-width="1" stroke-linecap="round" fill="none"/>
+  <path d="M19.8 7.2 L23 7.8 L20 9.6 Z" fill="#FF3DCB"/>
+  <circle cx="17.2" cy="6" r="1" fill="#0A0E1A"/>
+</svg>`;
+
+const decor = (body: string) => `
+<svg class="decor-svg" viewBox="0 0 400 300" preserveAspectRatio="xMidYMax meet" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#22E6FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
+
+/** Bureau : une baie vitrée sur la ville, deux bureaux et des écrans. */
+export const OFFICE_SVG = decor(`
+  <g opacity="0.22">
+    <path d="M30 262 V40 H370 V262"/>
+    <path d="M30 70 H370 M115 40 V170 M200 40 V170 M285 40 V170 M30 170 H370"/>
+    <path d="M45 170 V130 H70 V170 M80 170 V110 H100 V170 M130 170 V120 H160 V170 M215 170 V95 H240 V170 M300 170 V125 H330 V170"/>
+  </g>
+  <g opacity="0.3">
+    <path d="M8 262 H392"/>
+    <path d="M20 222 H120 M30 222 V262 M110 222 V262"/>
+    <rect x="40" y="190" width="40" height="28" rx="3"/>
+    <path d="M60 218 V222"/>
+    <path d="M280 222 H380 M290 222 V262 M370 222 V262"/>
+    <rect x="300" y="186" width="34" height="32" rx="3"/>
+    <rect x="338" y="186" width="34" height="32" rx="3"/>
+    <path d="M308 196 H326 M308 204 H320 M346 196 H364" stroke="#3DFFA2"/>
+    <path d="M150 262 V236 C150 228 160 224 168 228 M250 262 V236 C250 228 240 224 232 228"/>
+  </g>`);
+
+/** Tour : un gratte-ciel vu de l'intérieur, avec un mur d'écrans de supervision. */
+export const TOWER_SVG = decor(`
+  <g opacity="0.22">
+    <path d="M120 262 V20 H280 V262"/>
+    <path d="M120 50 H280 M120 80 H280 M120 110 H280 M120 140 H280 M120 170 H280 M120 200 H280 M120 230 H280"/>
+    <path d="M160 20 V262 M200 20 V262 M240 20 V262"/>
+    <path d="M200 20 V4 M192 4 H208"/>
+    <path d="M20 262 V150 H70 V262 M330 262 V120 H385 V262"/>
+  </g>
+  <g opacity="0.32">
+    <path d="M8 262 H392"/>
+    <rect x="20" y="168" width="40" height="26" rx="2"/>
+    <rect x="64" y="168" width="40" height="26" rx="2"/>
+    <rect x="296" y="168" width="40" height="26" rx="2"/>
+    <rect x="340" y="168" width="40" height="26" rx="2"/>
+    <path d="M28 186 L36 178 L44 184 L52 174" stroke="#3DFFA2"/>
+    <path d="M304 182 H328 M348 176 H372 M348 184 H364" stroke="#3DFFA2"/>
+    <path d="M30 230 H370 M40 230 V262 M360 230 V262"/>
+  </g>`);
+
+/** Centre mondial : un globe entouré d'un anneau de satellites, au-dessus d'une grande salle. */
+export const WORLD_SVG = decor(`
+  <g opacity="0.24">
+    <circle cx="200" cy="110" r="78"/>
+    <ellipse cx="200" cy="110" rx="34" ry="78"/>
+    <path d="M122 110 H278 M132 72 H268 M132 148 H268"/>
+    <ellipse cx="200" cy="110" rx="130" ry="30" stroke="#FF3DCB" transform="rotate(-12 200 110)"/>
+  </g>
+  <g opacity="0.34">
+    <circle cx="80" cy="128" r="4" fill="#22E6FF"/>
+    <circle cx="322" cy="88" r="4" fill="#22E6FF"/>
+    <path d="M8 262 H392"/>
+    <path d="M20 232 H380 M30 232 V262 M370 232 V262"/>
+    <rect x="24" y="204" width="48" height="24" rx="2"/>
+    <rect x="328" y="204" width="48" height="24" rx="2"/>
+    <path d="M32 220 L42 212 L52 218 L62 208 M336 216 H366" stroke="#3DFFA2"/>
+  </g>`);

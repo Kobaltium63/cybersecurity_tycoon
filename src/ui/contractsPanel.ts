@@ -1,5 +1,5 @@
 /** Panneau des contrats clients. */
-import { contractProgress, isContractUnlocked } from '../core/contracts.ts';
+import { contractProgress, contractSlots, isContractUnlocked } from '../core/contracts.ts';
 import { baseProductionPerSecond } from '../core/economy.ts';
 import { formatAmount, formatRound } from '../core/format.ts';
 import type { GameState } from '../core/state.ts';
@@ -25,6 +25,7 @@ interface ContractCard {
 export class ContractsPanel {
   readonly element: HTMLElement;
   private readonly cards: ContractCard[];
+  private readonly intro: HTMLElement;
 
   constructor(onStart: (id: ContractId) => void) {
     this.cards = CONTRACTS.map((contract) => {
@@ -53,24 +54,28 @@ export class ContractsPanel {
       );
       return { contract, root, status, estimate, button, progress, progressFill, state: null };
     });
+    this.intro = el('p', { class: 'hint contracts-intro' });
     this.element = el(
       'div',
       { class: 'contracts' },
       el('div', { class: 'panel-head' }, el('h2', { class: 'panel-title', text: t.contracts.title })),
-      el('p', { class: 'hint contracts-intro', text: `${t.contracts.intro} ${t.contracts.oneAtATime}` }),
+      this.intro,
       el('ul', { class: 'upgrade-list', role: 'list' }, ...this.cards.map((c) => c.root)),
     );
   }
 
   update(state: GameState, now: number): void {
-    const progress = contractProgress(state, now);
     const production = baseProductionPerSecond(state);
+    const slots = contractSlots(state);
+    const full = state.contracts.length >= slots;
+    setText(this.intro, `${t.contracts.intro} ${slots > 1 ? t.contracts.twoAtATime : t.contracts.oneAtATime}`);
     for (const card of this.cards) {
       const { contract } = card;
+      const progress = contractProgress(state, contract.id, now);
       let cardState: ContractState;
-      if (progress?.contract.id === contract.id) cardState = 'active';
+      if (progress) cardState = 'active';
       else if (!isContractUnlocked(state, contract)) cardState = 'locked';
-      else if (state.contract) cardState = 'busy';
+      else if (full) cardState = 'busy';
       else cardState = 'available';
       if (cardState !== card.state) {
         card.state = cardState;
