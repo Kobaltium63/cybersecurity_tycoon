@@ -6,6 +6,7 @@
 import { BUY_MODES, createInitialState, type BuyMode, type GameState } from '../core/state.ts';
 import { MAX_OWNED } from '../data/balance.ts';
 import { isAchievementId } from '../data/achievements.ts';
+import { isContractId } from '../data/contracts.ts';
 import { DEFENSE_IDS } from '../data/defenses.ts';
 import { isUpgradeId, type UpgradeId } from '../data/upgrades.ts';
 import { migrate } from './migrations.ts';
@@ -32,6 +33,7 @@ export function toSaveData(state: GameState, now: number): SaveData {
     achievements: [...state.achievements],
     stats: { ...state.stats },
     settings: { ...state.settings },
+    contract: state.contract ? { ...state.contract } : null,
   };
 }
 
@@ -65,7 +67,7 @@ export function fromSaveData(raw: unknown, now: number): LoadResult {
   if (!migrated.ok) return { ok: false, error: migrated.error };
   const data = migrated.data;
 
-  const { money, runEarnings, totalEarnings, platinum, savedAt, owned, stats, settings, upgrades, achievements } = data;
+  const { money, runEarnings, totalEarnings, platinum, savedAt, owned, stats, settings, upgrades, achievements, contract } = data;
   if (!isAmount(money) || !isAmount(runEarnings) || !isAmount(totalEarnings)) return { ok: false, error: 'donnees' };
   if (!isCount(platinum, Number.MAX_SAFE_INTEGER)) return { ok: false, error: 'donnees' };
   if (!isAmount(savedAt)) return { ok: false, error: 'donnees' };
@@ -88,28 +90,24 @@ export function fromSaveData(raw: unknown, now: number): LoadResult {
   state.upgrades = unique(upgrades.filter(isUpgradeId)) as UpgradeId[];
   state.achievements = unique(achievements.filter(isAchievementId));
 
-  const { clicks, clickEarnings, createdAt, playSeconds, offlineEarnings, offlineReturns, defensesBought, upgradesBought, exports, bestProduction } = stats;
+  const counts = ['clicks', 'offlineReturns', 'defensesBought', 'upgradesBought', 'exports', 'goldenDucks', 'attacksWon', 'attacksLost', 'contractsCompleted'] as const;
+  const amounts = ['clickEarnings', 'createdAt', 'playSeconds', 'offlineEarnings', 'bestProduction'] as const;
   const max = Number.MAX_SAFE_INTEGER;
-  if (
-    !isCount(clicks, max) ||
-    !isAmount(clickEarnings) ||
-    !isAmount(createdAt) ||
-    !isAmount(playSeconds) ||
-    !isAmount(offlineEarnings) ||
-    !isCount(offlineReturns, max) ||
-    !isCount(defensesBought, max) ||
-    !isCount(upgradesBought, max) ||
-    !isCount(exports, max) ||
-    !isAmount(bestProduction)
-  ) {
-    return { ok: false, error: 'donnees' };
-  }
-  state.stats = { clicks, clickEarnings, createdAt, playSeconds, offlineEarnings, offlineReturns, defensesBought, upgradesBought, exports, bestProduction };
+  for (const key of counts) if (!isCount(stats[key], max)) return { ok: false, error: 'donnees' };
+  for (const key of amounts) if (!isAmount(stats[key])) return { ok: false, error: 'donnees' };
+  for (const key of counts) state.stats[key] = stats[key] as number;
+  for (const key of amounts) state.stats[key] = stats[key] as number;
 
-  const { reduceEffects, buyMode } = settings;
-  if (typeof reduceEffects !== 'boolean') return { ok: false, error: 'donnees' };
+  // Contrat en cours : identifiant connu et date valide, sinon la sauvegarde est refusée.
+  if (contract === null) state.contract = null;
+  else if (isRecord(contract) && isContractId(contract['id']) && isAmount(contract['startedAt'])) {
+    state.contract = { id: contract['id'], startedAt: contract['startedAt'] };
+  } else return { ok: false, error: 'donnees' };
+
+  const { reduceEffects, buyMode, moreTime } = settings;
+  if (typeof reduceEffects !== 'boolean' || typeof moreTime !== 'boolean') return { ok: false, error: 'donnees' };
   if (typeof buyMode !== 'string' || !BUY_MODES.includes(buyMode as BuyMode)) return { ok: false, error: 'donnees' };
-  state.settings = { reduceEffects, buyMode: buyMode as BuyMode };
+  state.settings = { reduceEffects, buyMode: buyMode as BuyMode, moreTime };
 
   return { ok: true, state, savedAt };
 }

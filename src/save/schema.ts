@@ -4,7 +4,7 @@
  */
 import type { BuyMode } from '../core/state.ts';
 
-export const SAVE_VERSION = 2;
+export const SAVE_VERSION = 3;
 
 /** Sauvegarde au format de la version 1 (étape 1). */
 export interface SaveDataV1 {
@@ -39,4 +39,17 @@ export interface SaveDataV2 extends Omit<SaveDataV1, 'version' | 'stats'> {
   };
 }
 
-export type SaveData = SaveDataV2;
+/** Version 3 (étape 3) : contrat en cours, option « plus de temps », statistiques d'événements. */
+export interface SaveDataV3 extends Omit<SaveDataV2, 'version' | 'stats' | 'settings'> {
+  version: 3;
+  contract: { id: string; startedAt: number } | null;
+  stats: SaveDataV2['stats'] & {
+    goldenDucks: number;
+    attacksWon: number;
+    attacksLost: number;
+    contractsCompleted: number;
+  };
+  settings: SaveDataV2['settings'] & { moreTime: boolean };
+}
+
+export type SaveData = SaveDataV3;

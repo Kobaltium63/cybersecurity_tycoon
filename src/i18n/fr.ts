@@ -2,6 +2,7 @@
  * Tous les textes du jeu, en français. Pour ajouter l'anglais : créer en.ts avec la même
  * forme (type Strings) et choisir la langue dans i18n/index.ts.
  */
+import type { ContractId } from '../data/contracts.ts';
 import type { DefenseId } from '../data/defenses.ts';
 import type { ClickUpgradeId } from '../data/upgrades.ts';
 
@@ -201,6 +202,10 @@ export const fr = {
     perSecond: (rate: string) => `${rate}/s`,
     achievements: 'Succès',
     startedOn: 'Partie commencée le',
+    goldenDucks: 'Canards dorés attrapés',
+    attacksWon: 'Attaques repoussées',
+    attacksLost: 'Attaques subies',
+    contractsCompleted: 'Contrats terminés',
   },
 
   duration: {
@@ -272,11 +277,149 @@ export const fr = {
     ],
   },
 
-  comingSoon: {
-    contracts: {
-      title: 'Contrats',
-      text: 'Bientôt : des clients (boulangerie, lycée, banque…) te confieront leur sécurité contre récompense.',
+  golden: {
+    label: 'Attraper le canard doré : tous les gains ×5 pendant 30 secondes',
+    spawned: 'Un canard doré traverse l’écran ! Attrape-le vite.',
+    caught: 'Canard doré attrapé : tous les gains ×5 pendant 30 secondes !',
+    effect: (seconds: string) => `Gains ×5\u202F: encore ${seconds}\u00A0s`,
+  },
+
+  attacks: {
+    names: { phishing: 'Phishing', ddos: 'Attaque DDoS', ransomware: 'Rançongiciel' },
+    warning: (name: string) => `Cyberattaque\u202F: ${name}\u202F!`,
+    warningHint: (seconds: string) => `Défends-toi (encore ${seconds}\u00A0s) ou ignore-la : rien ne sera perdu.`,
+    defend: 'Se défendre',
+    penalty: (seconds: string) => `Production −25\u00A0%\u202F: encore ${seconds}\u00A0s`,
+    successTitle: 'Attaque repoussée !',
+    failureTitle: 'Attaque réussie… pour cette fois',
+    successGain: (amount: string) => `Ta réactivité t’a rapporté ${amount} mini-canards.`,
+    failurePenalty: 'Ta production baisse de 25 % pendant 60 secondes. Tu ne perds ni mini-canards ni défenses.',
+    abandon: 'Abandonner',
+    continue: 'Continuer',
+    lessons: {
+      phishing: 'Avant de cliquer : vérifie l’adresse de l’expéditeur, méfie-toi de l’urgence, et ne donne jamais ton mot de passe ou ta carte par message.',
+      ddos: 'Une attaque DDoS noie un site sous des millions de fausses visites. On s’en protège avec des services qui filtrent le trafic avant qu’il n’arrive.',
+      ransomware: 'Un rançongiciel chiffre tes fichiers et réclame une rançon. La meilleure parade : des sauvegardes régulières, dont une débranchée.',
     },
+    phishing: {
+      intro: 'Trois messages viennent d’arriver. L’un d’eux est une arnaque : lequel ?',
+      pick: (from: string, subject: string) => `Signaler le message de ${from} : ${subject}`,
+      right: 'Bien vu, c’était celui-là !',
+      wrong: 'Raté : l’arnaque était un autre message.',
+      clueTitle: 'L’indice :',
+      fraudBadge: 'Arnaque',
+    },
+    ddos: {
+      intro: (target: string, seconds: string) => `Des robots saturent ton serveur ! Touche ${target} robots en ${seconds} secondes pour filtrer le faux trafic.`,
+      robot: 'Bloquer ce robot',
+      empty: 'Case vide',
+      progress: (hits: string, target: string) => `${hits} / ${target} robots bloqués`,
+      time: (seconds: string) => `${seconds} s`,
+    },
+    ransomware: {
+      memorize: 'Un rançongiciel attaque ! Mémorise la clé de restauration de ta sauvegarde :',
+      reproduce: 'Recompose la clé dans le même ordre :',
+      progress: (done: string, total: string) => `${done} / ${total}`,
+      symbols: ['Cadenas', 'Clé', 'Bouclier', 'Disquette', 'Nuage', 'Canard'],
+      ready: 'Je suis prêt',
+    },
+  },
+
+  phishingScenarios: [
+    {
+      messages: [
+        { from: 'Banque Coin-Coin', address: 'releves@banque-coincoin.example', subject: 'Ton relevé de novembre est disponible dans ton espace client.' },
+        { from: 'Colis Express', address: 'suivi@colis-express.example', subject: 'Ton colis arrive jeudi entre 9 h et 13 h.' },
+        { from: 'Banque Coin-Coin', address: 'alerte@banque-coincoin-securite.example', subject: 'URGENT : compte bloqué ! Confirme ton mot de passe sous 1 heure.' },
+      ],
+      fraud: 2,
+      clue: 'L’adresse n’est pas celle de la banque (banque-coincoin-securite au lieu de banque-coincoin), le message presse, et il demande ton mot de passe. Une banque ne le demande jamais.',
+    },
+    {
+      messages: [
+        { from: 'Colis Express', address: 'suivi@colis-express.example', subject: 'Colis bloqué : payez 1,99 € de frais sur colis-express-paiement.example' },
+        { from: 'Mairie de Canardville', address: 'info@canardville.example', subject: 'La piscine municipale rouvre samedi.' },
+        { from: 'Léa (collègue)', address: 'lea@canard-corp.example', subject: 'Je t’ai mis le compte rendu de la réunion dans le dossier partagé.' },
+      ],
+      fraud: 0,
+      clue: 'Des frais surprise à payer en urgence, et un lien vers un autre site que celui du transporteur : c’est un grand classique de l’arnaque au colis.',
+    },
+    {
+      messages: [
+        { from: 'Service informatique', address: 'it@canard-corp.example', subject: 'Maintenance des serveurs prévue samedi de 8 h à 10 h.' },
+        { from: 'Support Canard Corp', address: 'support@canard-c0rp.example', subject: 'Ta boîte mail est pleine : reconnecte-toi ici pour ne rien perdre.' },
+        { from: 'Plumbook', address: 'notification@plumbook.example', subject: 'Sam a aimé ta photo de canard.' },
+      ],
+      fraud: 1,
+      clue: 'Regarde bien l’adresse : canard-c0rp avec un zéro à la place du « o ». Les escrocs imitent les vrais noms à une lettre près.',
+    },
+    {
+      messages: [
+        { from: 'Le directeur', address: 'directeur@canard-corp-mail.example', subject: 'Virement urgent et confidentiel : je compte sur toi, n’en parle à personne.' },
+        { from: 'Ressources humaines', address: 'rh@canard-corp.example', subject: 'Rappel : pense à poser tes congés de fin d’année.' },
+        { from: 'Banque Coin-Coin', address: 'releves@banque-coincoin.example', subject: 'Nouvelle carte bancaire envoyée par courrier.' },
+      ],
+      fraud: 0,
+      clue: 'Urgence, secret, virement et adresse extérieure à l’entreprise : c’est l’arnaque au faux patron. On vérifie toujours en rappelant la personne sur son numéro habituel.',
+    },
+    {
+      messages: [
+        { from: 'Plumbook', address: 'securite@plumbook.example', subject: 'Nouvelle connexion depuis Lyon. Si c’est toi, tu n’as rien à faire.' },
+        { from: 'Loterie des Canards', address: 'gagnant@loterie-canards.example', subject: 'Félicitations, tu as gagné 10 000 € ! Envoie tes coordonnées bancaires.' },
+        { from: 'Médiathèque', address: 'contact@mediatheque-canardville.example', subject: 'Ton livre est à rendre avant le 20.' },
+      ],
+      fraud: 1,
+      clue: 'On ne gagne pas à une loterie à laquelle on n’a pas joué. Et personne n’a besoin de tes coordonnées bancaires pour te verser un gain.',
+    },
+    {
+      messages: [
+        { from: 'Magasin Plume', address: 'commandes@magasin-plume.example', subject: 'Ta commande n° 4521 a bien été expédiée.' },
+        { from: 'Opérateur Mobile Canard', address: 'facture@mobile-canard.example', subject: 'Ta facture de décembre est disponible.' },
+        { from: 'Opérateur Mobile Canard', address: 'remboursement@mobile-canard-client.example', subject: 'Tu as payé deux fois : saisis ta carte pour être remboursé de 49,90 €.' },
+      ],
+      fraud: 2,
+      clue: 'Un remboursement ne demande jamais ton numéro de carte, et l’adresse ajoute « -client » au vrai nom de l’opérateur. Va plutôt vérifier dans ton espace client officiel.',
+    },
+  ],
+
+  effects: {
+    label: 'Effets en cours',
+  },
+
+  contracts: {
+    title: 'Contrats',
+    intro: 'Un client te confie sa sécurité. Le contrat avance même quand le jeu est fermé.',
+    oneAtATime: 'Un seul contrat à la fois.',
+    start: 'Accepter',
+    startLabel: (name: string) => `Accepter le contrat ${name}`,
+    duration: (time: string) => `Durée : ${time}`,
+    reward: (time: string) => `Récompense : ${time} de production`,
+    rewardEstimate: (amount: string) => `soit environ ${amount} mini-canards aujourd’hui`,
+    locked: (amount: string) => `Disponible après ${amount} mini-canards gagnés pendant la partie`,
+    inProgress: 'En cours',
+    remaining: (time: string) => `Encore ${time}`,
+    busy: 'Un autre contrat est en cours',
+    done: (name: string, amount: string) => `Contrat terminé : ${name} ! +${amount} mini-canards`,
+    started: (name: string) => `Contrat accepté : ${name}`,
+    names: {
+      boulangerie: 'Boulangerie du coin',
+      dentiste: 'Cabinet dentaire',
+      lycee: 'Lycée',
+      banque: 'Banque',
+      hopital: 'Hôpital',
+      agenceSpatiale: 'Agence spatiale',
+    } satisfies Record<ContractId, string>,
+    briefs: {
+      boulangerie: 'Sécuriser la caisse et le Wi-Fi des clients. Les croissants sont offerts.',
+      dentiste: 'Protéger les dossiers des patients. Sans anesthésie.',
+      lycee: 'Former 800 élèves aux mots de passe. Courage.',
+      banque: 'Renforcer la double authentification des comptes.',
+      hopital: 'Garder les sauvegardes prêtes face aux rançongiciels.',
+      agenceSpatiale: 'Surveiller les satellites. Le canard part en orbite.',
+    } satisfies Record<ContractId, string>,
+  },
+
+  comingSoon: {
     prestige: {
       title: 'Prestige',
       text: 'Bientôt : revendre ton entreprise contre des canards de platine et repartir plus fort.',
@@ -289,6 +432,8 @@ export const fr = {
     settingsTitle: 'Réglages',
     reduceEffects: 'Réduire les effets visuels',
     reduceEffectsHint: 'Moins d’animations et pas de particules.',
+    moreTime: 'Plus de temps pour les mini-jeux',
+    moreTimeHint: 'Les mini-jeux chronométrés durent 50 % plus longtemps.',
     saveTitle: 'Sauvegarde',
     saveNow: 'Sauvegarder maintenant',
     savedAt: (time: string) => `Dernière sauvegarde à ${time}.`,

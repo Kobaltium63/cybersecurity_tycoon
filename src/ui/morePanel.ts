@@ -7,6 +7,8 @@ import { el, setText } from './dom.ts';
 export interface MorePanelHandlers {
   getReduceEffects(): boolean;
   setReduceEffects(on: boolean): void;
+  getMoreTime(): boolean;
+  setMoreTime(on: boolean): void;
   saveNow(): boolean;
   exportCode(): string;
   /** Vérifie un code sans rien modifier. */
@@ -32,6 +34,7 @@ export class MorePanel {
   readonly element: HTMLElement;
   private readonly saveStatus: HTMLElement;
   private readonly reduceCheckbox: HTMLInputElement;
+  private readonly moreTimeCheckbox: HTMLInputElement;
   private readonly handlers: MorePanelHandlers;
 
   constructor(handlers: MorePanelHandlers) {
@@ -40,6 +43,9 @@ export class MorePanel {
     const reduceId = nextId('reduce');
     this.reduceCheckbox = el('input', { type: 'checkbox', id: reduceId, class: 'checkbox' });
     this.reduceCheckbox.addEventListener('change', () => handlers.setReduceEffects(this.reduceCheckbox.checked));
+    const moreTimeId = nextId('more-time');
+    this.moreTimeCheckbox = el('input', { type: 'checkbox', id: moreTimeId, class: 'checkbox' });
+    this.moreTimeCheckbox.addEventListener('change', () => handlers.setMoreTime(this.moreTimeCheckbox.checked));
     const settings = section(
       t.more.settingsTitle,
       el(
@@ -47,6 +53,12 @@ export class MorePanel {
         { class: 'check-row', for: reduceId },
         this.reduceCheckbox,
         el('span', {}, el('span', { class: 'check-label', text: t.more.reduceEffects }), el('span', { class: 'hint', text: t.more.reduceEffectsHint })),
+      ),
+      el(
+        'label',
+        { class: 'check-row', for: moreTimeId },
+        this.moreTimeCheckbox,
+        el('span', {}, el('span', { class: 'check-label', text: t.more.moreTime }), el('span', { class: 'hint', text: t.more.moreTimeHint })),
       ),
     );
 
@@ -158,6 +170,7 @@ export class MorePanel {
 
   sync(): void {
     this.reduceCheckbox.checked = this.handlers.getReduceEffects();
+    this.moreTimeCheckbox.checked = this.handlers.getMoreTime();
   }
 
   showSavedAt(date: Date): void {

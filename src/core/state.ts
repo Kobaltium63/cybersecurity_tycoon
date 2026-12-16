@@ -1,4 +1,6 @@
 import type { AchievementId } from '../data/achievements.ts';
+import type { ContractId } from '../data/contracts.ts';
+import type { AttackKind } from '../data/events.ts';
 import { DEFENSE_IDS, type DefenseId } from '../data/defenses.ts';
 import type { UpgradeId } from '../data/upgrades.ts';
 
@@ -26,6 +28,14 @@ export interface GameStats {
   exports: number;
   /** Meilleure production par seconde atteinte. */
   bestProduction: number;
+  /** Canards dorés attrapés. */
+  goldenDucks: number;
+  /** Cyberattaques repoussées. */
+  attacksWon: number;
+  /** Cyberattaques perdues. */
+  attacksLost: number;
+  /** Contrats terminés. */
+  contractsCompleted: number;
 }
 
 export interface GameSettings {
@@ -33,6 +43,47 @@ export interface GameSettings {
   reduceEffects: boolean;
   /** Mode d'achat choisi : ×1, ×10 ou Max. */
   buyMode: BuyMode;
+  /** Option « plus de temps » pour les mini-jeux. */
+  moreTime: boolean;
+}
+
+/** Contrat en cours : il avance selon l'horloge réelle, même jeu fermé. */
+export interface ActiveContract {
+  id: ContractId;
+  /** Début du contrat (ms depuis 1970). */
+  startedAt: number;
+}
+
+/** Événement à l'écran. Un seul à la fois. */
+export type ActiveEvent =
+  | { kind: 'golden'; endsAt: number }
+  | { kind: 'attack'; attack: AttackKind; phase: 'warning'; endsAt: number }
+  | { kind: 'attack'; attack: AttackKind; phase: 'playing' };
+
+/** Bonus ou malus temporaire. */
+export interface TimedEffect {
+  kind: 'golden' | 'attackPenalty';
+  /** Fin de l'effet, sur l'horloge des événements. */
+  endsAt: number;
+  productionMultiplier: number;
+  clickMultiplier: number;
+}
+
+/**
+ * Horloge et file des événements. Elle n'avance que lorsque le jeu est visible :
+ * les événements sont suspendus quand l'onglet est caché. Elle n'est pas sauvegardée.
+ */
+export interface EventState {
+  /** Secondes écoulées sur l'horloge des événements. */
+  clock: number;
+  /** Prochain canard doré (−1 : pas encore programmé). */
+  nextGoldenAt: number;
+  /** Prochaine attaque (−1 : pas encore programmée, avant le premier Pare-feu). */
+  nextAttackAt: number;
+  /** Fin du dernier événement, pour laisser une pause avant le suivant. */
+  lastEventEndedAt: number;
+  active: ActiveEvent | null;
+  effects: TimedEffect[];
 }
 
 export interface GameState {
@@ -52,6 +103,10 @@ export interface GameState {
   achievements: AchievementId[];
   stats: GameStats;
   settings: GameSettings;
+  /** Contrat client en cours (sauvegardé). */
+  contract: ActiveContract | null;
+  /** Événements et effets temporaires (non sauvegardés). */
+  events: EventState;
 }
 
 export function emptyOwned(): Record<DefenseId, number> {
@@ -72,7 +127,15 @@ export function createInitialStats(now: number): GameStats {
     upgradesBought: 0,
     exports: 0,
     bestProduction: 0,
+    goldenDucks: 0,
+    attacksWon: 0,
+    attacksLost: 0,
+    contractsCompleted: 0,
   };
+}
+
+export function createEventState(): EventState {
+  return { clock: 0, nextGoldenAt: -1, nextAttackAt: -1, lastEventEndedAt: -Infinity, active: null, effects: [] };
 }
 
 export function createInitialState(now: number): GameState {
@@ -85,6 +148,8 @@ export function createInitialState(now: number): GameState {
     upgrades: [],
     achievements: [],
     stats: createInitialStats(now),
-    settings: { reduceEffects: false, buyMode: 'x1' },
+    settings: { reduceEffects: false, buyMode: 'x1', moreTime: false },
+    contract: null,
+    events: createEventState(),
   };
 }
