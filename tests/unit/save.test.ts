@@ -26,12 +26,13 @@ function sampleState(): GameState {
   state.stats.bestProduction = 42.5;
   state.upgrades = ['amelioration-stagiaire'];
   state.achievements = ['premierCoinCoin', 'premierStagiaire'];
-  state.settings = { reduceEffects: true, buyMode: 'x10', moreTime: true };
+  state.settings = { reduceEffects: true, buyMode: 'x10', moreTime: true, autoBuy: ['stagiaire', 'pareFeu'] };
   state.stats.goldenDucks = 4;
   state.stats.attacksWon = 2;
   state.stats.attacksLost = 1;
   state.stats.contractsCompleted = 5;
-  state.contract = { id: 'dentiste', startedAt: 1_700_000_050_000 };
+  state.stats.prestiges = 2;
+  state.contracts = [{ id: 'dentiste', startedAt: 1_700_000_050_000 }];
   return state;
 }
 
@@ -68,10 +69,15 @@ describe('sauvegarde JSON', () => {
     ['un texte à la place d’un nombre', { runEarnings: '<img src=x onerror=alert(1)>' }],
     ['un nombre d’exemplaires à virgule', { owned: { stagiaire: 1.5 } }],
     ['un nombre d’exemplaires énorme', { owned: { stagiaire: 1e9 } }],
-    ['un mode d’achat inconnu', { settings: { reduceEffects: false, buyMode: 'x1000', moreTime: false } }],
-    ['un réglage qui n’est pas un booléen', { settings: { reduceEffects: 'oui', buyMode: 'x1', moreTime: false } }],
-    ['un contrat inconnu', { contract: { id: 'casino', startedAt: 0 } }],
-    ['un contrat sans date', { contract: { id: 'banque' } }],
+    ['un mode d’achat inconnu', { settings: { reduceEffects: false, buyMode: 'x1000', moreTime: false, autoBuy: [] } }],
+    ['un réglage qui n’est pas un booléen', { settings: { reduceEffects: 'oui', buyMode: 'x1', moreTime: false, autoBuy: [] } }],
+    ['un achat automatique qui n’est pas une liste', { settings: { reduceEffects: false, buyMode: 'x1', moreTime: false, autoBuy: 'tout' } }],
+    ['un contrat inconnu', { contracts: [{ id: 'casino', startedAt: 0 }] }],
+    ['un contrat sans date', { contracts: [{ id: 'banque' }] }],
+    ['des contrats qui ne sont pas une liste', { contracts: { id: 'banque', startedAt: 0 } }],
+    ['trois contrats en même temps', { contracts: ['boulangerie', 'dentiste', 'lycee'].map((id) => ({ id, startedAt: 0 })) }],
+    ['deux fois le même contrat', { contracts: [{ id: 'banque', startedAt: 0 }, { id: 'banque', startedAt: 5 }] }],
+    ['un nombre de reventes à virgule', { stats: { ...toSaveData(sampleState(), 0).stats, prestiges: 1.5 } }],
     ['des statistiques absentes', { stats: null }],
     ['des améliorations qui ne sont pas une liste', { upgrades: 'clic1' }],
     ['des succès qui ne sont pas des textes', { achievements: [1, 2] }],
@@ -112,8 +118,9 @@ describe('migrations', () => {
     expect(state.totalEarnings).toBe(v1.totalEarnings);
     expect(state.platinum).toBe(v1.platinum);
     expect(state.owned).toEqual(v1.owned);
-    expect(state.settings).toEqual({ ...v1.settings, moreTime: false });
-    expect(state.contract).toBeNull();
+    expect(state.settings).toEqual({ ...v1.settings, moreTime: false, autoBuy: [] });
+    expect(state.contracts).toEqual([]);
+    expect(state.stats.prestiges).toBe(0);
     expect(state.stats.clicks).toBe(v1.stats.clicks);
     expect(state.stats.clickEarnings).toBe(v1.stats.clickEarnings);
     expect(state.stats.createdAt).toBe(v1.stats.createdAt);
@@ -122,6 +129,24 @@ describe('migrations', () => {
     expect(state.achievements).toEqual([]);
     expect(state.stats.defensesBought).toBe(24);
     expect(state.stats.playSeconds).toBe(0);
+  });
+
+  it('une sauvegarde de l’étape 3 se charge sans perte, avec son contrat en cours', () => {
+    const json = readFileSync(new URL('../fixtures/save-v3-etape3.json', import.meta.url), 'utf-8');
+    const v3 = JSON.parse(json);
+    const result = parseSave(json, 0);
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    const { state } = result;
+    expect(state.money).toBe(v3.money);
+    expect(state.runEarnings).toBe(v3.runEarnings);
+    expect(state.totalEarnings).toBe(v3.totalEarnings);
+    expect(state.owned).toEqual(v3.owned);
+    expect(state.upgrades).toEqual(v3.upgrades);
+    expect(state.achievements).toEqual(v3.achievements);
+    expect(state.stats).toEqual({ ...v3.stats, prestiges: 0 });
+    expect(state.settings).toEqual({ ...v3.settings, autoBuy: [] });
+    expect(state.contracts).toEqual([v3.contract]);
   });
 
   it('un code exporté à l’étape 1 s’importe toujours', () => {

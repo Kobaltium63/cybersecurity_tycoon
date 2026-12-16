@@ -45,6 +45,17 @@ const MIGRATIONS: Readonly<Record<number, (data: RawSave) => RawSave>> = {
     stats: { ...asRecord(data['stats']), goldenDucks: 0, attacksWon: 0, attacksLost: 0, contractsCompleted: 0 },
     settings: { ...asRecord(data['settings']), moreTime: false },
   }),
+  // Étape 4 : le contrat unique devient une liste, achat automatique et nombre de reventes.
+  3: (data) => {
+    const { contract, ...rest } = data;
+    return {
+      ...rest,
+      version: 4,
+      contracts: contract === null || contract === undefined ? [] : [contract],
+      stats: { ...asRecord(data['stats']), prestiges: 0 },
+      settings: { ...asRecord(data['settings']), autoBuy: [] },
+    };
+  },
 };
 
 export type MigrationResult =
