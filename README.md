@@ -76,7 +76,7 @@ Disponible aujourd’hui :
 
 ## Feuille de route
 
-Le jeu se construit en six étapes, chacune livrée et vérifiée avant la suivante.
+Le jeu se construit en sept étapes, chacune livrée et vérifiée avant la suivante.
 
 | Étape | Contenu | État |
 | --- | --- | --- |
@@ -86,6 +86,7 @@ Le jeu se construit en six étapes, chacune livrée et vérifiée avant la suiva
 | 4. Longue durée | Prestige avec canards de platine, avantages permanents, décor qui évolue, équilibrage complet | ✅ Terminée |
 | 5. Sécurité de la sauvegarde | Sauvegarde et code d’export brouillés, empreinte de contrôle, valeurs impossibles repérées, anciennes sauvegardes toujours acceptées | ✅ Terminée |
 | 6. Finition | Sons, animations, installation sur l’écran d’accueil et jeu sans connexion (PWA) | ⏳ À venir |
+| 7. Patchs d’équilibrage | Pare-feu plus cher, progression plus longue, contrats payants | ⏳ À venir |
 
 Le détail des règles, des chiffres et des critères de fin de chaque étape se trouve dans [`CLAUDE.md`](CLAUDE.md), la référence du projet.
 
