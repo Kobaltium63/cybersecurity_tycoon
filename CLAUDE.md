@@ -209,9 +209,11 @@ src/
   data/      défenses, améliorations, contrats, succès
   i18n/      fr.ts : tous les textes
   save/      sauvegarde, export, import, migrations
+  pwa/       service worker : jeu sans connexion et mises à jour
   ui/        affichage et interactions
   styles/    couleurs et mise en page
-scripts/     simulation d'équilibrage
+public/      icônes, manifeste d'installation, image de partage
+scripts/     simulation d'équilibrage, service worker et images
 tests/
 ```
 

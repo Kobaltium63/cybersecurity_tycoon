@@ -25,6 +25,7 @@ Un jeu de gestion incrémental (*tycoon*) gratuit, jouable dans le navigateur su
 - [Le jeu](#le-jeu)
 - [Fonctionnalités](#fonctionnalités)
 - [Captures d’écran](#captures-décran)
+- [Installer le jeu sur son téléphone](#installer-le-jeu-sur-son-téléphone)
 - [Feuille de route](#feuille-de-route)
 - [Démarrer en local](#démarrer-en-local)
 - [Commandes](#commandes)
@@ -48,31 +49,67 @@ Le ton est humoristique et bienveillant. Chaque défense glisse au passage une v
 
 ## Fonctionnalités
 
-Disponible aujourd’hui :
+**Progresser**
 
 - **Huit défenses** à débloquer au fil de la partie, chacune avec sa petite leçon de sécurité. La suivante apparaît en silhouette « ??? » pour garder le suspense.
-- **Achat ×1, ×10 ou Max**, avec un prix qui augmente de 15 % à chaque exemplaire.
-- **Bonus de quantité** gratuits : la production d’une défense double à 10, 25, 50 et 100 exemplaires, puis tous les 50.
-- **Clic qui grandit** avec l’entreprise : chaque clic rapporte 1 mini-canard plus 1 % de la production par seconde.
-- **Sauvegarde automatique** dans le navigateur, toutes les 10 secondes et à la fermeture de la page, avec un format versionné prêt pour les futures mises à jour.
-- **Export et import** de la partie par un code texte, pour changer d’appareil. Un code invalide est refusé avec un message clair, sans toucher à la partie en cours.
-- **Style néon** pensé pour une salle de contrôle de nuit, avec des illustrations SVG originales.
-- **Deux mises en page** : trois colonnes sur ordinateur, onglets en bas de l’écran sur téléphone (jouable d’une main dès 360 px de large).
+- **Achat ×1, ×10 ou Max**, avec un prix qui augmente de 15 % à chaque exemplaire, et des **bonus de quantité** gratuits : la production d’une défense double à 10, 25, 50 et 100 exemplaires, puis tous les 50.
+- **Améliorations** pour chaque défense et pour le clic, qui rapporte 1 mini-canard plus une part de la production par seconde.
+- **Gains hors ligne** : l’entreprise continue de tourner à 50 % quand le jeu est fermé (jusqu’à 8 h), avec un résumé au retour.
+- **Une trentaine de succès** (+1 % de production chacun), des **statistiques** et plus de 40 **mini-infos** de cybersécurité, vraies et à jour.
+
+**Événements**
+
+- **Canard doré** qui traverse l’écran : l’attraper multiplie les gains par 5 pendant 30 secondes.
+- **Cyberattaques** à repousser par un mini-jeu : repérer le message de phishing, toucher les robots d’un DDoS, mémoriser une suite contre un rançongiciel. Tout est inventé et purement défensif.
+- **Contrats clients**, de la boulangerie du coin à l’agence spatiale, qui avancent même jeu fermé.
+
+**Longue durée**
+
+- **Revendre l’entreprise** (prestige) contre des canards de platine : +10 % de production et de clic chacun, pour toujours, et des avantages permanents (gains hors ligne plus longs, deuxième contrat, achat automatique, canard doré plus fréquent).
+- **Un décor qui grandit** avec l’entreprise : garage, bureau, tour, puis centre mondial.
+
+**Confort**
+
+- **Sauvegarde automatique** dans le navigateur, brouillée et munie d’une empreinte de contrôle pour décourager la triche facile. **Export et import** par un code texte pour changer d’appareil ; les sauvegardes des anciennes versions se chargent toujours.
+- **Installable sur l’écran d’accueil** et **jouable sans connexion** une fois chargé (application web progressive). Quand une nouvelle version est publiée, le jeu propose « Mettre à jour » ; la partie est sauvegardée juste avant.
+- **Sons** discrets, fabriqués à la volée (aucun fichier audio), coupables dans « Plus » et jamais lancés avant le premier clic.
+- **Animations** courtes et douces (canard qui s’écrase, gains qui s’envolent, défense qui se dévoile, canard doré attrapé, revente), toutes désactivables.
+- **Style néon** pensé pour une salle de contrôle de nuit, avec des illustrations SVG originales, et **deux mises en page** : trois colonnes sur ordinateur, onglets en bas de l’écran sur téléphone (jouable d’une main dès 360 px de large).
 
 ## Captures d’écran
 
 <table>
   <tr>
     <td align="center" width="68%">
-      <img src="docs/captures/pc-1440x900.png" alt="Version ordinateur en 1440 × 900 : quatre défenses achetées et une cinquième en silhouette." width="100%"><br>
+      <img src="docs/captures/pc-1440x900.png" alt="Version ordinateur en 1440 × 900 : le canard devant le décor de la tour, les défenses au centre, les améliorations à droite." width="100%"><br>
       <sub>Ordinateur, 1440 × 900</sub>
     </td>
     <td align="center" width="32%">
-      <img src="docs/captures/telephone-360x640.png" alt="Version téléphone en 360 × 640 : compteur en haut, canard au centre, onglets en bas." width="100%"><br>
+      <img src="docs/captures/telephone-360x640.png" alt="Version téléphone en 360 × 640 : compteur en haut, canard au centre, défenses et onglets en bas." width="100%"><br>
       <sub>Téléphone, 360 × 640</sub>
     </td>
   </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/captures/telephone-installer.png" alt="Onglet Plus sur téléphone : réglages des sons et des effets, puis la section Installer le jeu." width="60%"><br>
+      <sub>Réglages et installation sur l’écran d’accueil</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/captures/telephone-mise-a-jour.png" alt="Bandeau en haut de l’écran : une nouvelle version du jeu est prête, avec un bouton Mettre à jour." width="100%"><br>
+      <sub>Nouvelle version prête</sub>
+    </td>
+  </tr>
 </table>
+
+## Installer le jeu sur son téléphone
+
+Ouvrez [le jeu](https://kobaltium63.github.io/cybersecurity_tycoon/) une fois avec une connexion, puis :
+
+- **iPhone ou iPad (Safari)** : bouton Partager, puis « Sur l’écran d’accueil » ;
+- **Android (Chrome)** : menu ⋮, puis « Installer l’application » (ou le bouton « Installer sur cet appareil » dans l’onglet Plus du jeu) ;
+- **Ordinateur (Chrome, Edge)** : icône d’installation à droite de la barre d’adresse.
+
+Le jeu se lance ensuite depuis son icône, même sans connexion. La partie reste enregistrée sur l’appareil.
 
 ## Feuille de route
 
@@ -85,7 +122,7 @@ Le jeu se construit en sept étapes, chacune livrée et vérifiée avant la suiv
 | 3. Événements | Canard doré, cyberattaques avec mini-jeux (phishing, DDoS, ransomware), contrats clients | ✅ Terminée |
 | 4. Longue durée | Prestige avec canards de platine, avantages permanents, décor qui évolue, équilibrage complet | ✅ Terminée |
 | 5. Sécurité de la sauvegarde | Sauvegarde et code d’export brouillés, empreinte de contrôle, valeurs impossibles repérées, anciennes sauvegardes toujours acceptées | ✅ Terminée |
-| 6. Finition | Sons, animations, installation sur l’écran d’accueil et jeu sans connexion (PWA) | ⏳ À venir |
+| 6. Finition | Sons, animations, installation sur l’écran d’accueil et jeu sans connexion (PWA), image de partage | ✅ Terminée |
 | 7. Patchs d’équilibrage | Pare-feu plus cher, progression plus longue, contrats payants | ⏳ À venir |
 
 Le détail des règles, des chiffres et des critères de fin de chaque étape se trouve dans [`CLAUDE.md`](CLAUDE.md), la référence du projet.
@@ -121,6 +158,7 @@ npx playwright install chromium
 | `npm run test:e2e` | Lance le parcours de jeu aux formats PC et téléphone (Playwright) |
 | `npm run simulate` | Rejoue la simulation d’équilibrage avec le vrai code du jeu |
 | `npm run check` | Types, tests et compilation en une seule commande |
+| `npm run images` | Refait les icônes d’installation et l’image de partage à partir des dessins du jeu |
 
 ## Architecture
 
@@ -128,13 +166,15 @@ TypeScript en mode strict et Vite, **sans framework d’interface ni aucune dép
 
 ```
 src/
-  core/      logique pure, sans accès à la page : économie, prestige, état de la partie
-  data/      chiffres d’équilibrage et défenses
+  core/      logique pure, sans accès à la page : économie, événements, prestige, hors ligne
+  data/      chiffres d’équilibrage : défenses, améliorations, contrats, succès
   i18n/      tous les textes du jeu (fr.ts), prêts pour une traduction
   save/      sauvegarde, export, import et migrations entre versions
-  ui/        affichage et interactions
+  pwa/       service worker (jeu sans connexion et mises à jour)
+  ui/        affichage, interactions, sons et animations
   styles/    couleurs et mise en page
-scripts/     simulation d’équilibrage
+public/      icônes, manifeste d’installation, image de partage
+scripts/     simulation d’équilibrage, fabrication du service worker et des images
 tests/
   unit/      tests de logique
   e2e/       parcours de jeu dans un vrai navigateur
@@ -151,23 +191,25 @@ Quelques principes qui guident le code :
 ## Qualité et tests
 
 - **Tests de logique (Vitest)** : prix, bonus de quantité, valeur du clic, format des nombres, sauvegarde, migrations, import de codes invalides et simulation. Ils vérifient notamment les valeurs de contrôle du projet, par exemple le prix du 51e Antivirus (environ 130 039 mini-canards) ou celui des 10 premiers Stagiaires achetés ensemble (environ 203,04).
-- **Parcours de jeu (Playwright)** : cliquer, acheter, recharger la page et retrouver sa partie, en 1440 × 900 et en 360 × 640, sans défilement horizontal.
+- **Parcours de jeu (Playwright)** : cliquer, acheter, recharger la page et retrouver sa partie, en 1440 × 900 et en 360 × 640, sans défilement horizontal ; mini-jeux, revente, sauvegardes modifiées refusées ; installation, relance sans connexion et remplacement par une nouvelle version.
 - **Intégration continue** : chaque pull request et chaque mise à jour de `main` passent par la vérification des types, les tests, la simulation, la compilation et le parcours de jeu.
 
 ## Équilibrage
 
 `npm run simulate` rejoue une partie complète avec le vrai code du jeu : un joueur qui achète toujours au mieux, avec 3 clics par seconde pendant 30 minutes, puis un clic toutes les 2 secondes. Le rythme obtenu est comparé au rythme visé, avec une tolérance de 15 %.
 
+Depuis l’étape 4, la simulation compte aussi les améliorations, les succès, le canard doré, les attaques repoussées et les contrats.
+
 | Moment | Visé | Simulé |
 | --- | ---: | ---: |
-| Antivirus | 1 min | 55 s |
-| Pare-feu | 6 min | 5 min 44 s |
-| Analyste SOC | 14 min | 15 min 23 s |
-| Pentester | 28 min | 29 min |
-| Honeypot | 52 min | 51 min 27 s |
-| IA de détection | 1 h 30 | 1 h 30 |
-| Premier prestige disponible | 2 h | 1 h 58 |
-| Datacenter sous-marin | 2 h 40 | 2 h 38 |
+| Antivirus | 1 min | 59 s |
+| Pare-feu | 6 min | 5 min 58 s |
+| Analyste SOC | 14 min | 15 min 20 s |
+| Pentester | 28 min | 25 min 43 s |
+| Honeypot | 52 min | 45 min 05 s |
+| IA de détection | 1 h 15 | 1 h 14 |
+| Premier prestige disponible | 1 h 35 | 1 h 35 |
+| Datacenter sous-marin | 2 h 07 | 2 h 07 |
 
 Toute modification d’équilibrage passe d’abord par cette simulation.
 
@@ -185,11 +227,12 @@ Le jeu vise à être agréable pour tout le monde :
 - contraste du texte d’au moins 4,5:1, et aucune information portée par la couleur seule ;
 - zones tactiles d’au moins 44 × 44 px, sans zoom accidentel lors des touchers rapides ;
 - respect du réglage système « réduire les animations », plus une option dans le jeu pour réduire les effets visuels ;
+- sons désactivables, jamais lancés avant une première action, et option « plus de temps » pour les mini-jeux ;
 - aucun clignotement rapide.
 
 ## Vie privée
 
-Pas de compte, pas de serveur, pas de publicité, pas d’achat, pas de traceur. La partie est enregistrée uniquement dans le navigateur du joueur (`localStorage`). Si ce stockage est indisponible, le jeu fonctionne quand même et prévient le joueur.
+Pas de compte, pas de serveur, pas de publicité, pas d’achat, pas de traceur. La partie est enregistrée uniquement dans le navigateur du joueur (`localStorage`), et la copie du jeu gardée pour jouer sans connexion reste sur l’appareil. Si ce stockage est indisponible, le jeu fonctionne quand même et prévient le joueur.
 
 ## Contribuer
 
