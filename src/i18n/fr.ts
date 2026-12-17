@@ -60,6 +60,9 @@ export const fr = {
     thresholdToast: (name: string, threshold: string) => `${name} : ${threshold} exemplaires, production ×2 !`,
     autoBuy: 'Achat automatique',
     autoBuyLabel: (name: string) => `Acheter automatiquement des ${name}`,
+    hiddenAutoBuyOn: (name: string) => `Achat auto : ${name} (actif)`,
+    hiddenAutoBuyOff: (name: string) => `Achat auto : ${name} (arrêté)`,
+    hiddenAutoBuyUnknown: 'Achat auto : défense inconnue',
   },
 
   defenseInfo: {
