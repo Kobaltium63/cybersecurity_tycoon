@@ -74,6 +74,7 @@ Le ton est humoristique et bienveillant. Chaque défense glisse au passage une v
 - **Installable sur l’écran d’accueil** et **jouable sans connexion** une fois chargé (application web progressive). Quand une nouvelle version est publiée, le jeu propose « Mettre à jour » ; la partie est sauvegardée juste avant.
 - **Sons** discrets, fabriqués à la volée (aucun fichier audio), coupables dans « Plus » et jamais lancés avant le premier clic.
 - **Animations** courtes et douces (canard qui s’écrase, gains qui s’envolent, défense qui se dévoile, canard doré attrapé, revente), toutes désactivables.
+- **Deux thèmes au choix** dans « Plus » : Cybersecurity Tycoon (par défaut) ou **Pipeau Tycoon**, une parodie de la parodie « Bonne nuit les tipeu » où Nounours et son équipe gagnent des pipeaux. Même jeu et mêmes chiffres, avec d’autres textes, dessins et bruitages.
 - **Style néon** pensé pour une salle de contrôle de nuit, avec des illustrations SVG originales, et **deux mises en page** : trois colonnes sur ordinateur, onglets en bas de l’écran sur téléphone (jouable d’une main dès 360 px de large).
 
 ## Captures d’écran
@@ -168,7 +169,7 @@ TypeScript en mode strict et Vite, **sans framework d’interface ni aucune dép
 src/
   core/      logique pure, sans accès à la page : économie, événements, prestige, hors ligne
   data/      chiffres d’équilibrage : défenses, améliorations, contrats, succès
-  i18n/      tous les textes du jeu (fr.ts), prêts pour une traduction
+  i18n/      tous les textes du jeu (fr.ts, et nounours.ts pour le thème Pipeau Tycoon)
   save/      sauvegarde, export, import et migrations entre versions
   pwa/       service worker (jeu sans connexion et mises à jour)
   ui/        affichage, interactions, sons et animations

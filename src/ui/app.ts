@@ -24,7 +24,8 @@ import { t } from '../i18n/index.ts';
 import { exportGame, importGame } from '../save/exportCode.ts';
 import { decodeSave, encodeSave } from '../save/serialize.ts';
 import { createSaveStorage } from '../save/storage.ts';
-import { COIN_SVG, DUCK_SVG, GARAGE_SVG, OFFICE_SVG, PLATINUM_SVG, TAB_ICONS, TOWER_SVG, WORLD_SVG } from './art.ts';
+import { TAB_ICONS } from './art.ts';
+import { applyTheme, art } from './theme.ts';
 import { ContractsPanel } from './contractsPanel.ts';
 import { DefenseList } from './defenseList.ts';
 import { infoDialog } from './dialog.ts';
@@ -45,7 +46,6 @@ type TabId = 'defenses' | 'upgrades' | 'contracts' | 'prestige' | 'more';
 const TABS: readonly TabId[] = ['defenses', 'upgrades', 'contracts', 'prestige', 'more'];
 const DESKTOP_QUERY = '(min-width: 900px)';
 const DECOR_STEPS_ORDER: readonly DecorId[] = DECOR_IDS;
-const DECOR_ART: Record<DecorId, string> = { garage: GARAGE_SVG, bureau: OFFICE_SVG, tour: TOWER_SVG, centreMondial: WORLD_SVG };
 
 declare const __APP_VERSION__: string;
 
@@ -74,13 +74,16 @@ export function startApp(root: HTMLElement): void {
       );
     }
   }
+  // Le thème choisi s'applique avant de construire la page (textes, dessins, sons).
+  const appliedTheme = state.settings.theme;
+  applyTheme(appliedTheme);
   if (!storage.available) notices.push(t.storage.unavailable);
 
   const effectsReduced = () => state.settings.reduceEffects || reducedMotionQuery.matches;
   const effects = { reduced: effectsReduced };
   const toasts = new Toasts();
   // Les sons suivent le réglage de la partie en cours, et attendent une première action.
-  const sounds = new SoundBoard(() => state.settings.sound);
+  const sounds = new SoundBoard(() => state.settings.sound, state.settings.theme);
 
   // --- Construction de la page ---
   const moneyValue = el('span', { class: 'money-value num' });
@@ -88,11 +91,11 @@ export function startApp(root: HTMLElement): void {
   const clickInfo = el('span', { class: 'click-info num' });
   // Canards de platine, affichés sous le compteur dès la première revente.
   const platinumValue = el('span', { class: 'num' });
-  const platinumChip = el('p', { class: 'platinum-chip', hidden: true }, svgArt(PLATINUM_SVG), platinumValue);
+  const platinumChip = el('p', { class: 'platinum-chip', hidden: true }, svgArt(art.platinum), platinumValue);
   const counter = el(
     'div',
     { class: 'counter' },
-    el('p', { class: 'money' }, svgArt(COIN_SVG), moneyValue, el('span', { class: 'visually-hidden', text: ` ${t.currency.many}` })),
+    el('p', { class: 'money' }, svgArt(art.coin), moneyValue, el('span', { class: 'visually-hidden', text: ` ${t.currency.many}` })),
     el('p', { class: 'counter-sub' }, rateValue, el('span', { class: 'sep', 'aria-hidden': 'true', text: '·' }), clickInfo),
     platinumChip,
   );
@@ -114,9 +117,9 @@ export function startApp(root: HTMLElement): void {
 
   // Décor : garage, bureau, tour, centre mondial.
   let decor: DecorId = decorFor(state);
-  const decorBox = el('div', { class: 'decor', 'aria-hidden': 'true', 'data-decor': decor }, svgArt(DECOR_ART[decor]));
+  const decorBox = el('div', { class: 'decor', 'aria-hidden': 'true', 'data-decor': decor }, svgArt(art.decor[decor]));
 
-  const duckButton = el('button', { type: 'button', class: 'duck-button' }, svgArt(DUCK_SVG));
+  const duckButton = el('button', { type: 'button', class: 'duck-button' }, svgArt(art.duck));
   const floaterLayer = el('div', { class: 'floater-layer', 'aria-hidden': 'true' });
   const canvas = el('canvas', { class: 'particles', 'aria-hidden': 'true' });
   const particles = new Particles(canvas);
@@ -198,7 +201,7 @@ export function startApp(root: HTMLElement): void {
     const gain = sellCompany(state);
     if (gain <= 0) return;
     sounds.play('prestige');
-    celebrate('prestige', effects, svgArt(PLATINUM_SVG));
+    celebrate('prestige', effects, svgArt(art.platinum));
     toasts.show(t.prestige.done(formatAmount(gain)), 'success');
     // Sauvegarde juste après la revente, comme le demande CLAUDE.md.
     saveGame();
@@ -242,6 +245,16 @@ export function startApp(root: HTMLElement): void {
     setMoreTime(on) {
       state.settings.moreTime = on;
       saveGame();
+    },
+    getTheme: () => state.settings.theme,
+    setTheme(theme) {
+      if (theme === state.settings.theme) return;
+      state.settings.theme = theme;
+      if (!reloadWithTheme()) {
+        // Sauvegarde impossible : on garde le thème affiché plutôt que de perdre la partie.
+        state.settings.theme = appliedTheme;
+        morePanel.sync();
+      }
     },
     saveNow: saveGame,
     exportCode() {
@@ -413,7 +426,7 @@ export function startApp(root: HTMLElement): void {
     const moved = DECOR_STEPS_ORDER.indexOf(next) > DECOR_STEPS_ORDER.indexOf(decor);
     decor = next;
     decorBox.dataset['decor'] = next;
-    decorBox.replaceChildren(svgArt(DECOR_ART[next]));
+    decorBox.replaceChildren(svgArt(art.decor[next]));
     if (moved) {
       toasts.show(t.decor.moved(t.decor.names[next]), 'success');
       levelUp(decorBox, effects);
@@ -480,7 +493,20 @@ export function startApp(root: HTMLElement): void {
     saveGame();
   };
 
+  /**
+   * Nouveau thème : la partie est sauvegardée, puis la page se recharge pour tout
+   * reconstruire avec les textes, les dessins et les sons du thème.
+   */
+  function reloadWithTheme(): boolean {
+    tick();
+    if (!saveGame()) return false;
+    window.location.reload();
+    return true;
+  }
+
   function afterStateReplaced(): void {
+    // Une partie importée peut venir avec un autre thème : on recharge pour l'afficher.
+    if (state.settings.theme !== appliedTheme && reloadWithTheme()) return;
     morePanel.sync();
     applyEffectsSetting();
     saveGame();

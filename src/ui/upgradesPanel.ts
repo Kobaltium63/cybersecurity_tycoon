@@ -6,7 +6,8 @@ import { UPGRADES_BY_PRICE, upgradeStatus, type UpgradeStatus } from '../core/up
 import { getDefense, type DefenseId } from '../data/defenses.ts';
 import { isSecretUpgradeId, type UpgradeDef, type UpgradeId } from '../data/upgrades.ts';
 import { t } from '../i18n/index.ts';
-import { CHECK_SVG, CLICK_ICON, COIN_SVG, DEFENSE_ICONS, LOCK_SVG } from './art.ts';
+import { CHECK_SVG, CLICK_ICON, LOCK_SVG } from './art.ts';
+import { art } from './theme.ts';
 import { el, setAttr, setText, svgArt, toggleClass } from './dom.ts';
 
 interface UpgradeCard {
@@ -65,14 +66,14 @@ export class UpgradesPanel {
   }
 
   private createCard(upgrade: UpgradeDef, onBuy: (id: UpgradeId) => void): UpgradeCard {
-    const iconMarkup = upgrade.kind === 'defense' ? DEFENSE_ICONS[upgrade.defense] : CLICK_ICON;
+    const iconMarkup = upgrade.kind === 'defense' ? art.defenseIcons[upgrade.defense] : CLICK_ICON;
     const condition = el('p', { class: 'upgrade-condition' });
     const price = el('span', { class: 'buy-price num' });
     const button = el(
       'button',
       { type: 'button', class: 'buy-btn' },
       el('span', { class: 'buy-label', text: t.upgrades.buy }),
-      el('span', { class: 'buy-cost' }, svgArt(LOCK_SVG), svgArt(COIN_SVG), price),
+      el('span', { class: 'buy-cost' }, svgArt(LOCK_SVG), svgArt(art.coin), price),
     );
     const root = el(
       'li',

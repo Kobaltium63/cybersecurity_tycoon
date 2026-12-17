@@ -2,9 +2,9 @@
  * Format de la sauvegarde. Chaque changement de format incrémente SAVE_VERSION et
  * ajoute une migration dans migrations.ts, pour ne jamais casser la partie d'un joueur.
  */
-import type { BuyMode } from '../core/state.ts';
+import type { BuyMode, ThemeId } from '../core/state.ts';
 
-export const SAVE_VERSION = 6;
+export const SAVE_VERSION = 7;
 /**
  * Dernière version enregistrée en clair (avant l'étape 5). Une sauvegarde en clair d'une
  * version plus récente a forcément été modifiée à la main.
@@ -82,4 +82,10 @@ export interface SaveDataV6 extends Omit<SaveDataV5, 'version' | 'settings'> {
   settings: SaveDataV5['settings'] & { sound: boolean };
 }
 
-export type SaveData = SaveDataV6;
+/** Version 7 : choix du thème (Cybersecurity Tycoon ou la parodie Pipeau Tycoon). */
+export interface SaveDataV7 extends Omit<SaveDataV6, 'version' | 'settings'> {
+  version: 7;
+  settings: SaveDataV6['settings'] & { theme: ThemeId };
+}
+
+export type SaveData = SaveDataV7;

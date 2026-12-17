@@ -165,6 +165,16 @@ Depuis l'étape 7, signer un contrat coûte des mini-canards : quelques secondes
 - Environ 30 succès. Chacun donne +1 % de production.
 - Au moins 40 mini-infos dans un bandeau : de vrais conseils de cybersécurité mélangés à de l'humour. Les conseils doivent être exacts et actuels (phrases de passe longues, gestionnaire de mots de passe, double authentification, mises à jour, sauvegardes).
 
+### Thème parodique « Pipeau Tycoon »
+
+Ajouté à la demande de Baptiste. Dans « Plus », le joueur choisit entre deux thèmes ; le choix est sauvegardé. Le thème d'origine reste celui par défaut.
+
+- **Cybersecurity Tycoon** : le thème décrit dans ce document.
+- **Pipeau Tycoon** : une parodie de la parodie « Bonne nuit les tipeu » (YouTube Poop de 2018). Nounours et son équipe (Nicolas, Pimprenelle, le Patron, le Marchand de sable), Titine à la place du canard doré, des pipeaux comme monnaie et des disques d'or comme monnaie de prestige.
+- Même jeu, mêmes chiffres : seuls les textes (`src/i18n/nounours.ts`), les dessins (`src/ui/art-nounours.ts`), quelques sons et les couleurs de fond changent.
+- Exception voulue à la règle « pas de personnage existant » : les noms des personnages sont gardés, mais tous les dessins sont originaux, sans rien copier de l'émission ni de la vidéo.
+- Ton : humour décalé et un peu grossier (boloss, gros forceur, balek), jamais d'insulte sexuelle, de « ta mère », de suicide ni d'arme. Les mini-jeux et les « Flash info » gardent de vrais conseils de sécurité.
+
 ## 4. Style visuel : néon
 
 Ambiance : une salle de contrôle de nuit, sombre et lumineuse à la fois. Le canard jaune est la star et l'élément le plus brillant de l'écran.

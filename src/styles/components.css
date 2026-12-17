@@ -2025,3 +2025,33 @@ button.phishing-message:hover {
     bottom: 8px;
   }
 }
+
+/* ---------- Thème « Pipeau Tycoon » ---------- */
+[data-theme='nounours'] body {
+  background:
+    radial-gradient(ellipse 80% 50% at 15% 0%, rgb(123 92 255 / 0.12), transparent 60%),
+    radial-gradient(ellipse 60% 40% at 90% 100%, rgb(255 176 32 / 0.06), transparent 60%),
+    var(--bg);
+}
+
+[data-theme='nounours'] .hero {
+  background: linear-gradient(180deg, rgb(23 19 48 / 0.9), rgb(13 10 31 / 0.6));
+}
+
+[data-theme='nounours'] .duck-glow {
+  background: radial-gradient(circle, rgb(255 190 60 / 0.24), transparent 65%);
+}
+
+@media (min-width: 900px) {
+  [data-theme='nounours'] [data-panel='upgrades'],
+  [data-theme='nounours'] [data-panel='contracts'],
+  [data-theme='nounours'] [data-panel='prestige'],
+  [data-theme='nounours'] [data-panel='more'] {
+    background: rgb(23 19 48 / 0.55);
+  }
+}
+
+.theme-choices {
+  display: grid;
+  gap: 8px;
+}

@@ -1,4 +1,5 @@
 /** Onglet « Plus » : réglages, sauvegarde, export, import, remise à zéro, à propos. */
+import { THEMES, type ThemeId } from '../core/state.ts';
 import { t } from '../i18n/index.ts';
 import type { ImportResult } from '../save/exportCode.ts';
 import { confirmDialog } from './dialog.ts';
@@ -11,6 +12,9 @@ export interface MorePanelHandlers {
   setSound(on: boolean): void;
   getMoreTime(): boolean;
   setMoreTime(on: boolean): void;
+  getTheme(): ThemeId;
+  /** Change de thème (la page se recharge). */
+  setTheme(theme: ThemeId): void;
   saveNow(): boolean;
   exportCode(): string;
   /** Vérifie un code sans rien modifier. */
@@ -40,6 +44,7 @@ export class MorePanel {
   private readonly reduceCheckbox: HTMLInputElement;
   private readonly moreTimeCheckbox: HTMLInputElement;
   private readonly soundCheckbox: HTMLInputElement;
+  private readonly themeRadios = new Map<ThemeId, HTMLInputElement>();
   private readonly handlers: MorePanelHandlers;
 
   constructor(handlers: MorePanelHandlers) {
@@ -74,6 +79,32 @@ export class MorePanel {
         this.moreTimeCheckbox,
         el('span', {}, el('span', { class: 'check-label', text: t.more.moreTime }), el('span', { class: 'hint', text: t.more.moreTimeHint })),
       ),
+    );
+
+    // Thème : Cybersecurity Tycoon ou la parodie Pipeau Tycoon. Il faut pouvoir
+    // sauvegarder, puisque la page se recharge pour changer de thème.
+    const themeName = nextId('theme');
+    const themeRows = THEMES.map((theme) => {
+      const id = nextId(`theme-${theme}`);
+      const radio = el('input', { type: 'radio', id, name: themeName, value: theme, class: 'checkbox', disabled: !handlers.storageAvailable });
+      radio.addEventListener('change', () => {
+        if (radio.checked) handlers.setTheme(theme);
+      });
+      this.themeRadios.set(theme, radio);
+      return el(
+        'label',
+        { class: 'check-row', for: id },
+        radio,
+        el('span', {}, el('span', { class: 'check-label', text: t.more.themes[theme].name }), el('span', { class: 'hint', text: t.more.themes[theme].hint })),
+      );
+    });
+    const themeLegendId = nextId('theme-legend');
+    const themeSection = el(
+      'section',
+      { class: 'more-section theme-section', 'aria-labelledby': themeLegendId },
+      el('h3', { id: themeLegendId, class: 'more-title', text: t.more.themeTitle }),
+      el('div', { role: 'radiogroup', 'aria-labelledby': themeLegendId, class: 'theme-choices' }, ...themeRows),
+      el('p', { class: 'hint', text: handlers.storageAvailable ? t.more.themeHelp : t.more.themeNeedsStorage }),
     );
 
     // Sauvegarde
@@ -171,6 +202,7 @@ export class MorePanel {
       'div',
       { class: 'more' },
       el('div', { class: 'panel-head' }, el('h2', { class: 'panel-title', text: t.more.title })),
+      themeSection,
       ...handlers.extraSections,
       settings,
       ...(handlers.afterSettings ? [handlers.afterSettings] : []),
@@ -187,6 +219,7 @@ export class MorePanel {
     this.reduceCheckbox.checked = this.handlers.getReduceEffects();
     this.moreTimeCheckbox.checked = this.handlers.getMoreTime();
     this.soundCheckbox.checked = this.handlers.getSound();
+    for (const [theme, radio] of this.themeRadios) radio.checked = theme === this.handlers.getTheme();
   }
 
   showSavedAt(date: Date): void {

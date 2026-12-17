@@ -5,6 +5,7 @@
 import type { ContractId } from '../data/contracts.ts';
 import type { DecorId } from '../data/decor.ts';
 import type { PerkId } from '../data/prestige.ts';
+import type { ThemeId } from '../core/state.ts';
 import type { DefenseId } from '../data/defenses.ts';
 import type { ClickUpgradeId, SecretUpgradeId } from '../data/upgrades.ts';
 
@@ -487,6 +488,16 @@ export const fr = {
     reduceEffectsHint: 'Moins d’animations et pas de particules.',
     moreTime: 'Plus de temps pour les mini-jeux',
     moreTimeHint: 'Les mini-jeux chronométrés durent 50 % plus longtemps.',
+    themeTitle: 'Thème du jeu',
+    themeHelp: 'Seuls les textes, les dessins et les sons changent : ta partie et tes chiffres restent les mêmes. La page se recharge.',
+    themeNeedsStorage: 'Changer de thème demande la sauvegarde du navigateur, bloquée ici.',
+    themes: {
+      cyber: { name: 'Cybersecurity Tycoon', hint: 'Le thème d’origine : des canards et de vrais conseils de cybersécurité.' },
+      nounours: {
+        name: 'Pipeau Tycoon',
+        hint: 'Parodie de la parodie « Bonne nuit les tipeu » : Nounours, des pipeaux et un humour un peu grossier.',
+      },
+    } satisfies Record<ThemeId, { name: string; hint: string }>,
     saveTitle: 'Sauvegarde',
     saveNow: 'Sauvegarder maintenant',
     savedAt: (time: string) => `Dernière sauvegarde à ${time}.`,

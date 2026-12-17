@@ -7,7 +7,8 @@ import { formatAmount } from '../core/format.ts';
 import type { GameState } from '../core/state.ts';
 import { GOLDEN_DUCK } from '../data/events.ts';
 import { t } from '../i18n/index.ts';
-import { ALERT_ICON, GOLDEN_DUCK_SVG } from './art.ts';
+import { ALERT_ICON } from './art.ts';
+import { art } from './theme.ts';
 import { el, setText, svgArt } from './dom.ts';
 
 export interface EventsLayerHandlers {
@@ -34,7 +35,7 @@ export class EventsLayer {
   constructor(handlers: EventsLayerHandlers, random: () => number = Math.random) {
     this.reduced = handlers.reduced;
     this.random = random;
-    this.golden = el('button', { type: 'button', class: 'golden-duck', 'aria-label': t.golden.label, hidden: true }, svgArt(GOLDEN_DUCK_SVG));
+    this.golden = el('button', { type: 'button', class: 'golden-duck', 'aria-label': t.golden.label, hidden: true }, svgArt(art.golden));
     this.golden.addEventListener('click', () => handlers.onCatchGolden());
 
     this.warningTitle = el('p', { class: 'warning-title' });

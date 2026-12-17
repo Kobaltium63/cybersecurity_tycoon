@@ -17,7 +17,8 @@ import { defenseUpgradeMultiplier } from '../core/upgrades.ts';
 import { BUY_MODES, type BuyMode, type GameState } from '../core/state.ts';
 import { DEFENSES, type DefenseDef, type DefenseId } from '../data/defenses.ts';
 import { t } from '../i18n/index.ts';
-import { COIN_SVG, DEFENSE_ICONS, LOCK_SVG } from './art.ts';
+import { LOCK_SVG } from './art.ts';
+import { art } from './theme.ts';
 import { el, setAttr, setText, svgArt, toggleClass } from './dom.ts';
 
 type CardMode = 'hidden' | 'locked' | 'unlocked';
@@ -86,7 +87,7 @@ export class DefenseList {
       'button',
       { type: 'button', class: 'buy-btn' },
       buyLabel,
-      el('span', { class: 'buy-cost' }, svgArt(LOCK_SVG), svgArt(COIN_SVG), buyPrice),
+      el('span', { class: 'buy-cost' }, svgArt(LOCK_SVG), svgArt(art.coin), buyPrice),
     );
     // Achat automatique : visible seulement avec l'avantage de prestige.
     const autoBuyBox = el('input', { type: 'checkbox', class: 'checkbox', 'aria-label': t.defenses.autoBuyLabel(info.name) });
@@ -95,7 +96,7 @@ export class DefenseList {
     const root = el(
       'li',
       { class: 'defense', 'data-defense': def.id },
-      el('div', { class: 'defense-icon' }, svgArt(DEFENSE_ICONS[def.id])),
+      el('div', { class: 'defense-icon' }, svgArt(art.defenseIcons[def.id])),
       el(
         'div',
         { class: 'defense-body' },

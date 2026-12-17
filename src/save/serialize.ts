@@ -3,7 +3,7 @@
  * Les données d'une sauvegarde ne sont jamais insérées comme HTML : elles ne contiennent
  * que des nombres, des booléens et des valeurs d'une liste fermée.
  */
-import { BUY_MODES, createInitialState, type BuyMode, type GameState } from '../core/state.ts';
+import { BUY_MODES, THEMES, createInitialState, type BuyMode, type GameState, type ThemeId } from '../core/state.ts';
 import { MAX_OWNED } from '../data/balance.ts';
 import { isAchievementId } from '../data/achievements.ts';
 import { isContractId } from '../data/contracts.ts';
@@ -113,13 +113,14 @@ export function fromSaveData(raw: unknown, now: number): LoadResult {
     state.contracts.push({ id: contract['id'], startedAt: contract['startedAt'] });
   }
 
-  const { reduceEffects, buyMode, moreTime, autoBuy, sound } = settings;
+  const { reduceEffects, buyMode, moreTime, autoBuy, sound, theme } = settings;
   if (typeof reduceEffects !== 'boolean' || typeof moreTime !== 'boolean' || typeof sound !== 'boolean') return { ok: false, error: 'donnees' };
   if (typeof buyMode !== 'string' || !BUY_MODES.includes(buyMode as BuyMode)) return { ok: false, error: 'donnees' };
+  if (typeof theme !== 'string' || !THEMES.includes(theme as ThemeId)) return { ok: false, error: 'donnees' };
   // Achat automatique : uniquement des défenses connues (les inconnues sont ignorées).
   if (!isIdList(autoBuy)) return { ok: false, error: 'donnees' };
   const autoBuyIds = unique(autoBuy.filter((id): id is DefenseId => (DEFENSE_IDS as readonly string[]).includes(id)));
-  state.settings = { reduceEffects, buyMode: buyMode as BuyMode, moreTime, autoBuy: autoBuyIds, sound };
+  state.settings = { reduceEffects, buyMode: buyMode as BuyMode, moreTime, autoBuy: autoBuyIds, sound, theme: theme as ThemeId };
 
   // Dernier filet : des chiffres qu'aucune vraie partie ne peut atteindre.
   if (findImpossibleValues(state, savedAt).length > 0) return { ok: false, error: 'incoherente' };

@@ -6,6 +6,8 @@
  * une première action du joueur. Le contexte audio n'est créé qu'après ce premier geste.
  */
 
+import type { ThemeId } from '../core/state.ts';
+
 export type SoundId =
   | 'click'
   | 'tap'
@@ -61,6 +63,29 @@ const SOUNDS: Record<SoundId, readonly Note[]> = {
   ],
 };
 
+/**
+ * Thème « Pipeau Tycoon » : des bruitages de pipeau un peu faux (sinusoïdes qui glissent)
+ * et quelques « pom » graves. Mélodies écrites pour le jeu, aucune n'est reprise d'ailleurs.
+ */
+const NOUNOURS_SOUNDS: Partial<Record<SoundId, readonly Note[]>> = {
+  // « Pouêt » : une note de pipeau qui monte un peu trop.
+  click: [note(784, 0, 0.09, 'sine', 0.5, 830)],
+  // « Pom-po-po-pom » : grave, aigu, aigu, grave.
+  bonus: [note(196, 0, 0.12, 'triangle', 0.55), note(392, 0.12, 0.07, 'sine', 0.45), note(392, 0.2, 0.07, 'sine', 0.45), note(196, 0.29, 0.22, 'triangle', 0.55)],
+  buy: [note(294, 0, 0.08, 'triangle', 0.5), note(587, 0.07, 0.1, 'sine', 0.4)],
+  // Titine : coucou ! coucou !
+  golden: [note(1175, 0, 0.12, 'sine', 0.3, 988), note(1175, 0.2, 0.14, 'sine', 0.3, 988)],
+  // Le pipeau qui part en vrille quand on rate.
+  lose: [note(659, 0, 0.18, 'sine', 0.4, 740), note(587, 0.17, 0.18, 'sine', 0.4, 523), note(494, 0.34, 0.45, 'sine', 0.4, 330)],
+  // BOUM, puis un pipeau triomphant.
+  prestige: [
+    note(110, 0, 0.35, 'triangle', 0.6, 55),
+    note(523, 0.35, 0.14, 'sine', 0.4),
+    note(659, 0.48, 0.14, 'sine', 0.4),
+    note(784, 0.61, 0.5, 'sine', 0.4, 800),
+  ],
+};
+
 /** Volume général : les sons restent discrets. */
 const MASTER_VOLUME = 0.22;
 /** Écart minimal entre deux sons identiques, pour les clics très rapides. */
@@ -77,8 +102,11 @@ export class SoundBoard {
   private playerActed = false;
   private readonly lastPlayed = new Map<SoundId, number>();
 
-  constructor(enabled: () => boolean) {
+  private readonly sounds: Record<SoundId, readonly Note[]>;
+
+  constructor(enabled: () => boolean, theme: ThemeId = 'cyber') {
     this.enabled = enabled;
+    this.sounds = theme === 'nounours' ? { ...SOUNDS, ...NOUNOURS_SOUNDS } : SOUNDS;
     const onFirstAction = (event: Event) => {
       if (!event.isTrusted) return;
       this.playerActed = true;
@@ -98,7 +126,7 @@ export class SoundBoard {
     this.lastPlayed.set(id, start);
     // Une légère variation de hauteur rend les clics répétés moins monotones.
     const detune = id === 'click' || id === 'tap' ? 1 + (Math.random() - 0.5) * 0.08 : 1;
-    for (const n of SOUNDS[id]) this.playNote(context, this.master, n, start, detune);
+    for (const n of this.sounds[id]) this.playNote(context, this.master, n, start, detune);
   }
 
   /** Met le son en veille quand l'onglet est caché. */
