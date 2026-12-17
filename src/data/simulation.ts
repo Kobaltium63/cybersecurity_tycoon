@@ -17,6 +17,13 @@ export const SIMULATION_PLAYER = {
    * quand il manque au plus ce nombre d'exemplaires.
    */
   thresholdLookahead: 3,
+  /** Pas de temps de la longue session (plusieurs heures avec reventes). */
+  longPlayStepSeconds: 0.25,
+  /**
+   * Longue session : le joueur revend dès qu'il gagnerait au moins autant de canards de
+   * platine qu'il en a déjà, et au moins ce nombre.
+   */
+  prestigeMinGain: 10,
 } as const;
 
 /** Tolérance acceptée entre la simulation et le rythme visé. */
@@ -24,17 +31,28 @@ export const SIMULATION_TOLERANCE = 0.15;
 
 export type MilestoneId = Exclude<DefenseId, 'stagiaire'> | 'prestige';
 
-/** Rythme visé avec tous les bonus (section 2 de CLAUDE.md), en secondes de jeu. */
+/** Rythme visé avec tous les bonus (section 2 de CLAUDE.md), en secondes de jeu. Étape 7. */
 export const SIMULATION_TARGETS: Readonly<Partial<Record<MilestoneId, number>>> = {
   antivirus: 60,
-  pareFeu: 6 * 60,
-  analysteSoc: 14 * 60,
-  pentester: 28 * 60,
-  honeypot: 52 * 60,
-  iaDetection: 75 * 60,
-  prestige: 95 * 60,
-  datacenter: 127 * 60,
+  pareFeu: 9 * 60,
+  analysteSoc: 17 * 60,
+  pentester: 34 * 60,
+  honeypot: 58 * 60,
+  iaDetection: 97 * 60,
+  prestige: 120 * 60,
+  datacenter: 165 * 60,
 };
+
+/**
+ * Plafonds de production (étape 7) : pendant une longue session avec reventes, la meilleure
+ * production atteinte (sans bonus temporaires) ne doit pas dépasser ces valeurs.
+ * Clé : secondes de jeu depuis le tout début ; valeur : mini-canards par seconde.
+ */
+export const PRODUCTION_CEILINGS: readonly (readonly [number, number])[] = [
+  [3600, 20_000],
+  [3 * 3600, 500_000],
+  [6 * 3600, 10_000_000],
+];
 
 /** Objectif avec tous les bonus : premier prestige entre 1 h 30 et 2 h 30 de jeu. */
 export const PRESTIGE_WINDOW: readonly [number, number] = [90 * 60, 150 * 60];

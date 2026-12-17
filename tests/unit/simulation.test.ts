@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { FULL_SIMULATION, compareWithTargets, runCampaign } from '../../scripts/simulation.ts';
-import { PRESTIGE_WINDOW } from '../../src/data/simulation.ts';
+import { FULL_SIMULATION, compareWithTargets, runCampaign, runLongPlay } from '../../scripts/simulation.ts';
+import { PRESTIGE_WINDOW, PRODUCTION_CEILINGS } from '../../src/data/simulation.ts';
 
 describe('simulation d’équilibrage, avec tous les bonus', () => {
   const campaign = runCampaign(FULL_SIMULATION);
@@ -23,5 +23,13 @@ describe('simulation d’équilibrage, avec tous les bonus', () => {
     for (const id of ['pareFeu', 'honeypot', 'datacenter'] as const) {
       expect(campaign.second.milestones[id] ?? Infinity).toBeLessThan(campaign.first.milestones[id] ?? 0);
     }
+  });
+
+  it('la production reste sous les plafonds après 1 h, 3 h et 6 h de jeu (étape 7)', () => {
+    const long = runLongPlay(PRODUCTION_CEILINGS.map(([time]) => time));
+    expect(long.checkpoints).toHaveLength(PRODUCTION_CEILINGS.length);
+    PRODUCTION_CEILINGS.forEach(([, ceiling], i) => expect(long.checkpoints[i]?.best).toBeLessThanOrEqual(ceiling));
+    // Le joueur revend bien plusieurs fois : la longue session teste aussi les parties suivantes.
+    expect(long.prestigeTimes.length).toBeGreaterThanOrEqual(2);
   });
 });
