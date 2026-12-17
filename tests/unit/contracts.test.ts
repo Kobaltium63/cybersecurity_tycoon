@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { completeContractsIfDone, contractProgress, contractSlots, isContractUnlocked, startContract } from '../../src/core/contracts.ts';
+import { canStartContract, completeContractsIfDone, contractPrice, contractProgress, contractSlots, isContractUnlocked, startContract } from '../../src/core/contracts.ts';
 import { applyAbsence } from '../../src/core/offline.ts';
 import { createInitialState, type GameState } from '../../src/core/state.ts';
-import { CONTRACTS, getContract } from '../../src/data/contracts.ts';
+import { CONTRACTS, MIN_CONTRACT_PRICE, getContract, type ContractId } from '../../src/data/contracts.ts';
 import { decodeSave, encodeSave } from '../../src/save/serialize.ts';
 import { TEN_ANTIVIRUS } from './production.ts';
 
@@ -13,15 +13,20 @@ const SECOND = 1000;
 const MINUTE = 60 * SECOND;
 const T0 = 1_800_000_000_000;
 
-/** 10 Antivirus, et assez de gains pour le Cabinet dentaire. */
+/** 10 Antivirus, assez de gains pour le Cabinet dentaire et de quoi payer les contrats. */
 const RATE = TEN_ANTIVIRUS;
+const MONEY = 1_000;
 function readyState(): GameState {
   const state = createInitialState(T0);
   state.owned.antivirus = 10;
   state.runEarnings = 600_000;
   state.totalEarnings = 600_000;
+  state.money = MONEY;
   return state;
 }
+
+/** Prix d'un contrat pour la partie de readyState() (10 Antivirus). */
+const priceOf = (id: ContractId) => contractPrice(readyState(), getContract(id));
 
 describe('contrats clients', () => {
   it('suivent le tableau de CLAUDE.md', () => {
@@ -56,9 +61,9 @@ describe('contrats clients', () => {
     expect(completeContractIfDone(state, T0 + 4 * MINUTE)).toBeNull();
     expect(contractProgress(state, 'dentiste', T0 + 4 * MINUTE)?.remaining).toBeCloseTo(60);
     const result = completeContractIfDone(state, T0 + 5 * MINUTE);
-    // 2 minutes de production.
+    // 2 minutes de production, après avoir payé le contrat en le signant.
     expect(result?.reward).toBeCloseTo(RATE * 120);
-    expect(state.money).toBeCloseTo(RATE * 120);
+    expect(state.money).toBeCloseTo(MONEY - priceOf('dentiste') + RATE * 120);
     expect(state.contracts).toEqual([]);
     expect(state.stats.contractsCompleted).toBe(1);
     // Une seule récompense.
@@ -88,7 +93,7 @@ describe('contrats clients', () => {
     const result = completeContractIfDone(game, back);
     expect(result?.contract.id).toBe('dentiste');
     expect(result?.reward).toBeCloseTo(RATE * 120);
-    expect(game.money).toBeCloseTo(absence.offlineGain + RATE * 120);
+    expect(game.money).toBeCloseTo(MONEY - priceOf('dentiste') + absence.offlineGain + RATE * 120);
     expect(game.contracts).toEqual([]);
     expect(game.stats.contractsCompleted).toBe(1);
   });
@@ -112,11 +117,58 @@ describe('contrats clients', () => {
   });
 });
 
+describe('contrats payants (étape 7)', () => {
+  it('coûtent quelques secondes de production, bien moins que la récompense', () => {
+    expect(CONTRACTS.map((c) => c.priceSeconds)).toEqual([10, 40, 100, 180, 300, 1000]);
+    for (const contract of CONTRACTS) expect(contract.rewardSeconds).toBeGreaterThanOrEqual(2 * contract.priceSeconds);
+    // 10 Antivirus : 40 secondes de production pour le Cabinet dentaire.
+    expect(priceOf('dentiste')).toBeCloseTo(RATE * 40);
+  });
+
+  it('ont un prix minimal, même sans production', () => {
+    const state = readyState();
+    state.owned.antivirus = 0;
+    expect(contractPrice(state, getContract('boulangerie'))).toBe(MIN_CONTRACT_PRICE);
+  });
+
+  it('le prix est retiré en signant', () => {
+    const state = readyState();
+    expect(startContract(state, 'dentiste', T0)).toBe(true);
+    expect(state.money).toBeCloseTo(MONEY - priceOf('dentiste'));
+  });
+
+  it('sont refusés tant que le joueur n’a pas la somme, sans rien changer', () => {
+    const state = readyState();
+    state.money = priceOf('dentiste') - 1;
+    expect(canStartContract(state, getContract('dentiste'))).toBe(false);
+    expect(startContract(state, 'dentiste', T0)).toBe(false);
+    expect(state.money).toBe(priceOf('dentiste') - 1);
+    expect(state.contracts).toEqual([]);
+    state.money += 1;
+    expect(startContract(state, 'dentiste', T0)).toBe(true);
+    expect(state.money).toBeCloseTo(0);
+  });
+
+  it('une partie de l’étape 6 avec un contrat en cours le garde, sans rien payer', () => {
+    // Contrat signé avant l'étape 7, quand c'était gratuit : la sauvegarde ne connaît pas de prix.
+    const state = readyState();
+    state.contracts = [{ id: 'dentiste', startedAt: T0 }];
+    const loaded = decodeSave(encodeSave(state, T0 + MINUTE), T0 + MINUTE);
+    if (!loaded.ok) throw new Error('sauvegarde refusée');
+    expect(loaded.state.contracts).toEqual([{ id: 'dentiste', startedAt: T0 }]);
+    expect(loaded.state.money).toBe(MONEY);
+    const result = completeContractIfDone(loaded.state, T0 + 5 * MINUTE);
+    expect(result?.reward).toBeCloseTo(RATE * 120);
+    expect(loaded.state.money).toBeCloseTo(MONEY + RATE * 120);
+  });
+});
+
 describe('deuxième contrat simultané (50 canards de platine)', () => {
   it('donne deux places, mais jamais deux fois le même client', () => {
     const state = readyState();
     expect(contractSlots(state)).toBe(1);
     state.platinum = 50;
+    state.money = 100_000;
     expect(contractSlots(state)).toBe(2);
     expect(startContract(state, 'boulangerie', T0)).toBe(true);
     expect(startContract(state, 'boulangerie', T0)).toBe(false);
@@ -128,6 +180,7 @@ describe('deuxième contrat simultané (50 canards de platine)', () => {
   it('chaque contrat se termine à son heure', () => {
     const state = readyState();
     state.platinum = 50;
+    state.money = 100_000;
     startContract(state, 'boulangerie', T0);
     startContract(state, 'dentiste', T0);
     const first = completeContractsIfDone(state, T0 + MINUTE);

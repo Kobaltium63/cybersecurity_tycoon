@@ -1,9 +1,10 @@
 /**
  * Contrats clients. Ils avancent selon l'horloge réelle (Date.now), donc aussi quand le
- * jeu est fermé. La récompense est calculée à la fin, sur la production sans bonus temporaires.
+ * jeu est fermé. Signer un contrat coûte des mini-canards (étape 7) ; la récompense est
+ * calculée à la fin, sur la production sans bonus temporaires.
  * Un seul contrat à la fois, deux avec l'avantage de prestige à 50 canards de platine.
  */
-import { CONTRACTS, getContract, type ContractDef, type ContractId } from '../data/contracts.ts';
+import { CONTRACTS, MIN_CONTRACT_PRICE, getContract, type ContractDef, type ContractId } from '../data/contracts.ts';
 import { PERK_CONTRACT_SLOTS } from '../data/prestige.ts';
 import { baseProductionPerSecond } from './economy.ts';
 import { earn } from './game.ts';
@@ -23,11 +24,28 @@ export function activeContract(state: GameState, id: ContractId): ActiveContract
   return state.contracts.find((c) => c.id === id);
 }
 
-/** Démarre un contrat s'il est débloqué, pas déjà en cours, et qu'il reste une place. */
+/**
+ * Prix pour signer un contrat (étape 7) : quelques secondes de production sans bonus
+ * temporaires, comme la récompense, mais nettement moins. Au moins MIN_CONTRACT_PRICE.
+ */
+export function contractPrice(state: GameState, contract: ContractDef): number {
+  return Math.max(MIN_CONTRACT_PRICE, baseProductionPerSecond(state) * contract.priceSeconds);
+}
+
+/** Le contrat est débloqué et le joueur a de quoi le payer. */
+export function canStartContract(state: GameState, contract: ContractDef): boolean {
+  return isContractUnlocked(state, contract) && state.money >= contractPrice(state, contract);
+}
+
+/**
+ * Démarre un contrat s'il est débloqué, pas déjà en cours, qu'il reste une place et que le
+ * joueur peut le payer. Le prix est retiré tout de suite.
+ */
 export function startContract(state: GameState, id: ContractId, now: number): boolean {
   if (state.contracts.length >= contractSlots(state) || activeContract(state, id)) return false;
   const contract = getContract(id);
-  if (!isContractUnlocked(state, contract)) return false;
+  if (!canStartContract(state, contract)) return false;
+  state.money -= contractPrice(state, contract);
   state.contracts.push({ id, startedAt: now });
   return true;
 }
