@@ -29,9 +29,18 @@ async function seed(page: Page, random?: number) {
   );
 }
 
-/** Le temps du jeu est arrêté ; on le fait avancer d'un coup, puis de quelques images. */
+/**
+ * Le temps du jeu est arrêté ; on le fait avancer par pas de 5 secondes, puis de quelques
+ * images. Un saut plus long d'un seul coup serait vu par le jeu comme une mise en veille
+ * de l'appareil (une absence), et les événements ne progresseraient pas.
+ */
 async function forward(page: Page, seconds: number) {
-  await page.clock.fastForward(Math.round(seconds * 1000));
+  let remaining = Math.round(seconds * 1000);
+  while (remaining > 0) {
+    const step = Math.min(remaining, 5000);
+    await page.clock.fastForward(step);
+    remaining -= step;
+  }
   await page.clock.runFor(100);
 }
 
@@ -199,11 +208,12 @@ test('une attaque ignorée disparaît sans effet, et Échap abandonne un mini-je
   await expect(warning).toBeHidden();
   await expect(page.locator('.effect-penalty')).toBeHidden();
 
-  // Attaque suivante, après le prochain canard doré : lancée puis abandonnée.
-  await forward(page, 250);
+  // Attaque suivante, après le prochain canard doré (vers 360 s, l'attaque vers 480 s) :
+  // lancée puis abandonnée.
+  await forward(page, 70);
   await expect(page.locator('.golden-duck')).toBeVisible();
   await forward(page, 13);
-  await forward(page, 6);
+  await forward(page, 115);
   await expect(warning).toBeVisible();
   await activate(warning.getByRole('button', { name: 'Se défendre' }), mode);
   await expect(page.getByRole('dialog')).toBeVisible();

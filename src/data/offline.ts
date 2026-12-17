@@ -8,3 +8,9 @@ export const OFFLINE_MIN_SECONDS = 60;
 export const OFFLINE_MAX_SECONDS = 8 * 3600;
 /** Un onglet caché produit à 100 % pendant au plus cette durée, en secondes. */
 export const HIDDEN_FULL_RATE_SECONDS = 5 * 60;
+/**
+ * Écart maximal entre deux images, en secondes. Au-delà, la page a été figée sans être
+ * signalée comme cachée (appareil en veille, application suspendue) : l'écart est traité
+ * comme une absence, avec le résumé des gains au retour.
+ */
+export const FROZEN_PAGE_GAP_SECONDS = 10;
