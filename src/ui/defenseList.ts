@@ -136,7 +136,15 @@ export class DefenseList {
   }
 
   private applyMode(card: Card, mode: CardMode): void {
+    // Une défense qui se dévoile en cours de partie (pas au chargement) a sa petite animation.
+    const revealed = card.mode !== null && card.mode !== mode && mode !== 'hidden';
     card.mode = mode;
+    if (revealed) {
+      card.root.classList.remove('is-revealed');
+      void card.root.offsetWidth;
+      card.root.classList.add('is-revealed');
+      card.root.addEventListener('animationend', () => card.root.classList.remove('is-revealed'), { once: true });
+    }
     card.root.dataset['state'] = mode;
     card.root.hidden = mode === 'hidden';
     const info = t.defenseInfo[card.def.id];

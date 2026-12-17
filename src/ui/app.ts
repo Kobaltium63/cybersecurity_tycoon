@@ -28,7 +28,8 @@ import { ContractsPanel } from './contractsPanel.ts';
 import { DefenseList } from './defenseList.ts';
 import { infoDialog } from './dialog.ts';
 import { el, setAttr, setText, svgArt } from './dom.ts';
-import { Particles, Toasts, floatGain, levelUp, squash } from './effects.ts';
+import { Particles, Toasts, celebrate, fadeIn, floatGain, levelUp, pop, ringAt, squash } from './effects.ts';
+import { SoundBoard } from './sound.ts';
 import { EventsLayer } from './eventsLayer.ts';
 import { runAttackDialog } from './minigames.ts';
 import { MorePanel } from './morePanel.ts';
@@ -75,6 +76,8 @@ export function startApp(root: HTMLElement): void {
   const effectsReduced = () => state.settings.reduceEffects || reducedMotionQuery.matches;
   const effects = { reduced: effectsReduced };
   const toasts = new Toasts();
+  // Les sons suivent le réglage de la partie en cours, et attendent une première action.
+  const sounds = new SoundBoard(() => state.settings.sound);
 
   // --- Construction de la page ---
   const moneyValue = el('span', { class: 'money-value num' });
@@ -94,7 +97,11 @@ export function startApp(root: HTMLElement): void {
   const eventsLayer = new EventsLayer({
     reduced: effectsReduced,
     onCatchGolden() {
+      const box = eventsLayer.golden.getBoundingClientRect();
       if (!catchGoldenDuck(state)) return;
+      sounds.play('goldenCatch');
+      ringAt(box.left + box.width / 2, box.top + box.height / 2, effects);
+      celebrate('golden', effects);
       toasts.show(t.golden.caught, 'success');
       unlockAchievements();
       render();
@@ -134,6 +141,7 @@ export function startApp(root: HTMLElement): void {
   /** Débloque les succès mérités et les annonce. */
   const unlockAchievements = () => {
     const unlocked = checkAchievements(state);
+    if (unlocked.length > 0) sounds.play('achievement');
     const [only] = unlocked;
     if (unlocked.length === 1 && only) toasts.show(t.achievements.toast(achievementName(only)), 'success');
     // Plusieurs d'un coup (par exemple au chargement d'une ancienne partie) : un seul message.
@@ -147,7 +155,13 @@ export function startApp(root: HTMLElement): void {
       for (const threshold of result.thresholds) {
         toasts.show(t.defenses.thresholdToast(t.defenseInfo[id].name, formatAmount(threshold)), 'success');
       }
-      if (result.thresholds.length > 0) levelUp(card, effects);
+      if (result.thresholds.length > 0) {
+        levelUp(card, effects);
+        sounds.play('bonus');
+      } else {
+        pop(card, effects);
+        sounds.play('buy');
+      }
       unlockAchievements();
       render();
     },
@@ -165,12 +179,14 @@ export function startApp(root: HTMLElement): void {
   const upgradesPanel = new UpgradesPanel((id: UpgradeId) => {
     const unlocked = (defense: DefenseId) => isDefenseUnlocked(state, getDefense(defense));
     if (!buyUpgrade(state, id, unlocked)) return;
+    sounds.play('upgrade');
     toasts.show(t.upgrades.bought(upgradeName(getUpgrade(id))), 'success');
     unlockAchievements();
     render();
   });
   const contractsPanel = new ContractsPanel((id: ContractId) => {
     if (!startContract(state, id, now())) return;
+    sounds.play('buy');
     toasts.show(t.contracts.started(t.contracts.names[id]), 'success');
     saveGame();
     render();
@@ -178,6 +194,8 @@ export function startApp(root: HTMLElement): void {
   const prestigePanel = new PrestigePanel(() => {
     const gain = sellCompany(state);
     if (gain <= 0) return;
+    sounds.play('prestige');
+    celebrate('prestige', effects, svgArt(PLATINUM_SVG));
     toasts.show(t.prestige.done(formatAmount(gain)), 'success');
     // Sauvegarde juste après la revente, comme le demande CLAUDE.md.
     saveGame();
@@ -209,6 +227,13 @@ export function startApp(root: HTMLElement): void {
       state.settings.reduceEffects = on;
       applyEffectsSetting();
       saveGame();
+    },
+    getSound: () => state.settings.sound,
+    setSound(on) {
+      state.settings.sound = on;
+      saveGame();
+      // Petit son de confirmation quand on les réactive.
+      if (on) sounds.play('tap');
     },
     getMoreTime: () => state.settings.moreTime,
     setMoreTime(on) {
@@ -294,8 +319,14 @@ export function startApp(root: HTMLElement): void {
     }
   };
   function selectTab(id: TabId): void {
+    const before = activeVisibleTab();
     activeTab = id;
     syncTabs();
+    const after = activeVisibleTab();
+    if (after !== before) {
+      const panel = panelElements[TABS.indexOf(after)];
+      if (panel) fadeIn(panel, effects);
+    }
   }
   desktopQuery.addEventListener('change', syncTabs);
 
@@ -326,6 +357,7 @@ export function startApp(root: HTMLElement): void {
     const x = fromPointer ? event.clientX - box.left : box.width / 2;
     const y = fromPointer ? event.clientY - box.top : box.height / 2;
     squash(duckButton, effects);
+    sounds.play('click');
     floatGain(floaterLayer, `+${formatRate(gained)}`, x, y);
     if (!effectsReduced()) particles.burst(x, y);
     render();
@@ -367,7 +399,10 @@ export function startApp(root: HTMLElement): void {
   // --- Événements : canard doré et cyberattaques (suspendus quand l'onglet est caché) ---
   const announce = (notices: EventNotice[]) => {
     for (const notice of notices) {
-      if (notice.type === 'goldenSpawned') toasts.show(t.golden.spawned);
+      if (notice.type === 'goldenSpawned') {
+        toasts.show(t.golden.spawned);
+        sounds.play('golden');
+      } else if (notice.type === 'attackSpawned') sounds.play('alert');
     }
   };
 
@@ -383,8 +418,11 @@ export function startApp(root: HTMLElement): void {
       attack,
       moreTime: state.settings.moreTime,
       random: Math.random,
+      onTap: () => sounds.play('tap'),
       onOutcome(outcome) {
         const gain = finishAttack(state, outcome);
+        if (outcome === 'success') sounds.play('win');
+        else if (outcome === 'failure') sounds.play('lose');
         unlockAchievements();
         render();
         return gain;
@@ -397,6 +435,7 @@ export function startApp(root: HTMLElement): void {
   /** Achat automatique (avantage de prestige), deux fois par seconde. */
   const runAutoBuy = () => {
     const result = autoBuy(state);
+    if (result.thresholds.length > 0) sounds.play('bonus');
     for (const { id, threshold } of result.thresholds) {
       toasts.show(t.defenses.thresholdToast(t.defenseInfo[id].name, formatAmount(threshold)), 'success');
       const card = defenseList.cardElement(id);
@@ -408,6 +447,7 @@ export function startApp(root: HTMLElement): void {
   const checkContract = () => {
     const done = completeContractsIfDone(state, now());
     if (done.length === 0) return;
+    sounds.play('contract');
     for (const result of done) toasts.show(t.contracts.done(t.contracts.names[result.contract.id], formatAmount(result.reward)), 'success');
     unlockAchievements();
     saveGame();
@@ -477,8 +517,10 @@ export function startApp(root: HTMLElement): void {
     tick();
     hiddenAt = now();
     saveGame();
+    sounds.suspend();
   };
   const onShow = () => {
+    sounds.resume();
     if (hiddenAt !== null) {
       const report = applyAbsence(state, hiddenAt, now(), 'hidden');
       hiddenAt = null;

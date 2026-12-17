@@ -25,6 +25,8 @@ export interface AttackDialogOptions {
   random: Random;
   /** Applique le résultat au jeu et retourne le gain (réussite). */
   onOutcome(outcome: AttackOutcome): number;
+  /** Appelé à chaque robot touché ou symbole choisi (petit son). */
+  onTap?: () => void;
 }
 
 interface GameView {
@@ -75,7 +77,7 @@ function phishingView(random: Random): GameView {
   return { body: el('div', {}, el('p', { class: 'minigame-intro', text: t.attacks.phishing.intro }), list), result, stop() {} };
 }
 
-function ddosView(moreTime: boolean, random: Random): GameView {
+function ddosView(moreTime: boolean, random: Random, onTap?: () => void): GameView {
   const game = createDdosGame(moreTime, random);
   const { target, cells } = MINIGAMES.ddos;
   const total = minigameSeconds(MINIGAMES.ddos.seconds, moreTime);
@@ -90,6 +92,7 @@ function ddosView(moreTime: boolean, random: Random): GameView {
     const button = el('button', { type: 'button', class: 'ddos-cell' }, svgArt(ROBOT_ICON));
     button.addEventListener('click', () => {
       if (!hitDdosBot(game, cell, random)) return;
+      onTap?.();
       render();
       // Au clavier, le focus passe directement au robot suivant.
       buttons.find((b, i) => game.bots.includes(i) && b !== button)?.focus();
@@ -149,7 +152,7 @@ function ddosView(moreTime: boolean, random: Random): GameView {
   };
 }
 
-function ransomwareView(moreTime: boolean, random: Random): GameView {
+function ransomwareView(moreTime: boolean, random: Random, onTap?: () => void): GameView {
   const game = createRansomwareGame(random);
   const names = t.attacks.ransomware.symbols;
   let resolve!: (value: { outcome: 'success' | 'failure' }) => void;
@@ -174,6 +177,7 @@ function ransomwareView(moreTime: boolean, random: Random): GameView {
     const button = el('button', { type: 'button', class: 'ransom-symbol', 'aria-label': name }, svgArt(RANSOM_SYMBOLS[symbol] ?? ''), el('span', { class: 'ransom-name', text: name }));
     button.addEventListener('click', () => {
       pickRansomwareSymbol(game, symbol);
+      onTap?.();
       showSlots();
       if (game.status === 'success' || game.status === 'failure') resolve({ outcome: game.status });
     });
@@ -230,8 +234,8 @@ export function runAttackDialog(options: AttackDialogOptions): Promise<AttackOut
       options.attack === 'phishing'
         ? phishingView(options.random)
         : options.attack === 'ddos'
-          ? ddosView(options.moreTime, options.random)
-          : ransomwareView(options.moreTime, options.random);
+          ? ddosView(options.moreTime, options.random, options.onTap)
+          : ransomwareView(options.moreTime, options.random, options.onTap);
     content.append(view.body);
 
     let settled = false;

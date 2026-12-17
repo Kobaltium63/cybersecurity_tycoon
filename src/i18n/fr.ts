@@ -470,6 +470,8 @@ export const fr = {
   more: {
     title: 'Plus',
     settingsTitle: 'Réglages',
+    sound: 'Sons',
+    soundHint: 'Petits bruitages du jeu. Ils ne démarrent jamais avant ton premier clic.',
     reduceEffects: 'Réduire les effets visuels',
     reduceEffectsHint: 'Moins d’animations et pas de particules.',
     moreTime: 'Plus de temps pour les mini-jeux',
