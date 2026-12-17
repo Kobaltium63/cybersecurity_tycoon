@@ -2,6 +2,7 @@
  * Dessins SVG originaux du jeu : le canard, la mini-icône de monnaie, les icônes des
  * défenses et des onglets, et le décor du garage. Aucun emoji, logo ou personnage existant.
  */
+import type { DecorId } from '../data/decor.ts';
 import type { DefenseId } from '../data/defenses.ts';
 
 export const DUCK_SVG = `
@@ -73,7 +74,7 @@ export const TIP_SVG = `
   <path d="M12 3 C8.1 3 5.5 5.9 5.5 9.3 C5.5 11.6 6.7 13.3 8.3 14.6 C8.9 15.1 9.2 15.7 9.2 16.4 V18 H14.8 V16.4 C14.8 15.7 15.1 15.1 15.7 14.6 C17.3 13.3 18.5 11.6 18.5 9.3 C18.5 5.9 15.9 3 12 3 Z"/>
 </svg>`;
 
-const icon = (body: string) =>
+export const icon = (body: string) =>
   `<svg class="icon-svg" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
 
 export const DEFENSE_ICONS: Record<DefenseId, string> = {
@@ -166,7 +167,7 @@ export const PLATINUM_SVG = `
   <circle cx="17.2" cy="6" r="1" fill="#0A0E1A"/>
 </svg>`;
 
-const decor = (body: string) => `
+export const decor = (body: string) => `
 <svg class="decor-svg" viewBox="0 0 400 300" preserveAspectRatio="xMidYMax meet" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#22E6FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
 
 /** Bureau : une baie vitrée sur la ville, deux bureaux et des écrans. */
@@ -225,3 +226,36 @@ export const WORLD_SVG = decor(`
     <rect x="328" y="204" width="48" height="24" rx="2"/>
     <path d="M32 220 L42 212 L52 218 L62 208 M336 216 H366" stroke="#3DFFA2"/>
   </g>`);
+
+/**
+ * Dessins qui changent avec le thème (voir theme.ts). Les autres (cadenas, coche, onglets…)
+ * sont communs aux deux thèmes.
+ */
+export interface ThemeArt {
+  /** Le personnage à cliquer (classe duck-svg). */
+  duck: string;
+  /** Le bonus qui traverse l'écran (classe golden-svg). */
+  golden: string;
+  /** La petite icône de monnaie (classe coin-svg). */
+  coin: string;
+  /** La monnaie de prestige (classe platinum-svg). */
+  platinum: string;
+  defenseIcons: Record<DefenseId, string>;
+  /** Cible du mini-jeu DDoS. */
+  robot: string;
+  /** Six symboles du mini-jeu rançongiciel, dans l'ordre des noms des textes. */
+  ransomSymbols: readonly string[];
+  decor: Record<DecorId, string>;
+}
+
+/** Le thème d'origine : canards et cybersécurité. */
+export const CYBER_ART: ThemeArt = {
+  duck: DUCK_SVG,
+  golden: GOLDEN_DUCK_SVG,
+  coin: COIN_SVG,
+  platinum: PLATINUM_SVG,
+  defenseIcons: DEFENSE_ICONS,
+  robot: ROBOT_ICON,
+  ransomSymbols: RANSOM_SYMBOLS,
+  decor: { garage: GARAGE_SVG, bureau: OFFICE_SVG, tour: TOWER_SVG, centreMondial: WORLD_SVG },
+};

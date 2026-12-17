@@ -8,7 +8,8 @@ import type { GameState } from '../core/state.ts';
 import { PRESTIGE_UNLOCK_EARNINGS } from '../data/balance.ts';
 import { PERKS, type PerkId } from '../data/prestige.ts';
 import { t } from '../i18n/index.ts';
-import { CHECK_SVG, LOCK_SVG, PLATINUM_SVG } from './art.ts';
+import { CHECK_SVG, LOCK_SVG } from './art.ts';
+import { art } from './theme.ts';
 import { confirmDialog } from './dialog.ts';
 import { el, setAttr, setText, svgArt } from './dom.ts';
 
@@ -38,7 +39,7 @@ export class PrestigePanel {
   constructor(onSell: () => void) {
     this.count = el('span', { class: 'platinum-count num' });
     this.bonus = el('span', { class: 'platinum-bonus num' });
-    const summary = el('div', { class: 'platinum-summary' }, svgArt(PLATINUM_SVG), el('p', {}, this.count, this.bonus));
+    const summary = el('div', { class: 'platinum-summary' }, svgArt(art.platinum), el('p', {}, this.count, this.bonus));
 
     this.lockedText = el('p', { class: 'hint num' });
     this.lockedFill = el('span', { class: 'progress-fill' });

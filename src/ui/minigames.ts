@@ -16,7 +16,8 @@ import {
 } from '../core/minigames.ts';
 import { MINIGAMES, type AttackKind } from '../data/events.ts';
 import { t } from '../i18n/index.ts';
-import { ALERT_ICON, CHECK_SVG, RANSOM_SYMBOLS, ROBOT_ICON } from './art.ts';
+import { ALERT_ICON, CHECK_SVG } from './art.ts';
+import { art } from './theme.ts';
 import { el, setText, svgArt } from './dom.ts';
 
 export interface AttackDialogOptions {
@@ -89,7 +90,7 @@ function ddosView(moreTime: boolean, random: Random, onTap?: () => void): GameVi
   const buttons: HTMLButtonElement[] = [];
   const grid = el('div', { class: 'ddos-grid' });
   for (let cell = 0; cell < cells; cell++) {
-    const button = el('button', { type: 'button', class: 'ddos-cell' }, svgArt(ROBOT_ICON));
+    const button = el('button', { type: 'button', class: 'ddos-cell' }, svgArt(art.robot));
     button.addEventListener('click', () => {
       if (!hitDdosBot(game, cell, random)) return;
       onTap?.();
@@ -169,12 +170,12 @@ function ransomwareView(moreTime: boolean, random: Random, onTap?: () => void): 
       ...game.sequence.map((symbol, i) => {
         const shown = reveal ? symbol : game.input[i];
         const name = shown === undefined ? '?' : names[shown] ?? '';
-        return el('li', { class: `ransom-slot${shown === undefined ? '' : ' is-filled'}`, 'aria-label': name }, shown === undefined ? '?' : svgArt(RANSOM_SYMBOLS[shown] ?? ''));
+        return el('li', { class: `ransom-slot${shown === undefined ? '' : ' is-filled'}`, 'aria-label': name }, shown === undefined ? '?' : svgArt(art.ransomSymbols[shown] ?? ''));
       }),
     );
   };
   names.forEach((name, symbol) => {
-    const button = el('button', { type: 'button', class: 'ransom-symbol', 'aria-label': name }, svgArt(RANSOM_SYMBOLS[symbol] ?? ''), el('span', { class: 'ransom-name', text: name }));
+    const button = el('button', { type: 'button', class: 'ransom-symbol', 'aria-label': name }, svgArt(art.ransomSymbols[symbol] ?? ''), el('span', { class: 'ransom-name', text: name }));
     button.addEventListener('click', () => {
       pickRansomwareSymbol(game, symbol);
       onTap?.();

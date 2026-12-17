@@ -5,7 +5,8 @@ import { formatAmount, formatPrice, formatRound } from '../core/format.ts';
 import type { GameState } from '../core/state.ts';
 import { CONTRACTS, type ContractDef, type ContractId } from '../data/contracts.ts';
 import { t } from '../i18n/index.ts';
-import { COIN_SVG, LOCK_SVG, TAB_ICONS } from './art.ts';
+import { LOCK_SVG, TAB_ICONS } from './art.ts';
+import { art } from './theme.ts';
 import { el, setAttr, setText, svgArt, toggleClass } from './dom.ts';
 import { formatDuration } from './progressViews.ts';
 
@@ -39,7 +40,7 @@ export class ContractsPanel {
         'button',
         { type: 'button', class: 'buy-btn contract-start' },
         el('span', { class: 'buy-label', text: t.contracts.start }),
-        el('span', { class: 'buy-cost' }, svgArt(LOCK_SVG), svgArt(COIN_SVG), price),
+        el('span', { class: 'buy-cost' }, svgArt(LOCK_SVG), svgArt(art.coin), price),
       );
       button.addEventListener('click', () => {
         if (button.getAttribute('aria-disabled') === 'true') return;
