@@ -114,8 +114,8 @@ export function startAttack(state: GameState): AttackKind | null {
 export type AttackOutcome = 'success' | 'failure' | 'abandon';
 
 /**
- * Fin du mini-jeu. Réussite : 90 secondes de production. Échec : production −25 %
- * pendant 60 secondes. Abandon : l'attaque disparaît sans effet. Retourne le gain.
+ * Fin du mini-jeu. Réussite : 45 secondes de production. Échec : production −50 %
+ * pendant 2 minutes. Abandon : l'attaque disparaît sans effet. Retourne le gain.
  */
 export function finishAttack(state: GameState, outcome: AttackOutcome): number {
   const active = state.events.active;

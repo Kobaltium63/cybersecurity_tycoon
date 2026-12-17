@@ -102,7 +102,7 @@ export function permanentMultiplier(state: GameState): number {
   return prestigeMultiplier(state.platinum) * achievementMultiplier(state);
 }
 
-/** Bonus temporaires sur la production : canard doré (×5), attaque perdue (×0,75). */
+/** Bonus temporaires sur la production : canard doré (×5), attaque perdue (×0,5). */
 export function temporaryProductionMultiplier(state: GameState): number {
   let multiplier = 1;
   for (const effect of state.events.effects) multiplier *= effect.productionMultiplier;

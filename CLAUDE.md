@@ -109,9 +109,10 @@ Objectif une fois tous les bonus ajoutés : premier prestige entre 1 h 30 et 2 h
 
 ### Cyberattaques
 
-- Elles commencent après l'achat du premier Pare-feu, puis surviennent toutes les 4 à 8 minutes.
-- Réussite : gain équivalent à 90 secondes de production.
-- Échec : production réduite de 25 % pendant 60 secondes. Le joueur ne perd jamais de mini-canards ni de défenses.
+- Elles commencent après l'achat du premier Pare-feu, puis surviennent toutes les 2 à 4 minutes.
+- Réussite : gain équivalent à 45 secondes de production.
+- Échec : production réduite de 50 % pendant 2 minutes. Le joueur ne perd jamais de mini-canards ni de défenses.
+- Durcissement après l'étape 7 : avant, une attaque toutes les 4 à 8 minutes, 90 secondes de gain en cas de réussite, et −25 % pendant 60 secondes en cas d'échec. Le gain d'une réussite a été divisé par deux pour que la simulation garde le même rythme malgré des attaques deux fois plus fréquentes.
 - Le joueur voit un avertissement et lance lui-même le mini-jeu. S'il l'ignore pendant 30 secondes, l'attaque disparaît sans effet.
 
 | Attaque | Mini-jeu |

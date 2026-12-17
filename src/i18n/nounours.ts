@@ -258,7 +258,7 @@ export const nounours: Strings = {
     successTitle: 'Embrouille évitée ! Grave lourd !',
     failureTitle: 'Raté ! C’est pas grave… EN FAIT SI.',
     successGain: (amount: string) => `Ta réactivité t’a rapporté ${amount} pipeaux.`,
-    failurePenalty: 'Ta production baisse de 25 % pendant 60 secondes. Tu ne perds ni pipeaux ni membres de l’équipe.',
+    failurePenalty: 'Ta production baisse de moitié pendant 2 minutes. Tu ne perds ni pipeaux ni membres de l’équipe.',
     lessons: {
       phishing:
         'Comme dans la vraie vie : vérifie l’adresse de l’expéditeur, méfie-toi de l’urgence, et ne donne jamais un mot de passe, un code ou une carte cadeau par message.',
