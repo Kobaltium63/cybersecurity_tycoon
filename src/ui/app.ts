@@ -32,6 +32,7 @@ import { Particles, Toasts, celebrate, fadeIn, floatGain, levelUp, pop, ringAt, 
 import { SoundBoard } from './sound.ts';
 import { installSection, registerServiceWorker } from './pwa.ts';
 import { EventsLayer } from './eventsLayer.ts';
+import { connectHiddenAutoBuy } from './hiddenAutoBuy.ts';
 import { runAttackDialog } from './minigames.ts';
 import { MorePanel } from './morePanel.ts';
 import { PrestigePanel } from './prestigePanel.ts';
@@ -454,9 +455,12 @@ export function startApp(root: HTMLElement): void {
     render();
   }
 
-  /** Achat automatique (avantage de prestige), deux fois par seconde. */
+  /** Défenses choisies avec le bouton caché de index.html (vide s'il reste en commentaire). */
+  const hiddenAutoBuy = connectHiddenAutoBuy(document);
+
+  /** Achat automatique (avantage de prestige ou bouton caché), deux fois par seconde. */
   const runAutoBuy = () => {
-    const result = autoBuy(state);
+    const result = autoBuy(state, hiddenAutoBuy);
     if (result.thresholds.length > 0) sounds.play('bonus');
     for (const { id, threshold } of result.thresholds) {
       toasts.show(t.defenses.thresholdToast(t.defenseInfo[id].name, formatAmount(threshold)), 'success');

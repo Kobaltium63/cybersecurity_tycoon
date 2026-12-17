@@ -185,6 +185,21 @@ describe('avantages permanents', () => {
     expect(state.settings.autoBuy).toEqual(['antivirus']);
   });
 
+  it('bouton caché : achat automatique d’une défense précise, sans avantage ni sauvegarde', () => {
+    const state = createInitialState(T0);
+    state.money = 1000;
+    state.runEarnings = 1000;
+    const result = autoBuy(state, ['stagiaire']);
+    expect(result.bought.stagiaire).toBeGreaterThan(0);
+    expect(result.bought.antivirus).toBeUndefined();
+    expect(state.money).toBeLessThan(10 * 1.15 ** state.owned.stagiaire);
+    // Le choix vient de la page : il n'entre pas dans les réglages sauvegardés.
+    expect(state.settings.autoBuy).toEqual([]);
+    // Une défense encore verrouillée n'est pas achetée.
+    state.money = 1e9;
+    expect(autoBuy(state, ['datacenter']).bought).toEqual({});
+  });
+
   it('500 : le canard doré passe deux fois plus souvent', () => {
     const delay = (platinum: number) => {
       const state = createInitialState(T0);
