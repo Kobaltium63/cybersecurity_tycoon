@@ -64,6 +64,19 @@ describe('valeurs impossibles', () => {
     expect(findImpossibleValues(second.state, second.duration * 1000)).toEqual([]);
   });
 
+  it('une partie de l’étape 6 qui a payé ses Pare-feu à l’ancien prix (1 500) passe', () => {
+    const state = createInitialState(T0);
+    state.owned.pareFeu = 20;
+    // Exactement ce que coûtaient 20 Pare-feu avant l'étape 7 : moins qu'au nouveau prix.
+    state.runEarnings = 1_500 * (1.15 ** 20 - 1) / 0.15;
+    state.totalEarnings = state.runEarnings;
+    state.stats.playSeconds = HOUR;
+    expect(findImpossibleValues(state, T0 + HOUR * 1000)).toEqual([]);
+    // Un exemplaire de plus que ce que l'ancien prix permettait reste refusé.
+    state.owned.pareFeu = 21;
+    expect(findImpossibleValues(state, T0 + HOUR * 1000)).toContain('depenses');
+  });
+
   it('les sauvegardes des étapes 1 et 3 passent', () => {
     for (const name of ['save-v1-etape1.json', 'save-v3-etape3.json']) {
       const json = readFileSync(new URL(`../fixtures/${name}`, import.meta.url), 'utf-8');
