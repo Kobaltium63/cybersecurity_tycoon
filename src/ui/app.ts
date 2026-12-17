@@ -30,6 +30,7 @@ import { infoDialog } from './dialog.ts';
 import { el, setAttr, setText, svgArt } from './dom.ts';
 import { Particles, Toasts, celebrate, fadeIn, floatGain, levelUp, pop, ringAt, squash } from './effects.ts';
 import { SoundBoard } from './sound.ts';
+import { installSection, registerServiceWorker } from './pwa.ts';
 import { EventsLayer } from './eventsLayer.ts';
 import { runAttackDialog } from './minigames.ts';
 import { MorePanel } from './morePanel.ts';
@@ -264,6 +265,7 @@ export function startApp(root: HTMLElement): void {
     storageAvailable: storage.available,
     version: __APP_VERSION__,
     extraSections: [achievementsView.element, statsView.element],
+    afterSettings: installSection(),
   });
 
   // Onglets : sur téléphone, un seul panneau visible ; sur PC, les défenses restent
@@ -337,6 +339,26 @@ export function startApp(root: HTMLElement): void {
     close.addEventListener('click', () => banner.remove());
     banners.append(banner);
   }
+
+  // Nouvelle version du jeu : le joueur choisit le moment de recharger (la partie est
+  // sauvegardée juste avant). Sinon, elle s'installe à la prochaine ouverture du jeu.
+  registerServiceWorker({
+    onUpdateReady(apply) {
+      const button = el('button', { type: 'button', class: 'btn btn-primary banner-action', text: t.update.button });
+      const close = el('button', { type: 'button', class: 'banner-close', 'aria-label': t.storage.close, text: '×' });
+      const banner = el('div', { class: 'banner banner-update', role: 'status' }, el('p', { text: t.update.ready }), button, close);
+      button.addEventListener('click', () => {
+        button.disabled = true;
+        apply();
+      });
+      close.addEventListener('click', () => banner.remove());
+      banners.append(banner);
+    },
+    beforeReload() {
+      tick();
+      saveGame();
+    },
+  });
 
   root.replaceChildren(
     eventsLayer.golden,

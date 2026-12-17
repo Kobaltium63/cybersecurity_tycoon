@@ -22,6 +22,8 @@ export interface MorePanelHandlers {
   version: string;
   /** Sections ajoutées en tête du panneau (succès, statistiques). */
   extraSections: HTMLElement[];
+  /** Section placée après les réglages (installation du jeu). */
+  afterSettings?: HTMLElement;
 }
 
 let uid = 0;
@@ -171,6 +173,7 @@ export class MorePanel {
       el('div', { class: 'panel-head' }, el('h2', { class: 'panel-title', text: t.more.title })),
       ...handlers.extraSections,
       settings,
+      ...(handlers.afterSettings ? [handlers.afterSettings] : []),
       save,
       exportSection,
       importSection,

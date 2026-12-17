@@ -760,6 +760,16 @@
   flex: 1;
 }
 
+/* Nouvelle version prête : un message d'information, pas une alerte. */
+.banner-update {
+  background: #0f2233;
+  border-bottom-color: var(--cyan);
+}
+
+.banner-action {
+  flex: none;
+}
+
 .banner-close {
   flex: none;
   width: var(--touch);
@@ -1974,4 +1984,12 @@ button.phishing-message:hover {
     opacity: 0;
     transform: translateY(-30px) scale(1);
   }
+}
+
+/* ---------- Installer le jeu ---------- */
+.install-steps {
+  display: grid;
+  gap: 6px;
+  margin: 10px 0 0;
+  padding-left: 1.2em;
 }

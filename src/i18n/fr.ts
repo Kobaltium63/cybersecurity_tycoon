@@ -521,6 +521,24 @@ export const fr = {
     version: (version: string) => `Version ${version}`,
   },
 
+  install: {
+    title: 'Installer le jeu',
+    help: 'Ajoute Cybersecurity Tycoon à ton écran d’accueil : il s’ouvre comme une appli et se lance même sans connexion.',
+    button: 'Installer sur cet appareil',
+    steps: [
+      'Sur iPhone ou iPad (Safari) : bouton Partager, puis « Sur l’écran d’accueil ».',
+      'Sur Android (Chrome) : menu ⋮, puis « Installer l’application » ou « Ajouter à l’écran d’accueil ».',
+      'Sur ordinateur (Chrome, Edge) : icône d’installation à droite de la barre d’adresse.',
+    ],
+    installed: 'Le jeu est installé sur cet appareil. Il fonctionne aussi sans connexion.',
+    done: 'C’est fait : le canard t’attend sur ton écran d’accueil !',
+  },
+
+  update: {
+    ready: 'Une nouvelle version du jeu est prête. Ta partie est gardée.',
+    button: 'Mettre à jour',
+  },
+
   storage: {
     unavailable:
       'Ton navigateur bloque la sauvegarde : ta partie sera perdue en fermant la page. Utilise l’export dans « Plus » pour la garder.',
