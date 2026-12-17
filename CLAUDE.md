@@ -99,6 +99,7 @@ Objectif une fois tous les bonus ajoutés : premier prestige entre 1 h 30 et 2 h
 
 - Une par défense : production × 1,5. Prix : 50 fois le prix de départ. Condition : posséder 15 exemplaires.
 - Quatre pour le clic : la part de production par clic passe à 2 %, 3 %, 4 % puis 5 %. Prix : 10 000, 1 million, 100 millions, 10 milliards.
+- Une secrète, « Stagiaires en CDI » : production des Stagiaires × 1 000. Invisible avant 450 Stagiaires, montrée avec un cadenas de 450 à 499, achetable à 500. Prix : 10³⁰. Avec la hausse de 15 % par exemplaire, 500 Stagiaires coûtent environ 1,5 × 10³² : c'est un secret pour les plus acharnés.
 - Elles sont perdues au prestige.
 
 ### Canard doré

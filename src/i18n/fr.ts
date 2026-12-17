@@ -6,7 +6,7 @@ import type { ContractId } from '../data/contracts.ts';
 import type { DecorId } from '../data/decor.ts';
 import type { PerkId } from '../data/prestige.ts';
 import type { DefenseId } from '../data/defenses.ts';
-import type { ClickUpgradeId } from '../data/upgrades.ts';
+import type { ClickUpgradeId, SecretUpgradeId } from '../data/upgrades.ts';
 
 export const fr = {
   lang: 'fr',
@@ -134,6 +134,13 @@ export const fr = {
     iaDetection: { name: 'Analyste humain en renfort', text: 'L’IA trie, l’humain décide. Moins de fausses alertes, plus de vraies trouvailles.' },
     datacenter: { name: 'Sauvegardes 3-2-1', text: 'Trois copies, deux supports, une hors site. Même les poissons approuvent.' },
   } satisfies Record<DefenseId, { name: string; text: string }>,
+
+  secretUpgradeInfo: {
+    'stagiaires-cdi': {
+      name: 'Stagiaires en CDI',
+      text: 'Cinq cents stagiaires embauchés d’un coup. Premier jour : tout le monde passe au gestionnaire de mots de passe et à la double authentification. Adieu « 1234 » !',
+    },
+  } satisfies Record<SecretUpgradeId, { name: string; text: string }>,
 
   clickUpgradeInfo: {
     clic1: { name: 'Clavier mécanique', text: 'Clac-clac-coin. Tes clics sonnent plus professionnels.' },

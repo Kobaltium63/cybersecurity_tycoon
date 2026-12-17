@@ -1,6 +1,6 @@
 /** Améliorations : effets, conditions et achat. Logique pure. */
 import { CLICK_PRODUCTION_SHARE } from '../data/balance.ts';
-import { CLICK_UPGRADES, DEFENSE_UPGRADES, UPGRADES, getUpgrade, type UpgradeDef, type UpgradeId } from '../data/upgrades.ts';
+import { CLICK_UPGRADES, UPGRADES, getUpgrade, type UpgradeDef, type UpgradeId } from '../data/upgrades.ts';
 import type { DefenseId } from '../data/defenses.ts';
 import type { GameState } from './state.ts';
 
@@ -8,11 +8,11 @@ export function hasUpgrade(state: GameState, id: UpgradeId): boolean {
   return state.upgrades.includes(id);
 }
 
-/** Multiplicateur de production d'une défense dû à son amélioration (1 ou 1,5). */
+/** Multiplicateur de production d'une défense dû à ses améliorations (produit de leurs effets). */
 export function defenseUpgradeMultiplier(state: GameState, defense: DefenseId): number {
   let multiplier = 1;
-  for (const upgrade of DEFENSE_UPGRADES) {
-    if (upgrade.defense === defense && hasUpgrade(state, upgrade.id)) multiplier *= upgrade.multiplier;
+  for (const upgrade of UPGRADES) {
+    if (upgrade.kind === 'defense' && upgrade.defense === defense && hasUpgrade(state, upgrade.id)) multiplier *= upgrade.multiplier;
   }
   return multiplier;
 }
@@ -29,7 +29,8 @@ export function clickShare(state: GameState): number {
  * - owned : déjà achetée ;
  * - available : toutes les conditions sont remplies (reste à pouvoir la payer) ;
  * - locked : visible, mais une condition manque (15 exemplaires, niveau précédent) ;
- * - hidden : pas encore montrée (défense pas encore découverte, niveau trop lointain).
+ * - hidden : pas encore montrée (défense pas encore découverte, niveau trop lointain,
+ *   amélioration secrète avant son seuil de visibilité).
  */
 export type UpgradeStatus = 'owned' | 'available' | 'locked' | 'hidden';
 
@@ -37,6 +38,7 @@ export function upgradeStatus(state: GameState, upgrade: UpgradeDef, defenseUnlo
   if (hasUpgrade(state, upgrade.id)) return 'owned';
   if (upgrade.kind === 'defense') {
     if (!defenseUnlocked(upgrade.defense)) return 'hidden';
+    if (upgrade.visibleFrom !== undefined && state.owned[upgrade.defense] < upgrade.visibleFrom) return 'hidden';
     return state.owned[upgrade.defense] >= upgrade.required ? 'available' : 'locked';
   }
   // Clic : seul le prochain niveau de la série est montré.

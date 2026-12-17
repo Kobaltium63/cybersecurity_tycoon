@@ -3,7 +3,7 @@
  * quand une valeur affichée change.
  */
 import {
-  defenseProduction,
+  defenseOutput,
   isDefenseUnlocked,
   nextQuantityThreshold,
   previousQuantityThreshold,
@@ -13,6 +13,7 @@ import {
 import { formatAmount, formatPrice, formatRate } from '../core/format.ts';
 import { nextLockedDefense, purchaseQuote } from '../core/game.ts';
 import { hasPerk } from '../core/prestige.ts';
+import { defenseUpgradeMultiplier } from '../core/upgrades.ts';
 import { BUY_MODES, type BuyMode, type GameState } from '../core/state.ts';
 import { DEFENSES, type DefenseDef, type DefenseId } from '../data/defenses.ts';
 import { t } from '../i18n/index.ts';
@@ -168,8 +169,9 @@ export class DefenseList {
     setText(card.owned, formatAmount(owned));
     setAttr(card.owned, 'aria-label', t.defenses.owned(formatAmount(owned)));
 
-    const total = defenseProduction(def, owned) * multiplier;
-    const unit = def.baseProduction * quantityMultiplier(owned) * multiplier;
+    // Les améliorations de la défense comptent dans la production affichée.
+    const total = defenseOutput(state, def) * multiplier;
+    const unit = def.baseProduction * quantityMultiplier(owned) * defenseUpgradeMultiplier(state, def.id) * multiplier;
     const productionText = owned > 0 ? t.defenses.production(formatRate(total)) : t.defenses.perUnit(formatRate(unit));
     setText(card.production, productionText);
 

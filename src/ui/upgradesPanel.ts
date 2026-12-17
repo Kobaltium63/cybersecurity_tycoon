@@ -1,10 +1,10 @@
 /** Panneau des améliorations : à acheter, puis acquises. */
 import { isDefenseUnlocked } from '../core/economy.ts';
-import { formatAmount, formatPrice } from '../core/format.ts';
+import { formatAmount, formatNumber, formatPrice } from '../core/format.ts';
 import type { GameState } from '../core/state.ts';
 import { UPGRADES_BY_PRICE, upgradeStatus, type UpgradeStatus } from '../core/upgrades.ts';
 import { getDefense, type DefenseId } from '../data/defenses.ts';
-import type { UpgradeDef, UpgradeId } from '../data/upgrades.ts';
+import { isSecretUpgradeId, type UpgradeDef, type UpgradeId } from '../data/upgrades.ts';
 import { t } from '../i18n/index.ts';
 import { CHECK_SVG, CLICK_ICON, COIN_SVG, DEFENSE_ICONS, LOCK_SVG } from './art.ts';
 import { el, setAttr, setText, svgArt, toggleClass } from './dom.ts';
@@ -18,17 +18,23 @@ interface UpgradeCard {
   status: UpgradeStatus | null;
 }
 
+function upgradeInfo(upgrade: UpgradeDef): { name: string; text: string } {
+  if (upgrade.kind === 'click') return t.clickUpgradeInfo[upgrade.id];
+  if (isSecretUpgradeId(upgrade.id)) return t.secretUpgradeInfo[upgrade.id];
+  return t.defenseUpgradeInfo[upgrade.defense];
+}
+
 export function upgradeName(upgrade: UpgradeDef): string {
-  return upgrade.kind === 'defense' ? t.defenseUpgradeInfo[upgrade.defense].name : t.clickUpgradeInfo[upgrade.id].name;
+  return upgradeInfo(upgrade).name;
 }
 
 function upgradeText(upgrade: UpgradeDef): string {
-  return upgrade.kind === 'defense' ? t.defenseUpgradeInfo[upgrade.defense].text : t.clickUpgradeInfo[upgrade.id].text;
+  return upgradeInfo(upgrade).text;
 }
 
 function upgradeEffect(upgrade: UpgradeDef): string {
   if (upgrade.kind === 'defense') {
-    return t.upgrades.defenseEffect(t.defenseInfo[upgrade.defense].name, String(upgrade.multiplier).replace('.', ','));
+    return t.upgrades.defenseEffect(t.defenseInfo[upgrade.defense].name, formatNumber(upgrade.multiplier, { rounding: 'nearest', decimals: 1 }));
   }
   return t.upgrades.clickEffect(String(Math.round(upgrade.share * 100)));
 }
