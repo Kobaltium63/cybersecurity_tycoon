@@ -21,3 +21,14 @@
   --tabbar-h: 60px;
   --font: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
 }
+
+/*
+ * Thème « Pipeau Tycoon » : la même salle de contrôle néon, à l'heure du coucher. Seuls le
+ * fond et les panneaux virent au bleu nuit violet ; les couleurs de rôle ne changent pas.
+ */
+:root[data-theme='nounours'] {
+  --bg: #0d0a1f;
+  --panel: #171330;
+  --panel-raised: #201a40;
+  --line: #2f2856;
+}
