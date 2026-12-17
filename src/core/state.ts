@@ -49,6 +49,8 @@ export interface GameSettings {
   moreTime: boolean;
   /** Défenses achetées automatiquement (avantage à 100 canards de platine). */
   autoBuy: DefenseId[];
+  /** Sons du jeu (jamais joués avant une première action du joueur). */
+  sound: boolean;
 }
 
 /** Contrat en cours : il avance selon l'horloge réelle, même jeu fermé. */
@@ -153,7 +155,7 @@ export function createInitialState(now: number): GameState {
     upgrades: [],
     achievements: [],
     stats: createInitialStats(now),
-    settings: { reduceEffects: false, buyMode: 'x1', moreTime: false, autoBuy: [] },
+    settings: { reduceEffects: false, buyMode: 'x1', moreTime: false, autoBuy: [], sound: true },
     contracts: [],
     events: createEventState(),
   };

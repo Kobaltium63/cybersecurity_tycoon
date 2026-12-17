@@ -4,7 +4,7 @@
  */
 import type { BuyMode } from '../core/state.ts';
 
-export const SAVE_VERSION = 5;
+export const SAVE_VERSION = 6;
 /**
  * Dernière version enregistrée en clair (avant l'étape 5). Une sauvegarde en clair d'une
  * version plus récente a forcément été modifiée à la main.
@@ -76,4 +76,10 @@ export interface SaveDataV5 extends Omit<SaveDataV4, 'version'> {
   version: 5;
 }
 
-export type SaveData = SaveDataV5;
+/** Version 6 (étape 6) : réglage des sons. */
+export interface SaveDataV6 extends Omit<SaveDataV5, 'version' | 'settings'> {
+  version: 6;
+  settings: SaveDataV5['settings'] & { sound: boolean };
+}
+
+export type SaveData = SaveDataV6;

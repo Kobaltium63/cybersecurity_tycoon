@@ -147,3 +147,48 @@ export function levelUp(card: HTMLElement, options: EffectsOptions): void {
   card.classList.add('level-up');
   card.addEventListener('animationend', () => card.classList.remove('level-up'), { once: true });
 }
+
+/** Petit rebond d'un élément qu'on vient d'acheter. */
+export function pop(target: Element, options: EffectsOptions): void {
+  if (options.reduced() || typeof target.animate !== 'function') return;
+  target.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.025)' }, { transform: 'scale(1)' }], {
+    duration: 220,
+    easing: 'ease-out',
+  });
+}
+
+/** Apparition douce d'un panneau quand on change d'onglet. */
+export function fadeIn(target: Element, options: EffectsOptions): void {
+  if (options.reduced() || typeof target.animate !== 'function') return;
+  target.animate(
+    [
+      { opacity: 0, transform: 'translateY(6px)' },
+      { opacity: 1, transform: 'none' },
+    ],
+    { duration: 180, easing: 'ease-out' },
+  );
+}
+
+/** Anneau lumineux qui s'élargit à un point de l'écran (canard doré attrapé). */
+export function ringAt(x: number, y: number, options: EffectsOptions): void {
+  if (options.reduced()) return;
+  const ring = el('span', { class: 'ring-burst', 'aria-hidden': 'true' });
+  ring.style.left = `${x}px`;
+  ring.style.top = `${y}px`;
+  ring.addEventListener('animationend', () => ring.remove(), { once: true });
+  document.body.append(ring);
+}
+
+/**
+ * Halo de fête en plein écran : une seule vague lente, jamais de clignotement.
+ * Pour la revente, un canard de platine monte au centre de l'écran.
+ */
+export function celebrate(kind: 'golden' | 'prestige', options: EffectsOptions, art?: SVGElement): void {
+  if (options.reduced()) return;
+  const overlay = el('div', { class: 'celebration', 'data-kind': kind, 'aria-hidden': 'true' });
+  if (art) overlay.append(el('span', { class: 'celebration-art' }, art));
+  overlay.addEventListener('animationend', (event) => {
+    if (event.target === overlay) overlay.remove();
+  });
+  document.body.append(overlay);
+}

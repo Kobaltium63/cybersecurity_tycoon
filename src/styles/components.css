@@ -760,6 +760,16 @@
   flex: 1;
 }
 
+/* Nouvelle version prête : un message d'information, pas une alerte. */
+.banner-update {
+  background: #0f2233;
+  border-bottom-color: var(--cyan);
+}
+
+.banner-action {
+  flex: none;
+}
+
 .banner-close {
   flex: none;
   width: var(--touch);
@@ -1849,4 +1859,137 @@ button.phishing-message:hover {
 
 .auto-buy .checkbox {
   margin: 0;
+}
+
+/* ---------- Animations de finition (étape 6) ----------
+ * Toutes sont des vagues uniques et lentes : aucun clignotement. Elles disparaissent
+ * avec « Réduire les effets » ou le réglage système (voir base.css). */
+
+/* Une défense qui se dévoile. */
+.defense.is-revealed {
+  animation: defense-reveal 0.7s ease-out;
+}
+
+@keyframes defense-reveal {
+  0% {
+    opacity: 0.2;
+    transform: translateY(10px);
+    border-color: var(--duck);
+  }
+  60% {
+    opacity: 1;
+    border-color: var(--duck);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+/* Résultat d'un mini-jeu : le titre et le résumé arrivent en douceur. */
+.minigame[data-outcome] .dialog-title,
+.minigame[data-outcome] .result-summary {
+  animation: result-in 0.35s ease-out;
+}
+
+@keyframes result-in {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Canard doré attrapé : un anneau doré s'élargit. */
+.ring-burst {
+  position: fixed;
+  z-index: 60;
+  width: 24px;
+  height: 24px;
+  margin: -12px 0 0 -12px;
+  border: 3px solid var(--duck);
+  border-radius: 50%;
+  pointer-events: none;
+  animation: ring-burst 0.7s ease-out forwards;
+}
+
+@keyframes ring-burst {
+  from {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(9);
+  }
+}
+
+/* Halo de fête en plein écran (canard doré, revente). */
+.celebration {
+  position: fixed;
+  inset: 0;
+  z-index: 55;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 45%, rgb(255 214 10 / 0.28), transparent 60%);
+  animation: celebration 1.2s ease-out forwards;
+}
+
+.celebration[data-kind='prestige'] {
+  background: radial-gradient(circle at 50% 45%, rgb(255 61 203 / 0.3), rgb(34 230 255 / 0.08) 45%, transparent 70%);
+  animation-duration: 1.8s;
+}
+
+@keyframes celebration {
+  0% {
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.celebration-art {
+  width: min(28vw, 160px);
+  aspect-ratio: 1;
+  filter: drop-shadow(0 0 18px rgb(255 61 203 / 0.6));
+  animation: celebration-art 1.8s ease-out forwards;
+}
+
+.celebration-art svg {
+  width: 100%;
+  height: 100%;
+}
+
+@keyframes celebration-art {
+  0% {
+    opacity: 0;
+    transform: translateY(40px) scale(0.6);
+  }
+  35% {
+    opacity: 1;
+    transform: translateY(0) scale(1.05);
+  }
+  70% {
+    opacity: 1;
+    transform: translateY(-8px) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-30px) scale(1);
+  }
+}
+
+/* ---------- Installer le jeu ---------- */
+.install-steps {
+  display: grid;
+  gap: 6px;
+  margin: 10px 0 0;
+  padding-left: 1.2em;
 }

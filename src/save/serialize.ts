@@ -113,13 +113,13 @@ export function fromSaveData(raw: unknown, now: number): LoadResult {
     state.contracts.push({ id: contract['id'], startedAt: contract['startedAt'] });
   }
 
-  const { reduceEffects, buyMode, moreTime, autoBuy } = settings;
-  if (typeof reduceEffects !== 'boolean' || typeof moreTime !== 'boolean') return { ok: false, error: 'donnees' };
+  const { reduceEffects, buyMode, moreTime, autoBuy, sound } = settings;
+  if (typeof reduceEffects !== 'boolean' || typeof moreTime !== 'boolean' || typeof sound !== 'boolean') return { ok: false, error: 'donnees' };
   if (typeof buyMode !== 'string' || !BUY_MODES.includes(buyMode as BuyMode)) return { ok: false, error: 'donnees' };
   // Achat automatique : uniquement des défenses connues (les inconnues sont ignorées).
   if (!isIdList(autoBuy)) return { ok: false, error: 'donnees' };
   const autoBuyIds = unique(autoBuy.filter((id): id is DefenseId => (DEFENSE_IDS as readonly string[]).includes(id)));
-  state.settings = { reduceEffects, buyMode: buyMode as BuyMode, moreTime, autoBuy: autoBuyIds };
+  state.settings = { reduceEffects, buyMode: buyMode as BuyMode, moreTime, autoBuy: autoBuyIds, sound };
 
   // Dernier filet : des chiffres qu'aucune vraie partie ne peut atteindre.
   if (findImpossibleValues(state, savedAt).length > 0) return { ok: false, error: 'incoherente' };

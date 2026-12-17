@@ -470,6 +470,8 @@ export const fr = {
   more: {
     title: 'Plus',
     settingsTitle: 'Réglages',
+    sound: 'Sons',
+    soundHint: 'Petits bruitages du jeu. Ils ne démarrent jamais avant ton premier clic.',
     reduceEffects: 'Réduire les effets visuels',
     reduceEffectsHint: 'Moins d’animations et pas de particules.',
     moreTime: 'Plus de temps pour les mini-jeux',
@@ -517,6 +519,24 @@ export const fr = {
     about:
       'Un jeu sans compte, sans publicité et sans traceur. Ta partie reste dans ton navigateur. Toutes les marques et adresses du jeu sont inventées.',
     version: (version: string) => `Version ${version}`,
+  },
+
+  install: {
+    title: 'Installer le jeu',
+    help: 'Ajoute Cybersecurity Tycoon à ton écran d’accueil : il s’ouvre comme une appli et se lance même sans connexion.',
+    button: 'Installer sur cet appareil',
+    steps: [
+      'Sur iPhone ou iPad (Safari) : bouton Partager, puis « Sur l’écran d’accueil ».',
+      'Sur Android (Chrome) : menu ⋮, puis « Installer l’application » ou « Ajouter à l’écran d’accueil ».',
+      'Sur ordinateur (Chrome, Edge) : icône d’installation à droite de la barre d’adresse.',
+    ],
+    installed: 'Le jeu est installé sur cet appareil. Il fonctionne aussi sans connexion.',
+    done: 'C’est fait : le canard t’attend sur ton écran d’accueil !',
+  },
+
+  update: {
+    ready: 'Une nouvelle version du jeu est prête. Ta partie est gardée.',
+    button: 'Mettre à jour',
   },
 
   storage: {

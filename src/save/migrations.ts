@@ -58,6 +58,8 @@ const MIGRATIONS: Readonly<Record<number, (data: RawSave) => RawSave>> = {
   },
   // Étape 5 : les données ne changent pas, seul l'enregistrement est protégé.
   4: (data) => ({ ...data, version: 5 }),
+  // Étape 6 : réglage des sons, activés par défaut (ils attendent toujours une première action).
+  5: (data) => ({ ...data, version: 6, settings: { ...asRecord(data['settings']), sound: true } }),
 };
 
 export type MigrationResult =

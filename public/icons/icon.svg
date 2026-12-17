@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <radialGradient id="halo" cx="50%" cy="54%" r="50%">
+      <stop offset="0" stop-color="#FFD60A" stop-opacity="0.42"/>
+      <stop offset="0.55" stop-color="#FFD60A" stop-opacity="0.08"/>
+      <stop offset="1" stop-color="#FFD60A" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="#0A0E1A"/>
+  <g transform="translate(0 0) scale(1)">
+    <path d="M256 52 L420 112 V236 C420 340 350 418 256 452 C162 418 92 340 92 236 V112 Z" fill="#121A2E" stroke="#22E6FF" stroke-width="16" stroke-linejoin="round"/>
+    <circle cx="256" cy="282" r="210" fill="url(#halo)"/>
+    
+<svg x="86" y="150" width="340" height="306" viewBox="0 0 200 180" xmlns="http://www.w3.org/2000/svg">
+  <ellipse cx="100" cy="170" rx="70" ry="7" fill="#000" opacity="0.35"/>
+  <path d="M30 98 C22 80 30 68 46 82 C62 95 82 92 102 92 L148 92 C176 92 188 114 180 136 C170 162 132 168 98 168 C60 168 32 158 25 132 C21 117 23 106 30 98 Z" fill="#FFD60A"/>
+  <path d="M40 132 C52 152 80 160 112 158 C140 156 164 148 174 132 C168 154 138 164 104 164 C70 164 46 154 40 132 Z" fill="#E0B000"/>
+  <path d="M48 104 C60 110 74 110 86 106" stroke="#FFF1A8" stroke-width="6" stroke-linecap="round" fill="none" opacity="0.8"/>
+  <path d="M72 120 C88 104 118 106 128 122 C116 140 86 142 72 120 Z" fill="#E8BC00"/>
+  <path d="M82 121 C94 113 110 114 118 122" stroke="#C99A00" stroke-width="3" stroke-linecap="round" fill="none"/>
+  <circle cx="134" cy="62" r="38" fill="#FFD60A"/>
+  <path d="M106 40 C116 28 134 24 148 30" stroke="#FFF1A8" stroke-width="6" stroke-linecap="round" fill="none" opacity="0.8"/>
+  <path d="M164 64 C178 56 194 60 197 68 C193 77 178 82 162 77 Z" fill="#FF9F1C"/>
+  <path d="M164 72 C176 73 188 72 196 69" stroke="#D97800" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+  <circle cx="146" cy="52" r="7" fill="#0A0E1A"/>
+  <circle cx="148.5" cy="49.5" r="2.4" fill="#FFFFFF"/>
+  <ellipse cx="126" cy="74" rx="8" ry="5" fill="#FF9F1C" opacity="0.35"/>
+</svg>
+  </g>
+</svg>

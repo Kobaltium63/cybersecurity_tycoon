@@ -38,7 +38,7 @@ function richState(): GameState {
   // Deux heures de jeu, avec une production qui a atteint 1 million par seconde.
   state.stats.playSeconds = 2 * 3600;
   state.stats.bestProduction = 1e6;
-  state.settings = { reduceEffects: true, buyMode: 'max', moreTime: true, autoBuy: ['antivirus'] };
+  state.settings = { reduceEffects: true, buyMode: 'max', moreTime: true, autoBuy: ['antivirus'], sound: false };
   state.runEarnings = 4e9;
   startContract(state, 'lycee', T0);
   state.events.effects.push({ kind: 'golden', endsAt: 1e9, productionMultiplier: 5, clickMultiplier: 5 });
@@ -90,7 +90,7 @@ describe('revendre l’entreprise', () => {
     expect(state.stats.clicks).toBe(5000);
     expect(state.stats.goldenDucks).toBe(7);
     expect(state.stats.prestiges).toBe(1);
-    expect(state.settings).toEqual({ reduceEffects: true, buyMode: 'max', moreTime: true, autoBuy: ['antivirus'] });
+    expect(state.settings).toEqual({ reduceEffects: true, buyMode: 'max', moreTime: true, autoBuy: ['antivirus'], sound: false });
   });
 
   it('chaque canard de platine donne +10 % de production et de clic', () => {

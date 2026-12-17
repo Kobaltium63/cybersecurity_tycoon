@@ -7,6 +7,8 @@ import { el, setText } from './dom.ts';
 export interface MorePanelHandlers {
   getReduceEffects(): boolean;
   setReduceEffects(on: boolean): void;
+  getSound(): boolean;
+  setSound(on: boolean): void;
   getMoreTime(): boolean;
   setMoreTime(on: boolean): void;
   saveNow(): boolean;
@@ -20,6 +22,8 @@ export interface MorePanelHandlers {
   version: string;
   /** Sections ajoutées en tête du panneau (succès, statistiques). */
   extraSections: HTMLElement[];
+  /** Section placée après les réglages (installation du jeu). */
+  afterSettings?: HTMLElement;
 }
 
 let uid = 0;
@@ -35,11 +39,15 @@ export class MorePanel {
   private readonly saveStatus: HTMLElement;
   private readonly reduceCheckbox: HTMLInputElement;
   private readonly moreTimeCheckbox: HTMLInputElement;
+  private readonly soundCheckbox: HTMLInputElement;
   private readonly handlers: MorePanelHandlers;
 
   constructor(handlers: MorePanelHandlers) {
     this.handlers = handlers;
     // Réglages
+    const soundId = nextId('sound');
+    this.soundCheckbox = el('input', { type: 'checkbox', id: soundId, class: 'checkbox' });
+    this.soundCheckbox.addEventListener('change', () => handlers.setSound(this.soundCheckbox.checked));
     const reduceId = nextId('reduce');
     this.reduceCheckbox = el('input', { type: 'checkbox', id: reduceId, class: 'checkbox' });
     this.reduceCheckbox.addEventListener('change', () => handlers.setReduceEffects(this.reduceCheckbox.checked));
@@ -48,6 +56,12 @@ export class MorePanel {
     this.moreTimeCheckbox.addEventListener('change', () => handlers.setMoreTime(this.moreTimeCheckbox.checked));
     const settings = section(
       t.more.settingsTitle,
+      el(
+        'label',
+        { class: 'check-row', for: soundId },
+        this.soundCheckbox,
+        el('span', {}, el('span', { class: 'check-label', text: t.more.sound }), el('span', { class: 'hint', text: t.more.soundHint })),
+      ),
       el(
         'label',
         { class: 'check-row', for: reduceId },
@@ -159,6 +173,7 @@ export class MorePanel {
       el('div', { class: 'panel-head' }, el('h2', { class: 'panel-title', text: t.more.title })),
       ...handlers.extraSections,
       settings,
+      ...(handlers.afterSettings ? [handlers.afterSettings] : []),
       save,
       exportSection,
       importSection,
@@ -171,6 +186,7 @@ export class MorePanel {
   sync(): void {
     this.reduceCheckbox.checked = this.handlers.getReduceEffects();
     this.moreTimeCheckbox.checked = this.handlers.getMoreTime();
+    this.soundCheckbox.checked = this.handlers.getSound();
   }
 
   showSavedAt(date: Date): void {

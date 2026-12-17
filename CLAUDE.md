@@ -209,9 +209,11 @@ src/
   data/      défenses, améliorations, contrats, succès
   i18n/      fr.ts : tous les textes
   save/      sauvegarde, export, import, migrations
+  pwa/       service worker : jeu sans connexion et mises à jour
   ui/        affichage et interactions
   styles/    couleurs et mise en page
-scripts/     simulation d'équilibrage
+public/      icônes, manifeste d'installation, image de partage
+scripts/     simulation d'équilibrage, service worker et images
 tests/
 ```
 
@@ -287,6 +289,18 @@ Terminé quand : une sauvegarde modifiée à la main (dans le navigateur ou dans
 Sons, animations, installation sur l'écran d'accueil et jeu sans connexion (PWA), image de partage, README avec captures d'écran.
 
 Terminé quand : le jeu s'installe et se relance sans connexion sur téléphone, et une nouvelle version remplace bien l'ancienne.
+
+### Étape 7 : patchs d'équilibrage
+
+Corriger le rythme après les premières parties : aujourd'hui, on atteint plusieurs millions de mini-canards par seconde en quelques heures.
+
+- **Pare-feu plus cher** : nouveau prix de départ, au-dessus des 1 500 actuels.
+- **Progression plus longue** : ralentir le milieu et la fin de partie, ainsi que les parties qui suivent une revente, pour que la production grimpe moins vite.
+- **Contrats payants** : lancer un contrat coûte des mini-canards. Le prix est affiché avant de signer, le bouton reste inactif tant que le joueur n'a pas la somme, et la récompense reste nettement supérieure au prix.
+- Chaque chiffre modifié est d'abord proposé avec le résultat de `npm run simulate` avant et après ; le tableau « Rythme visé » de la section 2 est mis à jour une fois les nouveaux chiffres validés.
+- Les sauvegardes existantes se chargent sans perte : un contrat déjà en cours reste acquis, sans rien payer.
+
+Terminé quand : la simulation retrouve le nouveau rythme validé à 15 % près, le premier prestige reste entre 1 h 30 et 2 h 30, la simulation affiche la production atteinte après 1 h, 3 h et 6 h de jeu (sous le plafond validé ensemble), et des tests vérifient le prix d'un contrat, son refus si le joueur n'a pas la somme, et le chargement d'une sauvegarde de l'étape 6 avec un contrat en cours.
 
 ## 7. Notre façon de travailler
 
