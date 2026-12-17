@@ -55,7 +55,7 @@ async function activate(target: Locator, mode: 'clavier' | 'doigt') {
 }
 
 /**
- * Avec un hasard fixé à r : canard doré à 180 + 180 r s, attaque à 240 + 240 r s (comptés
+ * Avec un hasard fixé à r : canard doré à 180 + 180 r s, attaque à 120 + 120 r s (comptés
  * depuis le début de la partie, environ 1 s avant l'arrêt du temps).
  * Après chaque événement, le suivant attend une pause de 5 s.
  */
@@ -67,15 +67,11 @@ async function startGame(page: Page, random: number) {
   await page.clock.runFor(100);
 }
 
-/** Fait apparaître l'attaque attendue après le canard doré, puis lance le mini-jeu. */
+/** Fait apparaître l'attaque attendue (avant le premier canard doré), puis lance le mini-jeu. */
 async function reachAttack(page: Page, random: number, name: string, mode: 'clavier' | 'doigt') {
-  const golden = 180 + 180 * random;
-  const attack = 240 + 240 * random;
-  await forward(page, golden + 1);
-  await expect(page.locator('.golden-duck')).toBeVisible();
-  await forward(page, 13);
+  const attack = 120 + 120 * random;
+  await forward(page, attack + 1);
   await expect(page.locator('.golden-duck')).toBeHidden();
-  await forward(page, attack - golden + 8);
   const warning = page.getByRole('alert').filter({ hasText: 'Cyberattaque' });
   await expect(warning).toContainText(name);
   // Le mini-jeu lui-même utilise un vrai hasard.
@@ -172,7 +168,7 @@ test('DDoS : le temps écoulé fait échouer, sans rien perdre', async ({ page }
   await expect(dialog).toHaveAttribute('data-outcome', 'failure');
   await expect(dialog).toContainText('Tu ne perds ni mini-canards ni défenses');
   await activate(dialog.getByRole('button', { name: 'Continuer' }), mode);
-  await expect(page.locator('.effect-penalty')).toContainText('−25 %');
+  await expect(page.locator('.effect-penalty')).toContainText('−50 %');
   // Le compteur ne descend jamais.
   const parse = (text: string | null) => Number((text ?? '0').replace(/[^\d,]/g, '').replace(',', '.'));
   expect(parse(await page.locator('.money-value').textContent())).toBeGreaterThanOrEqual(parse(money));
@@ -198,9 +194,8 @@ test('rançongiciel : mémoriser et reproduire la clé', async ({ page }, testIn
 test('une attaque ignorée disparaît sans effet, et Échap abandonne un mini-jeu', async ({ page }, testInfo) => {
   const mode = modeOf(testInfo.project.name);
   await startGame(page, 0);
-  await forward(page, 181);
-  await forward(page, 13);
-  await forward(page, 70);
+  // Première attaque vers 120 s, ignorée.
+  await forward(page, 121);
   const warning = page.getByRole('alert').filter({ hasText: 'Cyberattaque' });
   await expect(warning).toBeVisible();
   await page.screenshot({ path: testInfo.outputPath('7-alerte.png') });
@@ -208,12 +203,13 @@ test('une attaque ignorée disparaît sans effet, et Échap abandonne un mini-je
   await expect(warning).toBeHidden();
   await expect(page.locator('.effect-penalty')).toBeHidden();
 
-  // Attaque suivante, après le prochain canard doré (vers 360 s, l'attaque vers 480 s) :
+  // Attaque suivante, après le canard doré (vers 180 s, l'attaque vers 240 s) :
   // lancée puis abandonnée.
-  await forward(page, 70);
+  await forward(page, 30);
   await expect(page.locator('.golden-duck')).toBeVisible();
   await forward(page, 13);
-  await forward(page, 115);
+  await expect(page.locator('.golden-duck')).toBeHidden();
+  await forward(page, 46);
   await expect(warning).toBeVisible();
   await activate(warning.getByRole('button', { name: 'Se défendre' }), mode);
   await expect(page.getByRole('dialog')).toBeVisible();

@@ -13,17 +13,17 @@ export const GOLDEN_DUCK = {
 } as const;
 
 export const ATTACKS = {
-  /** Intervalle entre deux attaques : de 4 à 8 minutes, après le premier Pare-feu. */
-  minInterval: 4 * 60,
-  maxInterval: 8 * 60,
+  /** Intervalle entre deux attaques : de 2 à 4 minutes, après le premier Pare-feu. */
+  minInterval: 2 * 60,
+  maxInterval: 4 * 60,
   /** Une attaque ignorée disparaît sans effet après ce délai. */
   warningSeconds: 30,
   /** Réussite : gain équivalent à ce nombre de secondes de production. */
-  successRewardSeconds: 90,
+  successRewardSeconds: 45,
   /** Échec : production multipliée par ce facteur… */
-  failureProductionMultiplier: 0.75,
+  failureProductionMultiplier: 0.5,
   /** …pendant cette durée. */
-  failureSeconds: 60,
+  failureSeconds: 120,
 } as const;
 
 /** Pause minimale entre la fin d'un événement et le début du suivant. */

@@ -100,6 +100,18 @@ describe('cyberattaques', () => {
     expect(later.some((n) => n.type === 'attackSpawned')).toBe(true);
   });
 
+  it('surviennent toutes les 2 à 4 minutes', () => {
+    expect(ATTACKS.minInterval).toBe(2 * 60);
+    expect(ATTACKS.maxInterval).toBe(4 * 60);
+    // Avec un hasard de 0,5, la première attaque est programmée à 3 minutes
+    // (aucun canard doré avant 4 min 30 avec ce même hasard).
+    const state = defendedState();
+    run(state, 3 * 60 - 1, () => 0.5);
+    expect(state.events.active).toBeNull();
+    run(state, 2, () => 0.5);
+    expect(state.events.active?.kind).toBe('attack');
+  });
+
   it('ignorée pendant 30 secondes, l’attaque disparaît sans effet', () => {
     const state = defendedState();
     state.events.active = { kind: 'attack', attack: 'ddos', phase: 'warning', endsAt: state.events.clock + ATTACKS.warningSeconds };
@@ -111,20 +123,20 @@ describe('cyberattaques', () => {
     expect(state.events.effects).toHaveLength(0);
   });
 
-  it('réussite : gain de 90 secondes de production (sans bonus temporaire)', () => {
+  it('réussite : gain de 45 secondes de production (sans bonus temporaire)', () => {
     const state = defendedState();
     state.events.effects.push({ kind: 'golden', endsAt: 1e9, productionMultiplier: 5, clickMultiplier: 5 });
     state.events.active = { kind: 'attack', attack: 'phishing', phase: 'warning', endsAt: 30 };
     expect(startAttack(state)).toBe('phishing');
     expect(state.events.active).toEqual({ kind: 'attack', attack: 'phishing', phase: 'playing' });
     const gain = finishAttack(state, 'success');
-    expect(gain).toBeCloseTo(RATE * 90);
-    expect(state.money).toBeCloseTo(RATE * 90);
+    expect(gain).toBeCloseTo(RATE * 45);
+    expect(state.money).toBeCloseTo(RATE * 45);
     expect(state.stats.attacksWon).toBe(1);
     expect(state.events.active).toBeNull();
   });
 
-  it('échec : production −25 % pendant 60 secondes, sans rien perdre', () => {
+  it('échec : production −50 % pendant 2 minutes, sans rien perdre', () => {
     const state = defendedState();
     state.money = 1000;
     state.events.active = { kind: 'attack', attack: 'ransomware', phase: 'warning', endsAt: 30 };
@@ -133,7 +145,7 @@ describe('cyberattaques', () => {
     expect(state.money).toBe(1000);
     expect(state.owned.antivirus).toBe(10);
     expect(state.stats.attacksLost).toBe(1);
-    expect(productionPerSecond(state)).toBeCloseTo(RATE * 0.75);
+    expect(productionPerSecond(state)).toBeCloseTo(RATE * 0.5);
     expect(effectRemaining(state, 'attackPenalty')).toBe(ATTACKS.failureSeconds);
     run(state, ATTACKS.failureSeconds + 0.5, () => 0.99);
     expect(productionPerSecond(state)).toBeCloseTo(RATE);

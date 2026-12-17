@@ -305,11 +305,11 @@ export const fr = {
     warning: (name: string) => `Cyberattaque\u202F: ${name}\u202F!`,
     warningHint: (seconds: string) => `Défends-toi (encore ${seconds}\u00A0s) ou ignore-la : rien ne sera perdu.`,
     defend: 'Se défendre',
-    penalty: (seconds: string) => `Production −25\u00A0%\u202F: encore ${seconds}\u00A0s`,
+    penalty: (seconds: string) => `Production −50\u00A0%\u202F: encore ${seconds}\u00A0s`,
     successTitle: 'Attaque repoussée !',
     failureTitle: 'Attaque réussie… pour cette fois',
     successGain: (amount: string) => `Ta réactivité t’a rapporté ${amount} mini-canards.`,
-    failurePenalty: 'Ta production baisse de 25 % pendant 60 secondes. Tu ne perds ni mini-canards ni défenses.',
+    failurePenalty: 'Ta production baisse de moitié pendant 2 minutes. Tu ne perds ni mini-canards ni défenses.',
     abandon: 'Abandonner',
     continue: 'Continuer',
     lessons: {
