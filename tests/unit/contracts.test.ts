@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { canStartContract, completeContractsIfDone, contractPrice, contractProgress, contractSlots, isContractUnlocked, startContract } from '../../src/core/contracts.ts';
+import { canStartContract, completeContractsIfDone, contractPrice, contractProgress, contractSlots, isContractUnlocked, relaunchContracts, startContract } from '../../src/core/contracts.ts';
 import { applyAbsence } from '../../src/core/offline.ts';
 import { createInitialState, type GameState } from '../../src/core/state.ts';
 import { CONTRACTS, MIN_CONTRACT_PRICE, getContract, type ContractId } from '../../src/data/contracts.ts';
@@ -189,5 +189,46 @@ describe('deuxième contrat simultané (50 canards de platine)', () => {
     const both = completeContractsIfDone(state, T0 + 10 * MINUTE);
     expect(both.map((r) => r.contract.id)).toEqual(['dentiste']);
     expect(state.stats.contractsCompleted).toBe(2);
+  });
+});
+
+describe('relance automatique de la Boulangerie (bouton caché)', () => {
+  it('signe à nouveau le contrat dès qu’il se termine, au prix normal', () => {
+    const state = readyState();
+    const price = priceOf('boulangerie');
+    expect(relaunchContracts(state, ['boulangerie'], T0)).toEqual(['boulangerie']);
+    expect(state.money).toBeCloseTo(MONEY - price);
+    // Pas encore fini : rien à relancer.
+    expect(relaunchContracts(state, ['boulangerie'], T0 + 30 * SECOND)).toEqual([]);
+    expect(state.contracts).toHaveLength(1);
+
+    const end = T0 + MINUTE;
+    const result = completeContractIfDone(state, end);
+    expect(result?.reward).toBeCloseTo(RATE * 30);
+    expect(relaunchContracts(state, ['boulangerie'], end)).toEqual(['boulangerie']);
+    expect(state.contracts).toEqual([{ id: 'boulangerie', startedAt: end }]);
+    expect(state.money).toBeCloseTo(MONEY - price + RATE * 30 - price);
+    expect(state.stats.contractsCompleted).toBe(1);
+  });
+
+  it('attend que le joueur ait la somme, sans rien changer', () => {
+    const state = readyState();
+    state.money = 0;
+    expect(relaunchContracts(state, ['boulangerie'], T0)).toEqual([]);
+    expect(state.contracts).toEqual([]);
+    expect(state.money).toBe(0);
+  });
+
+  it('ne prend pas la place d’un autre contrat en cours', () => {
+    const state = readyState();
+    expect(startContract(state, 'dentiste', T0)).toBe(true);
+    expect(relaunchContracts(state, ['boulangerie'], T0)).toEqual([]);
+    expect(state.contracts.map((c) => c.id)).toEqual(['dentiste']);
+  });
+
+  it('bouton arrêté : rien n’est relancé', () => {
+    const state = readyState();
+    expect(relaunchContracts(state, [], T0)).toEqual([]);
+    expect(state.contracts).toEqual([]);
   });
 });

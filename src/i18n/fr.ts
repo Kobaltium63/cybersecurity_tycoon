@@ -419,6 +419,8 @@ export const fr = {
     busy: 'Un autre contrat est en cours',
     done: (name: string, amount: string) => `Contrat terminé : ${name} ! +${amount} mini-canards`,
     started: (name: string) => `Contrat accepté : ${name}`,
+    hiddenRelaunchOn: (name: string) => `Relance auto : ${name} (active)`,
+    hiddenRelaunchOff: (name: string) => `Relance auto : ${name} (arrêtée)`,
     names: {
       boulangerie: 'Boulangerie du coin',
       dentiste: 'Cabinet dentaire',

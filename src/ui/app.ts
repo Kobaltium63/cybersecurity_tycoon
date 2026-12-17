@@ -6,7 +6,7 @@ import { checkAchievements } from '../core/achievements.ts';
 import { autoBuy, setAutoBuy } from '../core/autoBuy.ts';
 import { decorFor } from '../core/decor.ts';
 import { sellCompany } from '../core/prestige.ts';
-import { completeContractsIfDone, startContract } from '../core/contracts.ts';
+import { completeContractsIfDone, relaunchContracts, startContract } from '../core/contracts.ts';
 import { catchGoldenDuck, finishAttack, startAttack, tickEvents, type EventNotice } from '../core/events.ts';
 import { clickValue, isDefenseUnlocked, productionPerSecond } from '../core/economy.ts';
 import { formatAmount, formatRate } from '../core/format.ts';
@@ -35,6 +35,7 @@ import { SoundBoard } from './sound.ts';
 import { installSection, registerServiceWorker } from './pwa.ts';
 import { EventsLayer } from './eventsLayer.ts';
 import { connectHiddenAutoBuy } from './hiddenAutoBuy.ts';
+import { connectHiddenBakeryRelaunch } from './hiddenBakeryRelaunch.ts';
 import { runAttackDialog } from './minigames.ts';
 import { MorePanel } from './morePanel.ts';
 import { PrestigePanel } from './prestigePanel.ts';
@@ -483,11 +484,18 @@ export function startApp(root: HTMLElement): void {
     }
   };
 
-  /** Contrat terminé (y compris pendant que le jeu était fermé). */
+  /** Contrats à relancer dès leur fin, choisis avec le bouton caché de index.html. */
+  const hiddenRelaunch = connectHiddenBakeryRelaunch(document);
+
+  /**
+   * Contrat terminé (y compris pendant que le jeu était fermé), puis relance automatique
+   * si le bouton caché est actif. Jeu fermé, le contrat ne se relance qu'au retour.
+   */
   const checkContract = () => {
     const done = completeContractsIfDone(state, now());
-    if (done.length === 0) return;
-    sounds.play('contract');
+    const relaunched = relaunchContracts(state, hiddenRelaunch, now());
+    if (done.length === 0 && relaunched.length === 0) return;
+    if (done.length > 0) sounds.play('contract');
     for (const result of done) toasts.show(t.contracts.done(t.contracts.names[result.contract.id], formatAmount(result.reward)), 'success');
     unlockAchievements();
     saveGame();
