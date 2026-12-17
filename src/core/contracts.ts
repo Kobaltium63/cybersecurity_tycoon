@@ -50,6 +50,15 @@ export function startContract(state: GameState, id: ContractId, now: number): bo
   return true;
 }
 
+/**
+ * Relance automatique (bouton caché) : signe à nouveau chacun de ces contrats s'il n'est pas
+ * en cours, au prix normal. Rien ne se passe tant qu'il manque une place ou des mini-canards.
+ * Renvoie les contrats signés.
+ */
+export function relaunchContracts(state: GameState, ids: readonly ContractId[], now: number): ContractId[] {
+  return ids.filter((id) => startContract(state, id, now));
+}
+
 export interface ContractProgress {
   contract: ContractDef;
   /** Secondes écoulées (0 si l'horloge a reculé avant le début). */
