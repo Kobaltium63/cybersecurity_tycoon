@@ -18,6 +18,7 @@ import { AUTOSAVE_INTERVAL_MS } from '../data/balance.ts';
 import type { ContractId } from '../data/contracts.ts';
 import { DECOR_IDS, type DecorId } from '../data/decor.ts';
 import { getDefense, type DefenseId } from '../data/defenses.ts';
+import { FROZEN_PAGE_GAP_SECONDS } from '../data/offline.ts';
 import { getUpgrade, type UpgradeId } from '../data/upgrades.ts';
 import { t } from '../i18n/index.ts';
 import { exportGame, importGame } from '../save/exportCode.ts';
@@ -484,6 +485,8 @@ export function startApp(root: HTMLElement): void {
 
   // --- Boucle de jeu : la progression suit le temps réellement écoulé ---
   let lastTick = performance.now();
+  /** Heure (horloge de l'appareil) de la dernière image affichée. */
+  let lastFrameAt = now();
   let lastSlowUpdate = 0;
   const tick = () => {
     const current = performance.now();
@@ -498,6 +501,12 @@ export function startApp(root: HTMLElement): void {
       looping = false;
       return;
     }
+    // Page figée sans avoir été cachée (veille de l'appareil) : c'est une absence.
+    if (now() - lastFrameAt > FROZEN_PAGE_GAP_SECONDS * 1000) {
+      comeBack(lastFrameAt);
+      saveGame();
+    }
+    lastFrameAt = now();
     tick();
     render();
     tipBanner.tick(time);
@@ -515,6 +524,7 @@ export function startApp(root: HTMLElement): void {
     if (looping) return;
     looping = true;
     lastTick = performance.now();
+    lastFrameAt = now();
     requestAnimationFrame(frame);
   };
 
@@ -528,7 +538,26 @@ export function startApp(root: HTMLElement): void {
     ];
     if (report.ignoredSeconds > 0) lines.push(t.offline.capped(formatDuration(offlineMaxSeconds(state))));
     unlockAchievements();
-    void infoDialog({ title: t.offline.title, lines, button: t.offline.collect });
+    // Après « Récupérer », tout l'affichage est remis à jour avec les gains.
+    void infoDialog({ title: t.offline.title, lines, button: t.offline.collect }).then(() => {
+      render();
+      statsView.update(state);
+    });
+  };
+
+  /**
+   * Retour après une absence commencée à `leftAt` : les gains sont ajoutés, l'affichage est
+   * remis à jour tout de suite, puis le résumé s'affiche. Le temps de l'absence ne compte
+   * qu'une fois : la boucle de jeu repart de maintenant.
+   */
+  const comeBack = (leftAt: number) => {
+    const report = applyAbsence(state, leftAt, now(), 'hidden');
+    lastTick = performance.now();
+    lastFrameAt = now();
+    checkContract();
+    render();
+    statsView.update(state);
+    showAbsence(report);
   };
 
   // --- Onglet caché : on arrête le calcul et on note l'heure ; au retour, les règles
@@ -544,11 +573,10 @@ export function startApp(root: HTMLElement): void {
   const onShow = () => {
     sounds.resume();
     if (hiddenAt !== null) {
-      const report = applyAbsence(state, hiddenAt, now(), 'hidden');
+      const leftAt = hiddenAt;
       hiddenAt = null;
-      showAbsence(report);
-    }
-    checkContract();
+      comeBack(leftAt);
+    } else checkContract();
     startLoop();
     saveGame();
   };
