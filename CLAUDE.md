@@ -35,12 +35,14 @@ Ce document est la référence du projet pour toutes les sessions de travail.
 | --- | --- | ---: | ---: |
 | 1 | Stagiaire (mot de passe : 1234) | 10 | 0,05 |
 | 2 | Antivirus | 120 | 0,5 |
-| 3 | Pare-feu | 1 500 | 4,5 |
-| 4 | Analyste SOC | 20 000 | 40 |
-| 5 | Pentester | 300 000 | 375 |
-| 6 | Honeypot (pot de miel) | 5 000 000 | 3 750 |
-| 7 | IA de détection | 90 000 000 | 40 000 |
-| 8 | Datacenter sous-marin | 1 800 000 000 | 475 000 |
+| 3 | Pare-feu | 3 000 | 4,5 |
+| 4 | Analyste SOC | 20 000 | 34 |
+| 5 | Pentester | 300 000 | 320 |
+| 6 | Honeypot (pot de miel) | 5 000 000 | 3 200 |
+| 7 | IA de détection | 90 000 000 | 34 000 |
+| 8 | Datacenter sous-marin | 1 800 000 000 | 400 000 |
+
+Étape 7 : le Pare-feu est passé de 1 500 à 3 000, et la production des défenses 4 à 8 a baissé d'environ 15 %.
 
 Une défense apparaît quand les gains de la partie atteignent 50 % de son prix de départ. La suivante est affichée en silhouette avec « ??? ».
 
@@ -71,13 +73,21 @@ Ces temps viennent de la simulation `npm run simulate`, faite avec le vrai code 
 | Moment | Temps de jeu |
 | --- | --- |
 | Antivirus | 1 min |
-| Pare-feu | 6 min |
-| Analyste SOC | 14 min |
-| Pentester | 28 min |
-| Honeypot | 52 min |
-| IA de détection | 1 h 15 |
-| Premier prestige disponible | 1 h 35 |
-| Datacenter sous-marin | 2 h 07 |
+| Pare-feu | 9 min |
+| Analyste SOC | 17 min |
+| Pentester | 34 min |
+| Honeypot | 58 min |
+| IA de détection | 1 h 37 |
+| Premier prestige disponible | 2 h |
+| Datacenter sous-marin | 2 h 45 |
+
+Depuis l'étape 7, la simulation joue aussi une longue session de 6 heures, en revendant l'entreprise dès qu'une revente double ses canards de platine. La meilleure production atteinte (sans bonus temporaires) doit rester sous ces plafonds :
+
+| Temps de jeu | Production maximale |
+| --- | ---: |
+| 1 h | 20 k/s |
+| 3 h | 500 k/s |
+| 6 h | 10 M/s |
 
 Le premier prestige arrive volontairement avant le Datacenter : le joueur le débloque en général à sa deuxième partie.
 
@@ -115,20 +125,22 @@ Les mini-jeux sont purement défensifs et pédagogiques : aucune technique d'att
 
 Un seul contrat à la fois. Il avance aussi quand le jeu est fermé. La récompense est calculée à la fin, sur la production sans bonus temporaires.
 
-| Client | Gains de la partie requis | Durée | Récompense (temps de production) |
-| --- | ---: | --- | --- |
-| Boulangerie du coin | 5 000 | 1 min | 30 s |
-| Cabinet dentaire | 500 000 | 5 min | 2 min |
-| Lycée | 50 millions | 15 min | 5 min |
-| Banque | 5 milliards | 30 min | 9 min |
-| Hôpital | 500 milliards | 1 h | 15 min |
-| Agence spatiale | 50 000 milliards | 4 h | 50 min |
+Depuis l'étape 7, signer un contrat coûte des mini-canards : quelques secondes de production sans bonus temporaires (au moins 100), payées tout de suite. Le prix est affiché sur le bouton, qui reste inactif tant que le joueur n'a pas la somme.
+
+| Client | Gains de la partie requis | Durée | Récompense (temps de production) | Prix (temps de production) |
+| --- | ---: | --- | --- | --- |
+| Boulangerie du coin | 5 000 | 1 min | 30 s | 10 s |
+| Cabinet dentaire | 500 000 | 5 min | 2 min | 40 s |
+| Lycée | 50 millions | 15 min | 5 min | 1 min 40 s |
+| Banque | 5 milliards | 30 min | 9 min | 3 min |
+| Hôpital | 500 milliards | 1 h | 15 min | 5 min |
+| Agence spatiale | 50 000 milliards | 4 h | 50 min | 16 min 40 s |
 
 ### Prestige : revendre l'entreprise
 
 - Total de canards de platine : partie entière de 10 × √(gains cumulés depuis toujours / 1 milliard). Le joueur reçoit la différence avec ce qu'il possède déjà.
 - Le bouton apparaît à partir de 1 milliard de gains cumulés.
-- Effet : chaque canard de platine donne +10 % de production et de clic. Ils ne se dépensent pas.
+- Effet : chaque canard de platine donne +5 % de production et de clic (+10 % avant l'étape 7). Ils ne se dépensent pas.
 - Remis à zéro : mini-canards, défenses, améliorations, contrat en cours.
 - Conservé : canards de platine, succès, statistiques, réglages.
 - Avant de confirmer, l'écran montre le gain, le nouveau bonus et ce qui sera perdu.

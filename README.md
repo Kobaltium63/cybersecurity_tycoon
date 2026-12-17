@@ -61,11 +61,11 @@ Le ton est humoristique et bienveillant. Chaque défense glisse au passage une v
 
 - **Canard doré** qui traverse l’écran : l’attraper multiplie les gains par 5 pendant 30 secondes.
 - **Cyberattaques** à repousser par un mini-jeu : repérer le message de phishing, toucher les robots d’un DDoS, mémoriser une suite contre un rançongiciel. Tout est inventé et purement défensif.
-- **Contrats clients**, de la boulangerie du coin à l’agence spatiale, qui avancent même jeu fermé.
+- **Contrats clients**, de la boulangerie du coin à l’agence spatiale : on paie un peu pour signer, ils rapportent bien plus et avancent même jeu fermé.
 
 **Longue durée**
 
-- **Revendre l’entreprise** (prestige) contre des canards de platine : +10 % de production et de clic chacun, pour toujours, et des avantages permanents (gains hors ligne plus longs, deuxième contrat, achat automatique, canard doré plus fréquent).
+- **Revendre l’entreprise** (prestige) contre des canards de platine : +5 % de production et de clic chacun, pour toujours, et des avantages permanents (gains hors ligne plus longs, deuxième contrat, achat automatique, canard doré plus fréquent).
 - **Un décor qui grandit** avec l’entreprise : garage, bureau, tour, puis centre mondial.
 
 **Confort**
@@ -123,7 +123,7 @@ Le jeu se construit en sept étapes, chacune livrée et vérifiée avant la suiv
 | 4. Longue durée | Prestige avec canards de platine, avantages permanents, décor qui évolue, équilibrage complet | ✅ Terminée |
 | 5. Sécurité de la sauvegarde | Sauvegarde et code d’export brouillés, empreinte de contrôle, valeurs impossibles repérées, anciennes sauvegardes toujours acceptées | ✅ Terminée |
 | 6. Finition | Sons, animations, installation sur l’écran d’accueil et jeu sans connexion (PWA), image de partage | ✅ Terminée |
-| 7. Patchs d’équilibrage | Pare-feu plus cher, progression plus longue, contrats payants | ⏳ À venir |
+| 7. Patchs d’équilibrage | Pare-feu plus cher, progression plus longue, contrats payants | ✅ Terminée |
 
 Le détail des règles, des chiffres et des critères de fin de chaque étape se trouve dans [`CLAUDE.md`](CLAUDE.md), la référence du projet.
 
@@ -203,13 +203,21 @@ Depuis l’étape 4, la simulation compte aussi les améliorations, les succès,
 | Moment | Visé | Simulé |
 | --- | ---: | ---: |
 | Antivirus | 1 min | 59 s |
-| Pare-feu | 6 min | 5 min 58 s |
-| Analyste SOC | 14 min | 15 min 20 s |
-| Pentester | 28 min | 25 min 43 s |
-| Honeypot | 52 min | 45 min 05 s |
-| IA de détection | 1 h 15 | 1 h 14 |
-| Premier prestige disponible | 1 h 35 | 1 h 35 |
-| Datacenter sous-marin | 2 h 07 | 2 h 07 |
+| Pare-feu | 9 min | 8 min 48 s |
+| Analyste SOC | 17 min | 16 min 57 s |
+| Pentester | 34 min | 33 min 57 s |
+| Honeypot | 58 min | 57 min 39 s |
+| IA de détection | 1 h 37 | 1 h 37 |
+| Premier prestige disponible | 2 h | 2 h 01 |
+| Datacenter sous-marin | 2 h 45 | 2 h 44 |
+
+Elle joue aussi une longue session de 6 heures, en revendant l’entreprise dès que c’est intéressant, et vérifie que la production ne s’emballe pas :
+
+| Temps de jeu | Meilleure production simulée | Plafond |
+| --- | ---: | ---: |
+| 1 h | 14,1 k/s | 20 k/s |
+| 3 h | 351 k/s | 500 k/s |
+| 6 h | 5,84 M/s | 10 M/s |
 
 Toute modification d’équilibrage passe d’abord par cette simulation.
 
