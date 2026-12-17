@@ -972,7 +972,8 @@
   height: 16px;
 }
 
-.upgrade.is-affordable .buy-btn {
+.upgrade.is-affordable .buy-btn,
+.contract.is-affordable .buy-btn {
   border-style: solid;
   border-color: var(--green);
   background: rgb(61 255 162 / 0.1);
@@ -980,15 +981,18 @@
   box-shadow: var(--glow-green);
 }
 
-.upgrade.is-affordable .buy-cost {
+.upgrade.is-affordable .buy-cost,
+.contract.is-affordable .buy-cost {
   color: var(--duck);
 }
 
-.upgrade.is-affordable .buy-cost .lock-svg {
+.upgrade.is-affordable .buy-cost .lock-svg,
+.contract.is-affordable .buy-cost .lock-svg {
   display: none;
 }
 
-.upgrade.is-affordable .buy-cost .coin-svg {
+.upgrade.is-affordable .buy-cost .coin-svg,
+.contract.is-affordable .buy-cost .coin-svg {
   display: inline;
 }
 
@@ -1338,6 +1342,7 @@
 }
 
 .contract-start {
+  width: 100%;
   margin-top: 8px;
 }
 

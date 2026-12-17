@@ -1,12 +1,12 @@
 /** Panneau des contrats clients. */
-import { contractProgress, contractSlots, isContractUnlocked } from '../core/contracts.ts';
+import { canStartContract, contractPrice, contractProgress, contractSlots, isContractUnlocked } from '../core/contracts.ts';
 import { baseProductionPerSecond } from '../core/economy.ts';
-import { formatAmount, formatRound } from '../core/format.ts';
+import { formatAmount, formatPrice, formatRound } from '../core/format.ts';
 import type { GameState } from '../core/state.ts';
 import { CONTRACTS, type ContractDef, type ContractId } from '../data/contracts.ts';
 import { t } from '../i18n/index.ts';
-import { TAB_ICONS } from './art.ts';
-import { el, setAttr, setText, svgArt } from './dom.ts';
+import { COIN_SVG, LOCK_SVG, TAB_ICONS } from './art.ts';
+import { el, setAttr, setText, svgArt, toggleClass } from './dom.ts';
 import { formatDuration } from './progressViews.ts';
 
 type ContractState = 'locked' | 'available' | 'busy' | 'active';
@@ -17,6 +17,7 @@ interface ContractCard {
   status: HTMLElement;
   estimate: HTMLElement;
   button: HTMLButtonElement;
+  price: HTMLElement;
   progress: HTMLElement;
   progressFill: HTMLElement;
   state: ContractState | null;
@@ -32,8 +33,18 @@ export class ContractsPanel {
       const name = t.contracts.names[contract.id];
       const status = el('p', { class: 'contract-status' });
       const estimate = el('p', { class: 'hint num contract-estimate' });
-      const button = el('button', { type: 'button', class: 'btn btn-primary contract-start', text: t.contracts.start, 'aria-label': t.contracts.startLabel(name) });
-      button.addEventListener('click', () => onStart(contract.id));
+      // Comme pour les défenses : le prix est sur le bouton, qui reste inactif sans la somme.
+      const price = el('span', { class: 'buy-price num' });
+      const button = el(
+        'button',
+        { type: 'button', class: 'buy-btn contract-start' },
+        el('span', { class: 'buy-label', text: t.contracts.start }),
+        el('span', { class: 'buy-cost' }, svgArt(LOCK_SVG), svgArt(COIN_SVG), price),
+      );
+      button.addEventListener('click', () => {
+        if (button.getAttribute('aria-disabled') === 'true') return;
+        onStart(contract.id);
+      });
       const progressFill = el('span', { class: 'progress-fill' });
       const progress = el('span', { class: 'progress contract-progress', 'aria-hidden': 'true' }, progressFill);
       const root = el(
@@ -45,14 +56,18 @@ export class ContractsPanel {
           { class: 'defense-body' },
           el('h3', { class: 'defense-name', text: name }),
           el('p', { class: 'defense-description', text: t.contracts.briefs[contract.id] }),
-          el('p', { class: 'contract-terms num' }, `${t.contracts.duration(formatDuration(contract.durationSeconds))} · ${t.contracts.reward(formatDuration(contract.rewardSeconds))}`),
+          el(
+            'p',
+            { class: 'contract-terms num' },
+            `${t.contracts.duration(formatDuration(contract.durationSeconds))} · ${t.contracts.reward(formatDuration(contract.rewardSeconds))} · ${t.contracts.price(formatDuration(contract.priceSeconds))}`,
+          ),
           estimate,
           status,
           progress,
           button,
         ),
       );
-      return { contract, root, status, estimate, button, progress, progressFill, state: null };
+      return { contract, root, status, estimate, button, price, progress, progressFill, state: null };
     });
     this.intro = el('p', { class: 'hint contracts-intro' });
     this.element = el(
@@ -91,6 +106,15 @@ export class ContractsPanel {
       } else setText(card.status, '');
       const estimate = cardState === 'locked' ? '' : t.contracts.rewardEstimate(formatAmount(production * contract.rewardSeconds));
       setText(card.estimate, estimate);
+      if (cardState === 'available') {
+        const name = t.contracts.names[contract.id];
+        const price = formatPrice(contractPrice(state, contract));
+        const affordable = canStartContract(state, contract);
+        setText(card.price, price);
+        setAttr(card.button, 'aria-label', t.contracts.startLabel(name, price) + (affordable ? '' : `. ${t.defenses.tooExpensive}`));
+        setAttr(card.button, 'aria-disabled', String(!affordable));
+        toggleClass(card.root, 'is-affordable', affordable);
+      } else toggleClass(card.root, 'is-affordable', false);
       setAttr(card.root, 'aria-busy', String(cardState === 'active'));
     }
   }

@@ -11,12 +11,12 @@
  * « base ». Le mode « complet » les ajoute, pour suivre l'équilibrage des étapes suivantes.
  */
 import { checkAchievements } from '../src/core/achievements.ts';
-import { completeContractsIfDone, contractSlots, isContractUnlocked, startContract } from '../src/core/contracts.ts';
+import { canStartContract, completeContractsIfDone, contractPrice, contractSlots, startContract } from '../src/core/contracts.ts';
 import { catchGoldenDuck, finishAttack, startAttack, tickEvents, type Random } from '../src/core/events.ts';
-import { bulkPrice, clickValue, defenseProduction, isDefenseUnlocked, nextQuantityThreshold, productionMultiplier, productionPerSecond } from '../src/core/economy.ts';
+import { baseProductionPerSecond, bulkPrice, clickValue, defenseProduction, isDefenseUnlocked, nextQuantityThreshold, productionMultiplier, productionPerSecond } from '../src/core/economy.ts';
 import { advance, buy, click } from '../src/core/game.ts';
 import { UPGRADES_BY_PRICE, buyUpgrade, clickShare, defenseUpgradeMultiplier, upgradeStatus } from '../src/core/upgrades.ts';
-import { platinumForEarnings } from '../src/core/prestige.ts';
+import { platinumForEarnings, sellCompany } from '../src/core/prestige.ts';
 import { createInitialState, type GameState } from '../src/core/state.ts';
 import { PRESTIGE_UNLOCK_EARNINGS } from '../src/data/balance.ts';
 import { CONTRACTS } from '../src/data/contracts.ts';
@@ -135,6 +135,107 @@ export interface SimulationStart {
   achievements: GameState['achievements'];
 }
 
+/**
+ * Un joueur simulé et sa partie. `step` fait avancer le jeu d'un pas de temps : clics,
+ * production, événements, contrats, achats. Partagé par la simulation du rythme visé et
+ * par la longue session (plusieurs heures avec reventes).
+ */
+class SimulatedPlayer {
+  readonly state: GameState;
+  private readonly options: SimulationOptions;
+  private readonly random: Random;
+  private pendingClicks = 0;
+  private plan: Plan | null = null;
+  /** Moment où l'événement à l'écran (ou le mini-jeu en cours) a commencé. */
+  private eventSince = 0;
+  private lastActive: GameState['events']['active'] = null;
+  /** Appelé au premier achat de chaque défense pendant la partie en cours. */
+  onFirstPurchase: (id: DefenseId) => void = () => undefined;
+
+  constructor(state: GameState, options: SimulationOptions, random: Random) {
+    this.state = state;
+    this.options = options;
+    this.random = random;
+  }
+
+  /** Repart d'une partie neuve (après une revente). */
+  resetRun(): void {
+    this.plan = null;
+    this.lastActive = null;
+  }
+
+  /** `time` : secondes écoulées depuis le début de la session (règle le rythme des clics). */
+  step(time: number, step: number): void {
+    const { state, options } = this;
+    // Les clics de cet intervalle, puis la production.
+    this.pendingClicks += clicksPerSecond(time) * step;
+    while (this.pendingClicks >= 1) {
+      click(state);
+      this.pendingClicks -= 1;
+    }
+    advance(state, step);
+    const now = time + step;
+
+    if (options.events) {
+      tickEvents(state, step, this.random);
+      const active = state.events.active;
+      if (active !== this.lastActive) {
+        this.eventSince = now;
+        this.lastActive = active;
+      }
+      const waited = now - this.eventSince;
+      if (active?.kind === 'golden' && waited >= SIMULATED_REACTIONS.goldenDelay) catchGoldenDuck(state);
+      else if (active?.kind === 'attack' && active.phase === 'warning' && waited >= SIMULATED_REACTIONS.attackDelay) startAttack(state);
+      else if (active?.kind === 'attack' && active.phase === 'playing' && waited >= SIMULATED_REACTIONS.minigameSeconds) {
+        finishAttack(state, 'success');
+      }
+      if (state.events.active !== active) this.eventSince = now;
+      this.lastActive = state.events.active;
+    }
+
+    if (options.contracts) {
+      const ms = now * 1000;
+      completeContractsIfDone(state, ms);
+      // Le joueur reprend aussitôt le contrat qui rapporte le plus par minute.
+      while (state.contracts.length < contractSlots(state)) {
+        const best = CONTRACTS.filter((c) => canStartContract(state, c) && !state.contracts.some((a) => a.id === c.id)).sort(
+          (x, y) => contractValue(state, y) - contractValue(state, x),
+        )[0];
+        if (!best || contractValue(state, best) <= 0 || !startContract(state, best.id, ms)) break;
+      }
+    }
+
+    // Achats : le joueur suit son plan, exemplaire par exemplaire.
+    for (;;) {
+      this.plan ??= choosePlan(state, now, options);
+      const plan = this.plan;
+      if (!plan) break;
+      if (plan.kind === 'upgrade') {
+        const unlocked = (id: DefenseId) => isDefenseUnlocked(state, getDefense(id));
+        if (!buyUpgrade(state, plan.id, unlocked)) break;
+        this.plan = null;
+        continue;
+      }
+      const first = state.owned[plan.id] === 0;
+      const result = buy(state, plan.id, 'x1');
+      if (result.bought === 0) break;
+      if (first) this.onFirstPurchase(plan.id);
+      plan.remaining -= 1;
+      if (plan.remaining <= 0) this.plan = null;
+    }
+    if (options.achievements) checkAchievements(state);
+  }
+}
+
+/**
+ * Intérêt d'un contrat pour le joueur simulé : mini-canards gagnés par seconde de contrat,
+ * prix déduit. Un contrat qui coûte plus qu'il ne rapporte vaut moins que zéro.
+ */
+function contractValue(state: GameState, contract: (typeof CONTRACTS)[number]): number {
+  const reward = baseProductionPerSecond(state) * contract.rewardSeconds;
+  return (reward - contractPrice(state, contract)) / contract.durationSeconds;
+}
+
 export function runSimulation(
   options: SimulationOptions = BASE_SIMULATION,
   maxDuration: number = SIMULATION_PLAYER.maxDurationSeconds,
@@ -151,82 +252,73 @@ export function runSimulation(
   const firstPurchase: Partial<Record<DefenseId, number>> = {};
   const step = SIMULATION_PLAYER.stepSeconds;
   const targets = Object.keys(SIMULATION_TARGETS) as MilestoneId[];
-  const random = seededRandom(2026);
+  const player = new SimulatedPlayer(state, options, seededRandom(2026));
   let time = 0;
-  let pendingClicks = 0;
-  let plan: Plan | null = null;
-  /** Moment où l'événement à l'écran (ou le mini-jeu en cours) a commencé. */
-  let eventSince = 0;
-  let lastActive: GameState['events']['active'] = null;
+  player.onFirstPurchase = (id) => {
+    if (firstPurchase[id] !== undefined) return;
+    firstPurchase[id] = time + step;
+    if (id !== 'stagiaire') milestones[id] = time + step;
+  };
 
   while (time < maxDuration) {
-    // Les clics de cet intervalle, puis la production.
-    pendingClicks += clicksPerSecond(time) * step;
-    while (pendingClicks >= 1) {
-      click(state);
-      pendingClicks -= 1;
-    }
-    advance(state, step);
+    player.step(time, step);
     time += step;
-
-    if (options.events) {
-      tickEvents(state, step, random);
-      const active = state.events.active;
-      if (active !== lastActive) {
-        eventSince = time;
-        lastActive = active;
-      }
-      const waited = time - eventSince;
-      if (active?.kind === 'golden' && waited >= SIMULATED_REACTIONS.goldenDelay) catchGoldenDuck(state);
-      else if (active?.kind === 'attack' && active.phase === 'warning' && waited >= SIMULATED_REACTIONS.attackDelay) startAttack(state);
-      else if (active?.kind === 'attack' && active.phase === 'playing' && waited >= SIMULATED_REACTIONS.minigameSeconds) {
-        finishAttack(state, 'success');
-      }
-      lastActive = state.events.active;
-      if (lastActive !== active) eventSince = time;
-    }
-
-    if (options.contracts) {
-      const now = time * 1000;
-      completeContractsIfDone(state, now);
-      // Le joueur reprend aussitôt le contrat qui rapporte le plus par minute.
-      while (state.contracts.length < contractSlots(state)) {
-        const best = CONTRACTS.filter((c) => isContractUnlocked(state, c) && !state.contracts.some((a) => a.id === c.id)).sort(
-          (a, b) => b.rewardSeconds / b.durationSeconds - a.rewardSeconds / a.durationSeconds,
-        )[0];
-        if (!best || !startContract(state, best.id, now)) break;
-      }
-    }
-
-    if (milestones.prestige === undefined && state.totalEarnings >= PRESTIGE_UNLOCK_EARNINGS) {
-      milestones.prestige = time;
-    }
-
-    // Achats : le joueur suit son plan, exemplaire par exemplaire.
-    for (;;) {
-      plan ??= choosePlan(state, time, options);
-      if (!plan) break;
-      if (plan.kind === 'upgrade') {
-        const unlocked = (id: DefenseId) => isDefenseUnlocked(state, getDefense(id));
-        if (!buyUpgrade(state, plan.id, unlocked)) break;
-        plan = null;
-        continue;
-      }
-      const result = buy(state, plan.id, 'x1');
-      if (result.bought === 0) break;
-      if (firstPurchase[plan.id] === undefined) {
-        firstPurchase[plan.id] = time;
-        if (plan.id !== 'stagiaire') milestones[plan.id] = time;
-      }
-      plan.remaining -= 1;
-      if (plan.remaining <= 0) plan = null;
-    }
-    if (options.achievements) checkAchievements(state);
-
+    if (milestones.prestige === undefined && state.totalEarnings >= PRESTIGE_UNLOCK_EARNINGS) milestones.prestige = time;
     if (targets.every((id) => milestones[id] !== undefined)) break;
   }
 
   return { milestones, firstPurchase, state, duration: time };
+}
+
+/** Production relevée pendant une longue session. */
+export interface LongPlayCheckpoint {
+  /** Secondes de jeu depuis le tout début. */
+  time: number;
+  /** Production à cet instant, sans bonus temporaires. */
+  production: number;
+  /** Meilleure production atteinte jusque-là, sans bonus temporaires. */
+  best: number;
+  platinum: number;
+  prestiges: number;
+}
+
+export interface LongPlayResult {
+  checkpoints: LongPlayCheckpoint[];
+  /** Moments des reventes, en secondes de jeu. */
+  prestigeTimes: number[];
+  state: GameState;
+}
+
+/**
+ * Longue session : le même joueur joue sans s'arrêter et revend son entreprise dès qu'une
+ * revente lui rapporterait au moins autant de canards de platine qu'il en a déjà (au moins
+ * PRESTIGE_RULE.minGain). On relève la production aux moments demandés.
+ */
+export function runLongPlay(checkpointTimes: readonly number[], options: SimulationOptions = FULL_SIMULATION): LongPlayResult {
+  const state = createInitialState(0);
+  const player = new SimulatedPlayer(state, options, seededRandom(2026));
+  const step = SIMULATION_PLAYER.longPlayStepSeconds;
+  const end = Math.max(...checkpointTimes);
+  const pending = [...checkpointTimes].sort((a, b) => a - b);
+  const checkpoints: LongPlayCheckpoint[] = [];
+  const prestigeTimes: number[] = [];
+  let time = 0;
+  let best = 0;
+  while (time < end) {
+    player.step(time, step);
+    time += step;
+    best = Math.max(best, baseProductionPerSecond(state));
+    const gain = platinumForEarnings(state.totalEarnings) - state.platinum;
+    if (gain >= Math.max(SIMULATION_PLAYER.prestigeMinGain, state.platinum) && sellCompany(state) > 0) {
+      player.resetRun();
+      prestigeTimes.push(time);
+    }
+    while (pending.length > 0 && time >= (pending[0] ?? Infinity)) {
+      pending.shift();
+      checkpoints.push({ time, production: baseProductionPerSecond(state), best, platinum: state.platinum, prestiges: state.stats.prestiges });
+    }
+  }
+  return { checkpoints, prestigeTimes, state };
 }
 
 export interface CampaignResult {

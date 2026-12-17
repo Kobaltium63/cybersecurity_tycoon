@@ -132,11 +132,12 @@ describe('production et clic', () => {
     expect(clickValue(state)).toBeCloseTo(1 + 0.01 * TEN_FIREWALLS);
   });
 
-  it('le prestige donne +10 % par canard de platine', () => {
+  it('le prestige donne +5 % par canard de platine (étape 7)', () => {
     expect(prestigeMultiplier(0)).toBe(1);
-    expect(prestigeMultiplier(10)).toBeCloseTo(2);
+    expect(prestigeMultiplier(10)).toBeCloseTo(1.5);
+    expect(prestigeMultiplier(20)).toBeCloseTo(2);
     const state = createInitialState(0);
-    state.platinum = 5;
+    state.platinum = 10;
     state.owned.antivirus = 1;
     expect(productionPerSecond(state)).toBeCloseTo(ANTIVIRUS * 1.5);
     expect(clickValue(state)).toBeCloseTo(1.5 + 0.01 * ANTIVIRUS * 1.5);

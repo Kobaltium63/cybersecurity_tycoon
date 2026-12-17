@@ -48,7 +48,7 @@ test('prestige : revendre, puis repartir du garage avec un bonus', async ({ page
   await panel.getByRole('button', { name: 'Revendre l’entreprise' }).click();
   const dialog = page.getByRole('dialog', { name: 'Revendre l’entreprise ?' });
   await expect(dialog).toContainText('Tu reçois 20 canards de platine (20 au total)');
-  await expect(dialog).toContainText('+0 % → +200 %');
+  await expect(dialog).toContainText('+0 % → +100 %');
   await expect(dialog).toContainText('Nouvel avantage : Nuit blanche');
   await expect(dialog).toContainText('3,00 Md mini-canards');
   await expect(dialog).toContainText('Tu gardes');
@@ -63,13 +63,13 @@ test('prestige : revendre, puis repartir du garage avec un bonus', async ({ page
   await dialog.getByRole('button', { name: 'Revendre', exact: true }).click();
   await expect(dialog).toBeHidden();
   await expect(panel).toContainText('20 canards de platine');
-  await expect(panel).toContainText('+200 % de production et de clic');
+  await expect(panel).toContainText('+100 % de production et de clic');
   await expect(panel.locator('[data-perk="offline12h"]')).toHaveAttribute('data-state', 'unlocked');
   await expect(page.locator('.platinum-chip')).toContainText('20 canards de platine');
   await expect(page.locator('.money-value')).toHaveText(/^\d$/);
   await expect(page.locator('.decor')).toHaveAttribute('data-decor', 'garage');
-  // Clic : 1 × bonus de prestige (×3).
-  await expect(page.locator('.click-info')).toContainText('+3 par clic');
+  // Clic : 1 × bonus de prestige (×2, soit +5 % par canard de platine).
+  await expect(page.locator('.click-info')).toContainText('+2 par clic');
   await page.screenshot({ path: testInfo.outputPath('3-apres-revente.png') });
 
   // La revente est sauvegardée : on la retrouve après rechargement.

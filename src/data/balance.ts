@@ -23,8 +23,8 @@ export const PLATINUM_FACTOR = 10;
 export const PLATINUM_DIVISOR = 1_000_000_000;
 /** Le prestige devient possible à partir de ce montant de gains cumulés. */
 export const PRESTIGE_UNLOCK_EARNINGS = 1_000_000_000;
-/** Chaque canard de platine donne +10 % de production et de clic. */
-export const PLATINUM_BONUS = 0.1;
+/** Chaque canard de platine donne +5 % de production et de clic (+10 % avant l'étape 7). */
+export const PLATINUM_BONUS = 0.05;
 
 /**
  * Garde-fou : durée maximale prise en compte en une fois par la boucle de jeu. Les absences

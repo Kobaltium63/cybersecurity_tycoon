@@ -27,12 +27,12 @@ export interface DefenseDef {
 export const DEFENSES: readonly DefenseDef[] = [
   { id: 'stagiaire', basePrice: 10, baseProduction: 0.05 },
   { id: 'antivirus', basePrice: 120, baseProduction: 0.5 },
-  { id: 'pareFeu', basePrice: 1_500, baseProduction: 4.5 },
-  { id: 'analysteSoc', basePrice: 20_000, baseProduction: 40 },
-  { id: 'pentester', basePrice: 300_000, baseProduction: 375 },
-  { id: 'honeypot', basePrice: 5_000_000, baseProduction: 3_750 },
-  { id: 'iaDetection', basePrice: 90_000_000, baseProduction: 40_000 },
-  { id: 'datacenter', basePrice: 1_800_000_000, baseProduction: 475_000 },
+  { id: 'pareFeu', basePrice: 3_000, baseProduction: 4.5 },
+  { id: 'analysteSoc', basePrice: 20_000, baseProduction: 34 },
+  { id: 'pentester', basePrice: 300_000, baseProduction: 320 },
+  { id: 'honeypot', basePrice: 5_000_000, baseProduction: 3_200 },
+  { id: 'iaDetection', basePrice: 90_000_000, baseProduction: 34_000 },
+  { id: 'datacenter', basePrice: 1_800_000_000, baseProduction: 400_000 },
 ];
 
 export function getDefense(id: DefenseId): DefenseDef {

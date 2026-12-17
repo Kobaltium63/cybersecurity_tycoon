@@ -393,13 +393,14 @@ export const fr = {
 
   contracts: {
     title: 'Contrats',
-    intro: 'Un client te confie sa sécurité. Le contrat avance même quand le jeu est fermé.',
+    intro: 'Un client te confie sa sécurité. Signer coûte un peu de production, le contrat en rapporte bien plus et avance même quand le jeu est fermé.',
     oneAtATime: 'Un seul contrat à la fois.',
     twoAtATime: 'Grâce à ta réputation, deux contrats à la fois.',
     start: 'Accepter',
-    startLabel: (name: string) => `Accepter le contrat ${name}`,
+    startLabel: (name: string, price: string) => `Accepter le contrat ${name} pour ${price} mini-canards`,
     duration: (time: string) => `Durée : ${time}`,
     reward: (time: string) => `Récompense : ${time} de production`,
+    price: (time: string) => `Prix : ${time} de production`,
     rewardEstimate: (amount: string) => `soit environ ${amount} mini-canards aujourd’hui`,
     locked: (amount: string) => `Disponible après ${amount} mini-canards gagnés pendant la partie`,
     inProgress: 'En cours',

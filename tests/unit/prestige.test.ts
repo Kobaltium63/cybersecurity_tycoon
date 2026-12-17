@@ -58,13 +58,16 @@ describe('revendre l’entreprise', () => {
   });
 
   it('l’écran de confirmation montre le gain, le nouveau bonus et ce qui sera perdu', () => {
-    const preview = prestigePreview(richState());
+    const state = richState();
+    const preview = prestigePreview(state);
     expect(preview.gain).toBe(20);
     expect(preview.total).toBe(20);
     expect(preview.currentMultiplier).toBe(1);
-    expect(preview.newMultiplier).toBeCloseTo(3);
+    expect(preview.newMultiplier).toBeCloseTo(2);
     expect(preview.newPerks).toEqual(['offline12h']);
-    expect(preview.lost).toEqual({ money: 2.5e9, defenses: 78, upgrades: 2, contracts: 1 });
+    // Le contrat du Lycée a été payé en le signant : il reste un peu moins de 2,5 milliards.
+    expect(state.money).toBeLessThan(2.5e9);
+    expect(preview.lost).toEqual({ money: state.money, defenses: 78, upgrades: 2, contracts: 1 });
     // 21 canards de platine demandent 4,41 milliards.
     expect(preview.nextPlatinumAt).toBeCloseTo(4.41e9);
   });
@@ -93,14 +96,14 @@ describe('revendre l’entreprise', () => {
     expect(state.settings).toEqual({ reduceEffects: true, buyMode: 'max', moreTime: true, autoBuy: ['antivirus'], sound: false });
   });
 
-  it('chaque canard de platine donne +10 % de production et de clic', () => {
+  it('chaque canard de platine donne +5 % de production et de clic (étape 7)', () => {
     const state = richState();
     sellCompany(state);
-    // 1 × bonus de prestige (×3) au clic, sans production.
-    expect(clickValue(state)).toBeCloseTo(3);
+    // 20 canards de platine : 1 × bonus de prestige (×2) au clic, sans production.
+    expect(clickValue(state)).toBeCloseTo(2);
     state.owned.antivirus = 10;
-    // × 3 (prestige) × 1,02 (2 succès).
-    expect(productionPerSecond(state)).toBeCloseTo(TEN_ANTIVIRUS * 3 * 1.02);
+    // × 2 (prestige) × 1,02 (2 succès).
+    expect(productionPerSecond(state)).toBeCloseTo(TEN_ANTIVIRUS * 2 * 1.02);
   });
 
   it('on ne reçoit que la différence avec ce qu’on possède déjà', () => {

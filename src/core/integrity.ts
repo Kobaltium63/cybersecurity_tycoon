@@ -9,6 +9,7 @@ import { DEFENSES } from '../data/defenses.ts';
 import { GOLDEN_DUCK } from '../data/events.ts';
 import {
   INTEGRITY_ABSOLUTE_TOLERANCE,
+  INTEGRITY_LOWEST_BASE_PRICES,
   INTEGRITY_MAX_CLICKS_PER_SECOND,
   INTEGRITY_RATE_SAFETY,
   INTEGRITY_RELATIVE_TOLERANCE,
@@ -35,10 +36,17 @@ function atMost(a: number, b: number): boolean {
   return a <= b * (1 + INTEGRITY_RELATIVE_TOLERANCE) + INTEGRITY_ABSOLUTE_TOLERANCE;
 }
 
-/** Mini-canards dépensés pendant la partie : défenses possédées et améliorations achetées. */
+/**
+ * Mini-canards dépensés au minimum pendant la partie : défenses possédées (au prix le plus bas
+ * qu'elles ont eu, voir INTEGRITY_LOWEST_BASE_PRICES) et améliorations achetées. Les contrats
+ * payés ne sont pas comptés : cela ne rend la vérification que plus indulgente.
+ */
 export function spentThisRun(state: GameState): number {
   let spent = 0;
-  for (const def of DEFENSES) spent += bulkPrice(def, 0, state.owned[def.id]);
+  for (const def of DEFENSES) {
+    const lowest = Math.min(def.basePrice, INTEGRITY_LOWEST_BASE_PRICES[def.id] ?? def.basePrice);
+    spent += bulkPrice({ ...def, basePrice: lowest }, 0, state.owned[def.id]);
+  }
   for (const id of state.upgrades) spent += getUpgrade(id).price;
   return spent;
 }
