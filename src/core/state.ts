@@ -123,6 +123,11 @@ export interface GameState {
   contracts: ActiveContract[];
   /** Événements et effets temporaires (non sauvegardés). */
   events: EventState;
+  /**
+   * Multiplicateur de production demandé par l'adresse du jeu (patch « canards ») :
+   * 1 sans bonus. Jamais sauvegardé, réglé à chaque chargement de la page.
+   */
+  addressBoost: number;
 }
 
 export function emptyOwned(): Record<DefenseId, number> {
@@ -168,5 +173,6 @@ export function createInitialState(now: number): GameState {
     settings: { reduceEffects: false, buyMode: 'x1', moreTime: false, autoBuy: [], sound: true, theme: DEFAULT_THEME },
     contracts: [],
     events: createEventState(),
+    addressBoost: 1,
   };
 }

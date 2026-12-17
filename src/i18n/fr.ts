@@ -563,6 +563,10 @@ export const fr = {
     button: 'Mettre à jour',
   },
 
+  addressBoost: {
+    active: (multiplier: string) => `Patch « canards » activé : toute la production ×${multiplier}`,
+  },
+
   storage: {
     unavailable:
       'Ton navigateur bloque la sauvegarde : ta partie sera perdue en fermant la page. Utilise l’export dans « Plus » pour la garder.',
