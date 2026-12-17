@@ -60,6 +60,8 @@ const MIGRATIONS: Readonly<Record<number, (data: RawSave) => RawSave>> = {
   4: (data) => ({ ...data, version: 5 }),
   // Étape 6 : réglage des sons, activés par défaut (ils attendent toujours une première action).
   5: (data) => ({ ...data, version: 6, settings: { ...asRecord(data['settings']), sound: true } }),
+  // Choix du thème : les parties existantes gardent le thème d'origine.
+  6: (data) => ({ ...data, version: 7, settings: { ...asRecord(data['settings']), theme: 'cyber' } }),
 };
 
 export type MigrationResult =

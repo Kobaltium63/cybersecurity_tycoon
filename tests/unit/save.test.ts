@@ -15,21 +15,30 @@ function protectedJson(data: unknown): string {
   return protect(JSON.stringify(data), fixedRandom);
 }
 
-/** Une sauvegarde enregistrée en clair avant l'étape 5 (sans le réglage des sons, ajouté à l'étape 6). */
+/**
+ * Une sauvegarde enregistrée en clair avant l'étape 5 (sans le réglage des sons, ajouté à
+ * l'étape 6, ni le thème, ajouté ensuite).
+ */
 function legacyJson(data: SaveData): string {
-  const { sound: _sound, ...settings } = data.settings;
+  const { sound: _sound, theme: _theme, ...settings } = data.settings;
   return JSON.stringify({ ...data, settings, version: LAST_UNPROTECTED_VERSION });
 }
 
-/** Une sauvegarde de l'étape 5 : protégée, mais sans le réglage des sons. */
+/** Une sauvegarde de l'étape 5 : protégée, mais sans le réglage des sons ni le thème. */
 function stage5Save(data: SaveData): string {
-  const { sound: _sound, ...settings } = data.settings;
+  const { sound: _sound, theme: _theme, ...settings } = data.settings;
   return protectedJson({ ...data, settings, version: 5 });
 }
 
-/** Ce que devient une partie d'avant l'étape 6 : les sons sont activés par défaut. */
+/** Une sauvegarde de l'étape 6 : protégée, avec les sons, mais sans le thème. */
+function stage6Save(data: SaveData): string {
+  const { theme: _theme, ...settings } = data.settings;
+  return protectedJson({ ...data, settings, version: 6 });
+}
+
+/** Ce que devient une partie d'avant l'étape 6 : sons activés et thème d'origine. */
 function withSoundOn(state: GameState): GameState {
-  return { ...state, settings: { ...state.settings, sound: true } };
+  return { ...state, settings: { ...state.settings, sound: true, theme: 'cyber' } };
 }
 
 function sampleState(): GameState {
@@ -53,7 +62,7 @@ function sampleState(): GameState {
   state.stats.bestProduction = 42.5;
   state.upgrades = ['amelioration-stagiaire'];
   state.achievements = ['premierCoinCoin', 'premierStagiaire'];
-  state.settings = { reduceEffects: true, buyMode: 'x10', moreTime: true, autoBuy: ['stagiaire', 'pareFeu'], sound: false };
+  state.settings = { reduceEffects: true, buyMode: 'x10', moreTime: true, autoBuy: ['stagiaire', 'pareFeu'], sound: false, theme: 'nounours' };
   state.stats.goldenDucks = 4;
   state.stats.attacksWon = 2;
   state.stats.attacksLost = 1;
@@ -96,10 +105,12 @@ describe('sauvegarde', () => {
     ['un texte à la place d’un nombre', { runEarnings: '<img src=x onerror=alert(1)>' }],
     ['un nombre d’exemplaires à virgule', { owned: { stagiaire: 1.5 } }],
     ['un nombre d’exemplaires énorme', { owned: { stagiaire: 1e9 } }],
-    ['un mode d’achat inconnu', { settings: { reduceEffects: false, buyMode: 'x1000', moreTime: false, autoBuy: [], sound: true } }],
-    ['un réglage qui n’est pas un booléen', { settings: { reduceEffects: 'oui', buyMode: 'x1', moreTime: false, autoBuy: [], sound: true } }],
-    ['un achat automatique qui n’est pas une liste', { settings: { reduceEffects: false, buyMode: 'x1', moreTime: false, autoBuy: 'tout', sound: true } }],
-    ['un réglage des sons qui n’est pas un booléen', { settings: { reduceEffects: false, buyMode: 'x1', moreTime: false, autoBuy: [], sound: 'fort' } }],
+    ['un mode d’achat inconnu', { settings: { reduceEffects: false, buyMode: 'x1000', moreTime: false, autoBuy: [], sound: true, theme: 'cyber' } }],
+    ['un réglage qui n’est pas un booléen', { settings: { reduceEffects: 'oui', buyMode: 'x1', moreTime: false, autoBuy: [], sound: true, theme: 'cyber' } }],
+    ['un achat automatique qui n’est pas une liste', { settings: { reduceEffects: false, buyMode: 'x1', moreTime: false, autoBuy: 'tout', sound: true, theme: 'cyber' } }],
+    ['un thème inconnu', { settings: { reduceEffects: false, buyMode: 'x1', moreTime: false, autoBuy: [], sound: true, theme: 'pirate' } }],
+    ['un thème manquant', { settings: { reduceEffects: false, buyMode: 'x1', moreTime: false, autoBuy: [], sound: true } }],
+    ['un réglage des sons qui n’est pas un booléen', { settings: { reduceEffects: false, buyMode: 'x1', moreTime: false, autoBuy: [], sound: 'fort', theme: 'cyber' } }],
     ['un contrat inconnu', { contracts: [{ id: 'casino', startedAt: 0 }] }],
     ['un contrat sans date', { contracts: [{ id: 'banque' }] }],
     ['des contrats qui ne sont pas une liste', { contracts: { id: 'banque', startedAt: 0 } }],
@@ -146,7 +157,7 @@ describe('migrations', () => {
     expect(state.totalEarnings).toBe(v1.totalEarnings);
     expect(state.platinum).toBe(v1.platinum);
     expect(state.owned).toEqual(v1.owned);
-    expect(state.settings).toEqual({ ...v1.settings, moreTime: false, autoBuy: [], sound: true });
+    expect(state.settings).toEqual({ ...v1.settings, moreTime: false, autoBuy: [], sound: true, theme: 'cyber' });
     expect(state.contracts).toEqual([]);
     expect(state.stats.prestiges).toBe(0);
     expect(state.stats.clicks).toBe(v1.stats.clicks);
@@ -173,7 +184,7 @@ describe('migrations', () => {
     expect(state.upgrades).toEqual(v3.upgrades);
     expect(state.achievements).toEqual(v3.achievements);
     expect(state.stats).toEqual({ ...v3.stats, prestiges: 0 });
-    expect(state.settings).toEqual({ ...v3.settings, autoBuy: [], sound: true });
+    expect(state.settings).toEqual({ ...v3.settings, autoBuy: [], sound: true, theme: 'cyber' });
     expect(state.contracts).toEqual([v3.contract]);
   });
 
@@ -216,6 +227,23 @@ describe('migrations', () => {
     const result = importGame(stage5Save(toSaveData(state, 0)), 0);
     expect(result.ok).toBe(true);
     if (result.ok) expect(result.state).toEqual(withSoundOn(state));
+  });
+
+  it('une sauvegarde de l’étape 6 se charge sans perte, avec le thème d’origine', () => {
+    const state = sampleState();
+    const result = decodeSave(stage6Save(toSaveData(state, 1_700_000_100_000)), 0);
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.state).toEqual({ ...state, settings: { ...state.settings, theme: 'cyber' } });
+  });
+
+  it('garde le thème choisi, dans la sauvegarde comme dans le code d’export', () => {
+    const state = sampleState();
+    expect(state.settings.theme).toBe('nounours');
+    const saved = decodeSave(encodeSave(state, 0), 0);
+    expect(saved.ok && saved.state.settings.theme).toBe('nounours');
+    const imported = importGame(exportGame(state, 0), 0);
+    expect(imported.ok && imported.state.settings.theme).toBe('nounours');
   });
 
   it('garde le choix « sons coupés » d’une partie de l’étape 6', () => {

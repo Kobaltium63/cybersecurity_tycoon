@@ -7,6 +7,14 @@ import type { UpgradeId } from '../data/upgrades.ts';
 export type BuyMode = 'x1' | 'x10' | 'max';
 export const BUY_MODES: readonly BuyMode[] = ['x1', 'x10', 'max'];
 
+/**
+ * Thème du jeu : seuls les textes, les dessins et les sons changent, jamais l'économie.
+ * « cyber » est le thème d'origine (par défaut), « nounours » la parodie Pipeau Tycoon.
+ */
+export type ThemeId = 'cyber' | 'nounours';
+export const THEMES: readonly ThemeId[] = ['cyber', 'nounours'];
+export const DEFAULT_THEME: ThemeId = 'cyber';
+
 export interface GameStats {
   /** Nombre total de clics sur le canard. */
   clicks: number;
@@ -51,6 +59,8 @@ export interface GameSettings {
   autoBuy: DefenseId[];
   /** Sons du jeu (jamais joués avant une première action du joueur). */
   sound: boolean;
+  /** Thème choisi dans « Plus » (textes, dessins et sons). */
+  theme: ThemeId;
 }
 
 /** Contrat en cours : il avance selon l'horloge réelle, même jeu fermé. */
@@ -155,7 +165,7 @@ export function createInitialState(now: number): GameState {
     upgrades: [],
     achievements: [],
     stats: createInitialStats(now),
-    settings: { reduceEffects: false, buyMode: 'x1', moreTime: false, autoBuy: [], sound: true },
+    settings: { reduceEffects: false, buyMode: 'x1', moreTime: false, autoBuy: [], sound: true, theme: DEFAULT_THEME },
     contracts: [],
     events: createEventState(),
   };
