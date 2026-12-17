@@ -17,13 +17,19 @@ export interface AutoBuyResult {
   thresholds: { id: DefenseId; threshold: number }[];
 }
 
-export function autoBuy(state: GameState): AutoBuyResult {
+/**
+ * `extra` : défenses achetées automatiquement même sans l'avantage de prestige
+ * (bouton caché de la page, voir index.html). Elles ne sont pas sauvegardées.
+ */
+export function autoBuy(state: GameState, extra: readonly DefenseId[] = []): AutoBuyResult {
   const result: AutoBuyResult = { bought: {}, thresholds: [] };
-  if (!hasPerk(state, 'autoBuy') || state.settings.autoBuy.length === 0) return result;
+  const chosen = new Set<DefenseId>(extra);
+  if (hasPerk(state, 'autoBuy')) for (const id of state.settings.autoBuy) chosen.add(id);
+  if (chosen.size === 0) return result;
   for (let i = 0; i < MAX_PURCHASES; i++) {
     let cheapest: DefenseId | null = null;
     let cheapestPrice = Infinity;
-    for (const id of state.settings.autoBuy) {
+    for (const id of chosen) {
       const def = getDefense(id);
       if (!isDefenseUnlocked(state, def)) continue;
       const price = unitPrice(def, state.owned[id]);
