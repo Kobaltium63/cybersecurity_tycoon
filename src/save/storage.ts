@@ -12,6 +12,9 @@ export interface SaveStorage {
   read(): string | null;
   write(json: string): boolean;
   keepBroken(json: string): void;
+  /** Copie de secours d'une sauvegarde refusée, ou null. */
+  readBroken(): string | null;
+  clearBroken(): void;
   clear(): void;
 }
 
@@ -52,6 +55,20 @@ export function createSaveStorage(): SaveStorage {
         storage?.setItem(BROKEN_SAVE_KEY, json);
       } catch {
         // Rien à faire : on ne bloque pas le jeu pour une copie de secours.
+      }
+    },
+    readBroken() {
+      try {
+        return storage?.getItem(BROKEN_SAVE_KEY) ?? null;
+      } catch {
+        return null;
+      }
+    },
+    clearBroken() {
+      try {
+        storage?.removeItem(BROKEN_SAVE_KEY);
+      } catch {
+        // Idem.
       }
     },
     clear() {

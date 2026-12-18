@@ -22,6 +22,7 @@ import { FROZEN_PAGE_GAP_SECONDS } from '../data/offline.ts';
 import { getUpgrade, type UpgradeId } from '../data/upgrades.ts';
 import { t } from '../i18n/index.ts';
 import { exportGame, importGame } from '../save/exportCode.ts';
+import { findRecoverableSave } from '../save/recovery.ts';
 import { decodeSave, encodeSave } from '../save/serialize.ts';
 import { createSaveStorage } from '../save/storage.ts';
 import { TAB_ICONS } from './art.ts';
@@ -66,19 +67,28 @@ export function startApp(root: HTMLElement): void {
   /** Résumé de l'absence depuis la dernière sauvegarde, affiché une fois la page prête. */
   let absenceOnLoad: AbsenceReport | null = null;
   const saved = storage.read();
-  if (saved !== null) {
-    const loaded = decodeSave(saved, now());
-    if (loaded.ok) {
-      state = loaded.state;
-      state.calibration = calibration;
-      absenceOnLoad = applyAbsence(state, loaded.savedAt, now(), 'closed');
-    } else {
-      // La sauvegarde refusée est gardée de côté, puis une nouvelle partie commence.
-      storage.keepBroken(saved);
-      notices.push(
-        loaded.error === 'modifiee' ? t.storage.tamperedSave : loaded.error === 'incoherente' ? t.storage.impossibleSave : t.storage.brokenSave,
-      );
-    }
+  const loaded = saved === null ? null : decodeSave(saved, now());
+  // Partie refusée par une version précédente (copie de secours) qui se charge maintenant :
+  // si elle est plus avancée que la partie actuelle, on la reprend.
+  const recovered = findRecoverableSave(storage.readBroken(), loaded?.ok ? loaded.state : null, now());
+  if (recovered) {
+    state = recovered.state;
+    state.calibration = calibration;
+    absenceOnLoad = applyAbsence(state, recovered.savedAt, now(), 'closed');
+    if (storage.write(encodeSave(state, now()))) storage.clearBroken();
+    // Une sauvegarde actuelle refusée devient à son tour la copie de secours.
+    if (saved !== null && loaded && !loaded.ok) storage.keepBroken(saved);
+    notices.push(t.storage.recoveredSave);
+  } else if (loaded?.ok) {
+    state = loaded.state;
+    state.calibration = calibration;
+    absenceOnLoad = applyAbsence(state, loaded.savedAt, now(), 'closed');
+  } else if (saved !== null && loaded) {
+    // La sauvegarde refusée est gardée de côté, puis une nouvelle partie commence.
+    storage.keepBroken(saved);
+    notices.push(
+      loaded.error === 'modifiee' ? t.storage.tamperedSave : loaded.error === 'incoherente' ? t.storage.impossibleSave : t.storage.brokenSave,
+    );
   }
   // Le thème choisi s'applique avant de construire la page (textes, dessins, sons).
   const appliedTheme = state.settings.theme;
