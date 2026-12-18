@@ -1,5 +1,5 @@
 /**
- * Les 8 défenses du jeu. Les chiffres d'équilibrage vivent ici et nulle part ailleurs.
+ * Les 12 défenses du jeu. Les chiffres d'équilibrage vivent ici et nulle part ailleurs.
  * Les noms et descriptions sont dans src/i18n/fr.ts.
  */
 
@@ -12,6 +12,10 @@ export const DEFENSE_IDS = [
   'honeypot',
   'iaDetection',
   'datacenter',
+  'satellite',
+  'quantique',
+  'alliance',
+  'baseLunaire',
 ] as const;
 
 export type DefenseId = (typeof DEFENSE_IDS)[number];
@@ -33,6 +37,12 @@ export const DEFENSES: readonly DefenseDef[] = [
   { id: 'honeypot', basePrice: 5_000_000, baseProduction: 3_200 },
   { id: 'iaDetection', basePrice: 90_000_000, baseProduction: 34_000 },
   { id: 'datacenter', basePrice: 1_800_000_000, baseProduction: 400_000 },
+  // Grosse mise à jour : quatre défenses de fin de partie. Prix ×20 à ×22 et production ×12 à ×13
+  // par rapport à la précédente, comme entre le Pentester et le Datacenter.
+  { id: 'satellite', basePrice: 36_000_000_000, baseProduction: 4_700_000 },
+  { id: 'quantique', basePrice: 750_000_000_000, baseProduction: 55_000_000 },
+  { id: 'alliance', basePrice: 16_000_000_000_000, baseProduction: 700_000_000 },
+  { id: 'baseLunaire', basePrice: 350_000_000_000_000, baseProduction: 9_000_000_000 },
 ];
 
 export function getDefense(id: DefenseId): DefenseDef {

@@ -102,6 +102,22 @@ export const DEFENSE_ICONS: Record<DefenseId, string> = {
   datacenter: icon(
     '<rect x="5" y="5" width="22" height="14" rx="7"/><path d="M10 10 H15 M10 14 H15"/><circle cx="21" cy="12" r="1.5"/><path d="M3 25 C6 23 8 23 11 25 C14 27 16 27 19 25 C22 23 24 23 27 25 C28 25.6 29 26 29 26"/><circle cx="26" cy="2.5" r="1"/>',
   ),
+  // Un satellite : panneaux solaires et ondes.
+  satellite: icon(
+    '<rect x="12.5" y="13" width="7" height="7" rx="1"/><rect x="2.5" y="13.5" width="7" height="6"/><rect x="22.5" y="13.5" width="7" height="6"/><path d="M9.5 16.5 H12.5 M19.5 16.5 H22.5 M6 13.5 V19.5 M26 13.5 V19.5 M16 13 V10"/><path d="M12.5 7 C14.5 5.3 17.5 5.3 19.5 7 M9.5 4 C13.5 0.8 18.5 0.8 22.5 4"/><path d="M14 20 L12 28 H20 L18 20"/>',
+  ),
+  // Ordinateur quantique : un atome stylisé.
+  quantique: icon(
+    '<circle cx="16" cy="16" r="2.2"/><ellipse cx="16" cy="16" rx="13" ry="5"/><ellipse cx="16" cy="16" rx="13" ry="5" transform="rotate(60 16 16)"/><ellipse cx="16" cy="16" rx="13" ry="5" transform="rotate(-60 16 16)"/>',
+  ),
+  // Alliance mondiale : un globe relié à deux partenaires.
+  alliance: icon(
+    '<circle cx="16" cy="18" r="9.5"/><path d="M6.5 18 H25.5 M16 8.5 C12 11.5 12 24.5 16 27.5 M16 8.5 C20 11.5 20 24.5 16 27.5"/><circle cx="4.5" cy="5" r="2.5"/><circle cx="27.5" cy="5" r="2.5"/><path d="M7 5 H25 M6.3 7 L9.5 10.5 M25.7 7 L22.5 10.5"/>',
+  ),
+  // Base lunaire : un dôme sur le sol lunaire, et le croissant de Lune.
+  baseLunaire: icon(
+    '<path d="M2.5 27.5 C10 24.5 22 24.5 29.5 27.5"/><path d="M7.5 25.3 C7.5 19.5 11.2 16 16 16 C20.8 16 24.5 19.5 24.5 25.3"/><path d="M16 16 V11.5 M13.5 11.5 H18.5 M13 25 V21.5 H16.5 V25"/><path d="M24 2.5 A5.5 5.5 0 1 0 30 9.5 A4.2 4.2 0 1 1 24 2.5 Z"/>',
+  ),
 };
 
 /** Robot du mini-jeu DDoS. */

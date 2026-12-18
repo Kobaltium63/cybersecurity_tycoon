@@ -137,6 +137,22 @@ const NOUNOURS_ICONS: ThemeArt['defenseIcons'] = {
   datacenter: icon(
     '<path d="M10.5 10 C6 14 5 20 7 25 C8.5 28.5 23.5 28.5 25 25 C27 20 26 14 21.5 10 Z"/><path d="M11.5 10 L13.5 6 H18.5 L20.5 10"/><path d="M12 19 H20"/><path d="M27 2.5 L28 5 L30.5 5.5 L28 6 L27 8.5 L26 6 L23.5 5.5 L26 5 Z"/>',
   ),
+  // Le Nuage de Nounours, qui fait pleuvoir des pipeaux.
+  satellite: icon(
+    '<path d="M9 19 C5.5 19 3.5 16.5 3.5 14 C3.5 11.5 5.5 9.3 8.5 9.6 C9.5 6 12.5 4 16 4 C20.5 4 23.5 7.3 23.5 11.3 C26 11.5 28.5 13.3 28.5 15.5 C28.5 17.5 26.8 19 24.5 19 Z"/><path d="M10.5 23 L8 28.5 M17.5 23 L15 28.5 M24.5 23 L22 28.5"/>',
+  ),
+  // Oscar : une baguette de chef d'orchestre et la note du générique.
+  quantique: icon(
+    '<path d="M3.5 28.5 L17 13"/><circle cx="18" cy="12" r="1.6"/><circle cx="21.5" cy="25" r="3.2"/><path d="M24.7 25 V8 L29.5 10.5"/><path d="M7 4 L8 6.5 L10.5 7 L8 7.5 L7 10 L6 7.5 L3.5 7 L6 6.5 Z"/>',
+  ),
+  // Tournée mondiale : la Terre et une note de musique.
+  alliance: icon(
+    '<circle cx="13" cy="18" r="10"/><path d="M3 18 H23 M13 8 C9 11 9 25 13 28 M13 8 C17 11 17 25 13 28"/><circle cx="25.5" cy="9.5" r="2.5"/><path d="M28 9.5 V2.5 L31 4"/>',
+  ),
+  // Concert sur la Lune : un croissant de Lune et deux notes.
+  baseLunaire: icon(
+    '<path d="M15 3 A13 13 0 1 0 28 21 A10.5 10.5 0 1 1 15 3 Z"/><circle cx="20.5" cy="14" r="2"/><path d="M22.5 14 V7 L26 8.5"/><circle cx="27" cy="27" r="1.6"/><path d="M28.6 27 V22"/>',
+  ),
 };
 
 /** Un enfant qui braille « 1-1-1-1 » (mini-jeu DDoS). */

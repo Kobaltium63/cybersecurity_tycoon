@@ -1,5 +1,5 @@
 /**
- * Les 30 succès. Chacun donne +1 % de production. Les noms sont dans src/i18n/fr.ts,
+ * Les 50 succès. Chacun donne +1 % de production. Les noms sont dans src/i18n/fr.ts,
  * les descriptions sont construites à partir de la condition.
  */
 import type { DefenseId } from './defenses.ts';
@@ -8,7 +8,16 @@ import type { DefenseId } from './defenses.ts';
 export const ACHIEVEMENT_BONUS = 0.01;
 
 /** Statistiques qui peuvent servir de condition. */
-export type CountedStat = 'clicks' | 'upgradesBought' | 'offlineReturns' | 'exports';
+export type CountedStat =
+  | 'clicks'
+  | 'upgradesBought'
+  | 'offlineReturns'
+  | 'exports'
+  | 'goldenDucks'
+  | 'attacksWon'
+  | 'attacksLost'
+  | 'contractsCompleted'
+  | 'prestiges';
 
 export type AchievementCondition =
   | { readonly kind: 'stat'; readonly stat: CountedStat; readonly value: number }
@@ -16,7 +25,8 @@ export type AchievementCondition =
   | { readonly kind: 'production'; readonly value: number }
   | { readonly kind: 'owned'; readonly defense: DefenseId; readonly value: number }
   | { readonly kind: 'ownedEach'; readonly value: number }
-  | { readonly kind: 'ownedAny'; readonly value: number };
+  | { readonly kind: 'ownedAny'; readonly value: number }
+  | { readonly kind: 'platinum'; readonly value: number };
 
 export interface AchievementDef {
   readonly id: string;
@@ -65,6 +75,31 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = [
 
   stat('bonRetour', 'offlineReturns', 1),
   stat('sauvegardePrudente', 'exports', 1),
+
+  // Grosse mise à jour : 20 succès de plus.
+  first('premierSatellite', 'satellite'),
+  first('premierQuantique', 'quantique'),
+  first('premiereAlliance', 'alliance'),
+  first('premiereBaseLunaire', 'baseLunaire'),
+
+  stat('doigtDeFer', 'clicks', 100_000),
+  earned('galaxie', 1e15),
+  earned('univers', 1e18),
+  production('tsunami', 1_000_000_000),
+
+  { id: 'grandCollectionneur', condition: { kind: 'ownedEach', value: 50 } },
+  { id: 'legion', condition: { kind: 'ownedAny', value: 200 } },
+  stat('arsenalComplet', 'upgradesBought', 16),
+
+  stat('coinCoinDore', 'goldenDucks', 1),
+  stat('chasseurDOr', 'goldenDucks', 50),
+  stat('premiereVictoire', 'attacksWon', 1),
+  stat('forteresse', 'attacksWon', 50),
+  stat('leconRetenue', 'attacksLost', 1),
+  stat('premierClient', 'contractsCompleted', 1),
+  stat('carnetDAdresses', 'contractsCompleted', 25),
+  stat('affaireConclue', 'prestiges', 1),
+  { id: 'collectionPlatine', condition: { kind: 'platinum', value: 100 } },
 ];
 
 export type AchievementId = string;

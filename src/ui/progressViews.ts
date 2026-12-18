@@ -17,13 +17,7 @@ export function achievementCondition(achievement: AchievementDef): string {
   const n = (value: number) => formatRound(value);
   switch (c.kind) {
     case 'stat':
-      return c.stat === 'clicks'
-        ? t.achievements.conditions.clicks(n(c.value))
-        : c.stat === 'upgradesBought'
-          ? t.achievements.conditions.upgradesBought(n(c.value))
-          : c.stat === 'offlineReturns'
-            ? t.achievements.conditions.offlineReturns()
-            : t.achievements.conditions.exports();
+      return t.achievements.conditions[c.stat](n(c.value));
     case 'totalEarnings':
       return t.achievements.conditions.totalEarnings(n(c.value));
     case 'production':
@@ -34,6 +28,8 @@ export function achievementCondition(achievement: AchievementDef): string {
       return t.achievements.conditions.ownedEach(n(c.value));
     case 'ownedAny':
       return t.achievements.conditions.ownedAny(n(c.value));
+    case 'platinum':
+      return t.achievements.conditions.platinum(n(c.value));
   }
 }
 
