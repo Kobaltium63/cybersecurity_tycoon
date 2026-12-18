@@ -38,6 +38,7 @@ import { installSection, registerServiceWorker } from './pwa.ts';
 import { EventsLayer } from './eventsLayer.ts';
 import { showEndingScreen } from './endingScreen.ts';
 import { calibrationFromAddress } from './addressOptions.ts';
+import { applyBonusCode } from './bonusCodes.ts';
 import { connectHiddenAutoBuy } from './hiddenAutoBuy.ts';
 import { connectHiddenBakeryRelaunch } from './hiddenBakeryRelaunch.ts';
 import { runAttackDialog } from './minigames.ts';
@@ -704,6 +705,7 @@ export function startApp(root: HTMLElement): void {
     }
   });
 
+  if (!isUniverseComplete(state)) applyBonusCode(state, window.location.search);
   checkContract();
   unlockAchievements();
   render();

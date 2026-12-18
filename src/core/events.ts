@@ -94,9 +94,10 @@ export function tickEvents(state: GameState, seconds: number, random: Random): E
       events.active = { kind: 'golden', endsAt: now + GOLDEN_DUCK.visibleSeconds };
       events.nextGoldenAt = now + goldenDelay(state, random);
       notices.push({ type: 'goldenSpawned' });
-    } else if (urssaf.nextIn === 0 && attacksEnabled(state)) {
+    } else if ((urssaf.nextIn === 0 && attacksEnabled(state)) || (events.urssafAt >= 0 && now >= events.urssafAt)) {
       // Le malus commence tout de suite, avant même que le joueur ferme l'avis.
       events.active = { kind: 'urssaf' };
+      events.urssafAt = -1;
       urssaf.penaltyLeft = URSSAF.penaltySeconds;
       urssaf.nextIn = urssafDelay(random);
       notices.push({ type: 'urssafSpawned' });
@@ -126,6 +127,14 @@ export function catchGoldenDuck(state: GameState): boolean {
   });
   state.stats.goldenDucks += 1;
   return true;
+}
+
+/**
+ * Versement exceptionnel : un contrôle de l'URSSOUF arrive dans quelques secondes, même avant
+ * le premier Pare-feu. Comme les autres, il attend la fin d'un événement en cours.
+ */
+export function exceptionalPayment(state: GameState): void {
+  state.events.urssafAt = state.events.clock + URSSAF.requestDelaySeconds;
 }
 
 /** Le joueur ferme l'avis de contrôle de l'URSSOUF. Le malus, lui, continue. */

@@ -39,6 +39,8 @@ export const URSSAF = {
   productionMultiplier: 0.5,
   /** …pendant cette durée. */
   penaltySeconds: 10 * 60,
+  /** Délai avant un contrôle demandé hors calendrier (versement exceptionnel). */
+  requestDelaySeconds: 3,
 } as const;
 
 /** Pause minimale entre la fin d'un événement et le début du suivant. */
