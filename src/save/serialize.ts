@@ -56,6 +56,15 @@ function isCount(value: unknown, max: number): value is number {
   return typeof value === 'number' && Number.isInteger(value) && value >= 0 && value <= max;
 }
 
+/**
+ * Nombre entier de canards de platine. Il dépasse Number.MAX_SAFE_INTEGER (9 × 10¹⁵) vers
+ * 10 à 12 heures de jeu : au-delà, un nombre JavaScript reste entier, simplement arrondi.
+ * Le plafond est donc celui des montants, pas celui des entiers « sûrs ».
+ */
+function isPlatinum(value: unknown): value is number {
+  return isAmount(value) && Number.isInteger(value);
+}
+
 /** Nombre maximal d'identifiants acceptés dans une liste (améliorations, succès). */
 const MAX_LIST_LENGTH = 200;
 
@@ -76,7 +85,7 @@ export function fromSaveData(raw: unknown, now: number): LoadResult {
 
   const { money, runEarnings, totalEarnings, platinum, savedAt, owned, stats, settings, upgrades, achievements, contracts } = data;
   if (!isAmount(money) || !isAmount(runEarnings) || !isAmount(totalEarnings)) return { ok: false, error: 'donnees' };
-  if (!isCount(platinum, Number.MAX_SAFE_INTEGER)) return { ok: false, error: 'donnees' };
+  if (!isPlatinum(platinum)) return { ok: false, error: 'donnees' };
   if (!isAmount(savedAt)) return { ok: false, error: 'donnees' };
   if (!isRecord(owned) || !isRecord(stats) || !isRecord(settings)) return { ok: false, error: 'donnees' };
 

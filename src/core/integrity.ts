@@ -73,7 +73,10 @@ export function findImpossibleValues(state: GameState, savedAt: number): Integri
   if (!atMost(state.money + spentThisRun(state), state.runEarnings)) problems.push('depenses');
 
   // Les canards de platine viennent uniquement des reventes (étalonnage compris).
-  if (state.platinum > platinumForEarnings(state.totalEarnings) * CALIBRATION_FACTOR) problems.push('platine');
+  // Au-delà de 9 × 10¹⁵, les nombres sont arrondis : marge relative seulement, car en dessous
+  // un seul canard de platine de trop reste une triche.
+  const maxPlatinum = platinumForEarnings(state.totalEarnings) * CALIBRATION_FACTOR;
+  if (state.platinum > maxPlatinum * (1 + INTEGRITY_RELATIVE_TOLERANCE)) problems.push('platine');
   if (state.platinum > 0 && state.stats.prestiges === 0) problems.push('reventes');
 
   // Une amélioration de défense demande 15 exemplaires ; un niveau de clic demande le précédent.

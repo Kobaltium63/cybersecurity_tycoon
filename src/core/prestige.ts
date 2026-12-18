@@ -96,7 +96,8 @@ export function canPrestige(state: GameState): boolean {
 export function sellCompany(state: GameState): number {
   if (!canPrestige(state)) return 0;
   const gain = platinumGain(state.totalEarnings, state.platinum, state.calibration);
-  state.platinum += gain;
+  // Le nouveau total exact, plutôt qu'une addition qui s'arrondirait au-delà de 9 × 10¹⁵.
+  state.platinum = Math.max(state.platinum, platinumForEarnings(state.totalEarnings) * state.calibration);
   state.money = 0;
   state.runEarnings = 0;
   state.owned = emptyOwned();

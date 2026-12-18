@@ -754,6 +754,8 @@ export const fr = {
       'Ta sauvegarde a été modifiée en dehors du jeu : elle est refusée et une nouvelle partie commence. Une copie de l’ancienne a été gardée.',
     impossibleSave:
       'Ta sauvegarde contient des chiffres impossibles : elle est refusée et une nouvelle partie commence. Une copie de l’ancienne a été gardée.',
+    recoveredSave:
+      'Bonne nouvelle : ta partie précédente, refusée par une ancienne version du jeu, a été retrouvée et remise en place.',
     close: 'Fermer',
   },
 };
