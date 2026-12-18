@@ -34,7 +34,7 @@ import { Particles, Toasts, celebrate, fadeIn, floatGain, levelUp, pop, ringAt, 
 import { SoundBoard } from './sound.ts';
 import { installSection, registerServiceWorker } from './pwa.ts';
 import { EventsLayer } from './eventsLayer.ts';
-import { boostFromAddress } from './addressBoost.ts';
+import { calibrationFromAddress } from './addressOptions.ts';
 import { connectHiddenAutoBuy } from './hiddenAutoBuy.ts';
 import { connectHiddenBakeryRelaunch } from './hiddenBakeryRelaunch.ts';
 import { runAttackDialog } from './minigames.ts';
@@ -59,10 +59,10 @@ export function startApp(root: HTMLElement): void {
   const notices: string[] = [];
 
   // --- Chargement de la partie ---
-  /** Patch « canards » : production ×2 avec ?canards dans l'adresse, pour toute partie chargée. */
-  const addressBoost = boostFromAddress(window.location.search);
+  /** Étalonnage lu dans l'adresse, appliqué à toute partie chargée. */
+  const calibration = calibrationFromAddress(window.location.search);
   let state: GameState = createInitialState(now());
-  state.addressBoost = addressBoost;
+  state.calibration = calibration;
   /** Résumé de l'absence depuis la dernière sauvegarde, affiché une fois la page prête. */
   let absenceOnLoad: AbsenceReport | null = null;
   const saved = storage.read();
@@ -70,7 +70,7 @@ export function startApp(root: HTMLElement): void {
     const loaded = decodeSave(saved, now());
     if (loaded.ok) {
       state = loaded.state;
-      state.addressBoost = addressBoost;
+      state.calibration = calibration;
       absenceOnLoad = applyAbsence(state, loaded.savedAt, now(), 'closed');
     } else {
       // La sauvegarde refusée est gardée de côté, puis une nouvelle partie commence.
@@ -273,7 +273,7 @@ export function startApp(root: HTMLElement): void {
       const result = importGame(code, now());
       if (!result.ok) return;
       state = result.state;
-      state.addressBoost = addressBoost;
+      state.calibration = calibration;
       afterStateReplaced();
       toasts.show(t.more.importSuccess, 'success');
     },
@@ -281,7 +281,7 @@ export function startApp(root: HTMLElement): void {
       const settings = { ...state.settings };
       state = createInitialState(now());
       state.settings = settings;
-      state.addressBoost = addressBoost;
+      state.calibration = calibration;
       afterStateReplaced();
       toasts.show(t.more.resetDone, 'success');
     },
@@ -646,5 +646,5 @@ export function startApp(root: HTMLElement): void {
   if (document.hidden) onHide();
   else startLoop();
   if (absenceOnLoad) showAbsence(absenceOnLoad);
-  if (addressBoost > 1) toasts.show(t.addressBoost.active(formatAmount(addressBoost)), 'success');
+  if (calibration > 1) toasts.show(t.calibration.active(formatAmount(calibration)), 'success');
 }
