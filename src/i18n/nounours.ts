@@ -143,6 +143,17 @@ export const nounours: Strings = {
     },
   },
 
+  globalUpgradeInfo: {
+    global1: { name: 'Inventaire des pipeaux', text: 'Pimprenelle a tout compté. Il en manque trois. Nicolas siffle d’un air innocent.' },
+    global2: { name: 'Chacun son pipeau', text: 'Plus personne ne souffle dans le pipeau des autres. C’est plus propre, et ça part moins en embrouille.' },
+    global3: { name: 'Pipeaux codés', text: 'Nounours joue en langage secret. Même lui ne comprend plus rien, mais ça rapporte grave.' },
+    global4: { name: 'Carnet du Patron', text: 'Le Patron note tout dans un petit carnet. Surtout les BOUM. Il y a beaucoup de BOUM.' },
+    global5: { name: 'Plan anti-embrouille', text: 'Si ça part en vrille : on débranche, on prévient le Patron, on ne paie jamais rien. OKLM.' },
+    global6: { name: 'Chambres séparées', text: 'Nicolas et Pimprenelle ont enfin chacun leur chambre. Les embrouilles restent de l’autre côté du mur.' },
+    global7: { name: 'Confiance zéro', text: 'Même Nounours doit montrer patte blanche pour rentrer chez lui. Il râle, mais il la montre.' },
+    global8: { name: 'Pipeau planétaire', text: 'La planète entière joue du pipeau. Faux, mais tous ensemble. Bonne nuit… EN FAIT NON !' },
+  },
+
   clickUpgradeInfo: {
     clic1: { name: 'Pipeau en bois', text: 'Il sonne un peu moins faux. Un tout petit peu.' },
     clic2: { name: 'Souffle de champion', text: 'Nounours s’entraîne tous les matins. OHOHOHOH !' },

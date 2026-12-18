@@ -1,6 +1,6 @@
 /** Améliorations : effets, conditions et achat. Logique pure. */
-import { CLICK_PRODUCTION_SHARE } from '../data/balance.ts';
-import { CLICK_UPGRADES, UPGRADES, getUpgrade, type UpgradeDef, type UpgradeId } from '../data/upgrades.ts';
+import { CLICK_PRODUCTION_SHARE, VISIBILITY_RATIO } from '../data/balance.ts';
+import { CLICK_UPGRADES, GLOBAL_UPGRADES, UPGRADES, getUpgrade, type UpgradeDef, type UpgradeId } from '../data/upgrades.ts';
 import type { DefenseId } from '../data/defenses.ts';
 import type { GameState } from './state.ts';
 
@@ -14,6 +14,13 @@ export function defenseUpgradeMultiplier(state: GameState, defense: DefenseId): 
   for (const upgrade of UPGRADES) {
     if (upgrade.kind === 'defense' && upgrade.defense === defense && hasUpgrade(state, upgrade.id)) multiplier *= upgrade.multiplier;
   }
+  return multiplier;
+}
+
+/** Multiplicateur de toute la production dû aux améliorations de fin de partie. */
+export function globalUpgradeMultiplier(state: GameState): number {
+  let multiplier = 1;
+  for (const upgrade of GLOBAL_UPGRADES) if (hasUpgrade(state, upgrade.id)) multiplier *= upgrade.multiplier;
   return multiplier;
 }
 
@@ -41,9 +48,12 @@ export function upgradeStatus(state: GameState, upgrade: UpgradeDef, defenseUnlo
     if (upgrade.visibleFrom !== undefined && state.owned[upgrade.defense] < upgrade.visibleFrom) return 'hidden';
     return state.owned[upgrade.defense] >= upgrade.required ? 'available' : 'locked';
   }
-  // Clic : seul le prochain niveau de la série est montré.
-  const previous = CLICK_UPGRADES.find((u) => u.level === upgrade.level - 1);
+  // Clic et fin de partie : seul le prochain niveau de la série est montré.
+  const series: readonly UpgradeDef[] = upgrade.kind === 'click' ? CLICK_UPGRADES : GLOBAL_UPGRADES;
+  const previous = series.find((u) => u.kind === upgrade.kind && u.level === upgrade.level - 1);
   if (previous && !hasUpgrade(state, previous.id)) return 'hidden';
+  // Fin de partie : montrée à partir de la moitié de son prix en gains de la partie.
+  if (upgrade.kind === 'global' && state.runEarnings < upgrade.price * VISIBILITY_RATIO) return 'hidden';
   return 'available';
 }
 

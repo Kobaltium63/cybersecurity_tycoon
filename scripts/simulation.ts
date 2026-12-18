@@ -119,6 +119,8 @@ function choosePlan(state: GameState, time: number, options: SimulationOptions):
         const def = getDefense(upgrade.defense);
         const current = defenseProduction(def, state.owned[def.id]) * defenseUpgradeMultiplier(state, def.id) * multiplier;
         extra = current * (upgrade.multiplier - 1) * (1 + cps * share);
+      } else if (upgrade.kind === 'global') {
+        extra = production * (upgrade.multiplier - 1) * (1 + cps * share);
       } else {
         extra = cps * (upgrade.share - share) * production;
       }

@@ -139,6 +139,9 @@ export const RANSOM_SYMBOLS: readonly string[] = [
 /** Icône des améliorations de clic : un curseur de souris. */
 export const CLICK_ICON = icon('<path d="M9 4 L9 25 L14 20 L18 28 L21.5 26.5 L17.5 18.5 L24 18.5 Z"/>');
 
+/** Icône des améliorations de fin de partie : la Terre sous un bouclier. */
+export const GLOBAL_ICON = icon('<path d="M16 3 L27 7 V15 C27 22 22 27 16 29 C10 27 5 22 5 15 V7 Z"/><circle cx="16" cy="15.5" r="6"/><path d="M10 15.5 H22 M16 9.5 C13.5 11.5 13.5 19.5 16 21.5 M16 9.5 C18.5 11.5 18.5 19.5 16 21.5"/>');
+
 /** Icône des succès : une médaille. */
 export const MEDAL_ICON = icon('<circle cx="16" cy="19" r="8"/><path d="M11 12 L7 3 H13 L16 10 M21 12 L25 3 H19 L16 10"/><path d="M16 15 L17.3 17.6 L20 18 L18 19.9 L18.5 22.6 L16 21.3 L13.5 22.6 L14 19.9 L12 18 L14.7 17.6 Z"/>');
 

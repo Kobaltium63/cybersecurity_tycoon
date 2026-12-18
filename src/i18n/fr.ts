@@ -7,7 +7,7 @@ import type { DecorId } from '../data/decor.ts';
 import type { PerkId } from '../data/prestige.ts';
 import type { ThemeId } from '../core/state.ts';
 import type { DefenseId } from '../data/defenses.ts';
-import type { ClickUpgradeId, SecretUpgradeId } from '../data/upgrades.ts';
+import type { ClickUpgradeId, GlobalUpgradeId, SecretUpgradeId } from '../data/upgrades.ts';
 
 export const fr = {
   lang: 'fr',
@@ -137,6 +137,7 @@ export const fr = {
     none: 'Aucune amélioration pour l’instant. Continue à recruter des défenses !',
     defenseEffect: (name: string, multiplier: string) => `${name} : production ×${multiplier}`,
     clickEffect: (percent: string) => `Chaque clic rapporte aussi ${percent} % de ta production par seconde`,
+    globalEffect: (multiplier: string) => `Toute la production ×${multiplier}`,
     requires: (count: string, name: string, current: string) => `Il faut ${count} ${name} (tu en as ${current})`,
     buy: 'Acheter',
     buyLabel: (name: string, price: string) => `Acheter l’amélioration ${name} pour ${price} mini-canards`,
@@ -166,6 +167,17 @@ export const fr = {
       text: 'Cinq cents stagiaires embauchés d’un coup. Premier jour : tout le monde passe au gestionnaire de mots de passe et à la double authentification. Adieu « 1234 » !',
     },
   } satisfies Record<SecretUpgradeId, { name: string; text: string }>,
+
+  globalUpgradeInfo: {
+    global1: { name: 'Inventaire complet', text: 'On ne protège bien que ce qu’on connaît : chaque appareil et chaque logiciel est enfin sur la liste.' },
+    global2: { name: 'Moindre privilège', text: 'Chacun n’a accès qu’à ce dont il a besoin. Un compte piraté fait beaucoup moins de dégâts.' },
+    global3: { name: 'Chiffrement partout', text: 'Disques, sauvegardes, messages : même volés, les fichiers chiffrés restent illisibles.' },
+    global4: { name: 'Journaux centralisés', text: 'Tous les événements au même endroit, gardés assez longtemps pour comprendre ce qui s’est passé.' },
+    global5: { name: 'Plan de réponse aux incidents', text: 'Qui appeler, quoi débrancher, qui prévenir : tout est décidé à l’avance, pas en pleine panique.' },
+    global6: { name: 'Réseau cloisonné', text: 'Le réseau est découpé en zones séparées : un intrus coincé dans une pièce ne visite pas toute la maison.' },
+    global7: { name: 'Zéro confiance', text: 'Chaque accès est vérifié, à chaque fois, même depuis l’intérieur. Rien n’est acquis d’avance.' },
+    global8: { name: 'Planète sensibilisée', text: 'Toute la planète sait repérer un hameçonnage et active la double authentification. Le rêve de tout canard.' },
+  } satisfies Record<GlobalUpgradeId, { name: string; text: string }>,
 
   clickUpgradeInfo: {
     clic1: { name: 'Clavier mécanique', text: 'Clac-clac-coin. Tes clics sonnent plus professionnels.' },

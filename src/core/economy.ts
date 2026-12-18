@@ -13,7 +13,7 @@ import { ACHIEVEMENT_BONUS } from '../data/achievements.ts';
 import { DEFENSES, type DefenseDef } from '../data/defenses.ts';
 import { prestigeMultiplier } from './prestige.ts';
 import type { GameState } from './state.ts';
-import { clickShare, defenseUpgradeMultiplier } from './upgrades.ts';
+import { clickShare, defenseUpgradeMultiplier, globalUpgradeMultiplier } from './upgrades.ts';
 
 /** Prix du prochain exemplaire : prixDepart × 1,15^possédés. */
 export function unitPrice(def: DefenseDef, owned: number): number {
@@ -97,9 +97,12 @@ export function achievementMultiplier(state: GameState): number {
   return 1 + ACHIEVEMENT_BONUS * state.achievements.length;
 }
 
-/** Bonus permanents : prestige × succès × étalonnage. */
+/**
+ * Bonus qui ne dépendent pas du temps : prestige × succès × améliorations de fin de partie ×
+ * étalonnage. (Les améliorations de fin de partie sont perdues au prestige, comme les autres.)
+ */
 export function permanentMultiplier(state: GameState): number {
-  return prestigeMultiplier(state.platinum) * achievementMultiplier(state) * state.calibration;
+  return prestigeMultiplier(state.platinum) * achievementMultiplier(state) * globalUpgradeMultiplier(state) * state.calibration;
 }
 
 /** Bonus temporaires sur la production : canard doré (×5), attaque perdue (×0,5). */
