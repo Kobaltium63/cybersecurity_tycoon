@@ -35,7 +35,6 @@ import { Particles, Toasts, celebrate, fadeIn, floatGain, levelUp, pop, ringAt, 
 import { SoundBoard } from './sound.ts';
 import { installSection, registerServiceWorker } from './pwa.ts';
 import { EventsLayer } from './eventsLayer.ts';
-import { urssafDialog } from './urssafDialog.ts';
 import { calibrationFromAddress } from './addressOptions.ts';
 import { connectHiddenAutoBuy } from './hiddenAutoBuy.ts';
 import { connectHiddenBakeryRelaunch } from './hiddenBakeryRelaunch.ts';
@@ -45,6 +44,7 @@ import { PrestigePanel } from './prestigePanel.ts';
 import { AchievementsView, StatsView, achievementName, formatDuration } from './progressViews.ts';
 import { TipBanner } from './tipBanner.ts';
 import { UpgradesPanel, upgradeName } from './upgradesPanel.ts';
+import { urssafDialog } from './urssafDialog.ts';
 
 type TabId = 'defenses' | 'upgrades' | 'contracts' | 'prestige' | 'more';
 const TABS: readonly TabId[] = ['defenses', 'upgrades', 'contracts', 'prestige', 'more'];
