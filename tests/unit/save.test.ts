@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { createInitialState, type GameState } from '../../src/core/state.ts';
+import { createInitialState, emptyOwned, type GameState } from '../../src/core/state.ts';
 import { EXPORT_PREFIX, LEGACY_EXPORT_PREFIX, exportGame, importGame } from '../../src/save/exportCode.ts';
 import { migrate } from '../../src/save/migrations.ts';
 import { protect } from '../../src/save/protection.ts';
@@ -156,7 +156,8 @@ describe('migrations', () => {
     expect(state.runEarnings).toBe(v1.runEarnings);
     expect(state.totalEarnings).toBe(v1.totalEarnings);
     expect(state.platinum).toBe(v1.platinum);
-    expect(state.owned).toEqual(v1.owned);
+    // Les défenses ajoutées depuis (grosse mise à jour) démarrent à zéro.
+    expect(state.owned).toEqual({ ...emptyOwned(), ...v1.owned });
     expect(state.settings).toEqual({ ...v1.settings, moreTime: false, autoBuy: [], sound: true, theme: 'cyber' });
     expect(state.contracts).toEqual([]);
     expect(state.stats.prestiges).toBe(0);
@@ -180,7 +181,7 @@ describe('migrations', () => {
     expect(state.money).toBe(v3.money);
     expect(state.runEarnings).toBe(v3.runEarnings);
     expect(state.totalEarnings).toBe(v3.totalEarnings);
-    expect(state.owned).toEqual(v3.owned);
+    expect(state.owned).toEqual({ ...emptyOwned(), ...v3.owned });
     expect(state.upgrades).toEqual(v3.upgrades);
     expect(state.achievements).toEqual(v3.achievements);
     expect(state.stats).toEqual({ ...v3.stats, prestiges: 0 });
