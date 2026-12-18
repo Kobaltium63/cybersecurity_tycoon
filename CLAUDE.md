@@ -177,6 +177,16 @@ Depuis l'étape 7, signer un contrat coûte des mini-canards : quelques secondes
 
 Les quatre derniers avantages (deuxième série, demandée par Baptiste) s'étalent jusqu'à 20 Bn canards de platine.
 
+### Fin du jeu
+
+Demandée par Baptiste.
+
+- Elle arrive quand les gains cumulés depuis toujours atteignent 10¹⁰⁰ mini-canards (un gogol) : tous les mini-canards possibles de l'univers ont été créés.
+- Une page plein écran l'annonce, dans les deux thèmes (mini-canards ou pipeaux), avec un résumé du parcours : temps de jeu, clics, reventes, canards de platine.
+- Son seul bouton relance une partie entièrement remise à zéro : mini-canards, défenses, améliorations, contrats, canards de platine, succès et statistiques. Seuls les réglages (thème, sons, effets…) sont gardés. Échap ne ferme pas la page.
+- Pendant la page de fin, le temps ne compte plus. Si le joueur ferme le jeu avant de recommencer, la page revient à la prochaine ouverture.
+- Choix validé : avec l'économie actuelle, la simulation longue plafonne vers 10⁴⁶ après 500 heures de jeu parfait. Cette fin est donc symbolique, comme « Stagiaires associés ».
+
 ### Gains hors ligne
 
 - 50 % de la production normale, dans la limite de 8 heures, à partir d'une minute d'absence.

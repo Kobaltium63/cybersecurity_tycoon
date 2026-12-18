@@ -746,6 +746,24 @@ export const fr = {
     active: (factor: string) => `Étalonnage activé : toute la production ×${factor}, et ×${factor} sur les canards de platine à la revente`,
   },
 
+  ending: {
+    title: 'Fin du jeu : l’univers est plein de canards !',
+    headline: 'Un gogol de mini-canards',
+    number: '10¹⁰⁰, un 1 suivi de 100 zéros',
+    lines: [
+      'Tu as créé tous les mini-canards possibles dans l’univers. Il n’en reste plus un seul à fabriquer.',
+      'C’est bien plus que le nombre d’atomes dans tout l’univers observable (environ 10⁸⁰). Il n’y a plus de place, même pour un tout petit canard en plastique.',
+      'Le jeu est terminé. Bravo, et merci d’avoir joué !',
+    ],
+    tip: 'Dernier conseil avant de partir : une sauvegarde, ça se teste. Vérifie de temps en temps que tu sais vraiment récupérer tes fichiers.',
+    summaryTitle: 'Ton parcours',
+    platinumLabel: 'Canards de platine',
+    restartInfo:
+      'La partie recommence entièrement à zéro, dans le garage : mini-canards, défenses, canards de platine, succès et statistiques. Tes réglages sont gardés.',
+    restart: 'Recommencer dans le garage',
+    done: 'Un nouvel univers commence. Le garage t’attend !',
+  },
+
   storage: {
     unavailable:
       'Ton navigateur bloque la sauvegarde : ta partie sera perdue en fermant la page. Utilise l’export dans « Plus » pour la garder.',

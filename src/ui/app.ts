@@ -5,6 +5,7 @@
 import { checkAchievements } from '../core/achievements.ts';
 import { autoBuy, setAutoBuy } from '../core/autoBuy.ts';
 import { decorFor } from '../core/decor.ts';
+import { endingSummary, isUniverseComplete, restartGame } from '../core/ending.ts';
 import { hasPerk, sellCompany } from '../core/prestige.ts';
 import { completeContractsIfDone, relaunchContracts, startContract } from '../core/contracts.ts';
 import { catchGoldenDuck, finishAttack, startAttack, tickEvents, type EventNotice } from '../core/events.ts';
@@ -35,6 +36,7 @@ import { Particles, Toasts, celebrate, fadeIn, floatGain, levelUp, pop, ringAt, 
 import { SoundBoard } from './sound.ts';
 import { installSection, registerServiceWorker } from './pwa.ts';
 import { EventsLayer } from './eventsLayer.ts';
+import { showEndingScreen } from './endingScreen.ts';
 import { calibrationFromAddress } from './addressOptions.ts';
 import { connectHiddenAutoBuy } from './hiddenAutoBuy.ts';
 import { connectHiddenBakeryRelaunch } from './hiddenBakeryRelaunch.ts';
@@ -288,10 +290,7 @@ export function startApp(root: HTMLElement): void {
       toasts.show(t.more.importSuccess, 'success');
     },
     reset() {
-      const settings = { ...state.settings };
-      state = createInitialState(now());
-      state.settings = settings;
-      state.calibration = calibration;
+      state = restartGame(state, now());
       afterStateReplaced();
       toasts.show(t.more.resetDone, 'success');
     },
@@ -539,6 +538,28 @@ export function startApp(root: HTMLElement): void {
     render();
   }
 
+  // --- Fin du jeu : 10¹⁰⁰ mini-canards créés depuis toujours ---
+  /**
+   * Vrai pendant que la page de fin est affichée : le temps ne compte plus, rien ne se
+   * produit. La partie reste sauvegardée telle quelle jusqu'au bouton « Recommencer » :
+   * si le joueur ferme le jeu avant, la page de fin revient à la prochaine ouverture.
+   */
+  let ended = false;
+  function checkEnding(): void {
+    if (ended || !isUniverseComplete(state)) return;
+    ended = true;
+    saveGame();
+    sounds.play('prestige');
+    void showEndingScreen(endingSummary(state)).then(() => {
+      state = restartGame(state, now());
+      ended = false;
+      lastTick = performance.now();
+      afterStateReplaced();
+      statsView.update(state);
+      toasts.show(t.ending.done, 'success');
+    });
+  }
+
   // --- Boucle de jeu : la progression suit le temps réellement écoulé ---
   let lastTick = performance.now();
   /** Heure (horloge de l'appareil) de la dernière image affichée. */
@@ -546,6 +567,10 @@ export function startApp(root: HTMLElement): void {
   let lastSlowUpdate = 0;
   const tick = () => {
     const current = performance.now();
+    if (ended) {
+      lastTick = current;
+      return;
+    }
     const seconds = (current - lastTick) / 1000;
     advance(state, seconds);
     announce(tickEvents(state, seconds, Math.random));
@@ -564,10 +589,11 @@ export function startApp(root: HTMLElement): void {
     }
     lastFrameAt = now();
     tick();
+    checkEnding();
     render();
     tipBanner.tick(time);
     // Succès et statistiques : deux fois par seconde suffisent.
-    if (time - lastSlowUpdate >= 500) {
+    if (!ended && time - lastSlowUpdate >= 500) {
       lastSlowUpdate = time;
       checkContract();
       runAutoBuy();
@@ -611,6 +637,11 @@ export function startApp(root: HTMLElement): void {
    * qu'une fois : la boucle de jeu repart de maintenant.
    */
   const comeBack = (leftAt: number) => {
+    if (ended) {
+      lastTick = performance.now();
+      lastFrameAt = now();
+      return;
+    }
     const report = applyAbsence(state, leftAt, now(), 'hidden');
     lastTick = performance.now();
     lastFrameAt = now();
@@ -660,6 +691,7 @@ export function startApp(root: HTMLElement): void {
   statsView.update(state);
   if (document.hidden) onHide();
   else startLoop();
-  if (absenceOnLoad) showAbsence(absenceOnLoad);
+  if (absenceOnLoad && !isUniverseComplete(state)) showAbsence(absenceOnLoad);
+  checkEnding();
   if (calibration > 1) toasts.show(t.calibration.active(formatAmount(calibration)), 'success');
 }
