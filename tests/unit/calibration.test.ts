@@ -97,6 +97,8 @@ describe('étalonnage : canards de platine', () => {
     const state = createInitialState(0);
     state.runEarnings = state.totalEarnings = 4e9;
     state.platinum = platinum;
+    // Canards de platine déjà possédés, reçus à une revente faite avec ce même étalonnage.
+    state.platinumBase = Math.min(platinum / calibration, platinumForEarnings(state.totalEarnings));
     state.stats.prestiges = platinum > 0 ? 1 : 0;
     state.calibration = calibration;
     return state;

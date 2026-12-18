@@ -40,3 +40,10 @@ export const AUTOSAVE_INTERVAL_MS = 10_000;
 
 /** Nombre maximal d'exemplaires d'une défense accepté dans une sauvegarde. */
 export const MAX_OWNED = 100_000;
+
+/**
+ * Fin du jeu (demandée par Baptiste) : à 10¹⁰⁰ mini-canards gagnés depuis toujours (un gogol),
+ * tous les mini-canards possibles de l'univers ont été créés. Une page de fin s'affiche,
+ * puis la partie recommence entièrement à zéro.
+ */
+export const UNIVERSE_EARNINGS = 1e100;

@@ -48,6 +48,8 @@ function sampleState(): GameState {
   // Trois canards de platine demandent au moins 90 millions de gains cumulés.
   state.totalEarnings = 100_000_000;
   state.platinum = 3;
+  // Reçus sans étalonnage : ils sont tous « de base ».
+  state.platinumBase = 3;
   state.owned.stagiaire = 27;
   state.owned.antivirus = 12;
   state.owned.pareFeu = 1;

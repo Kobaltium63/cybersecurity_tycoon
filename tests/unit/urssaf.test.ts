@@ -143,10 +143,10 @@ describe('impossible de s’en débarrasser', () => {
 });
 
 describe('sauvegarde', () => {
-  it('une sauvegarde d’avant le contrôle (version 7) se charge sans malus', () => {
+  it('une sauvegarde d’avant le contrôle (version 8) se charge sans malus', () => {
     const state = defendedState();
     const { urssaf: _urssaf, ...data } = toSaveData(state, T0);
-    const result = decodeSave(protect(JSON.stringify({ ...data, version: 7 }), () => 0.5), T0);
+    const result = decodeSave(protect(JSON.stringify({ ...data, version: 8 }), () => 0.5), T0);
     expect(result.ok).toBe(true);
     if (!result.ok) return;
     expect(result.state.urssaf).toEqual({ nextIn: -1, penaltyLeft: 0 });

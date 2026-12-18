@@ -4,7 +4,7 @@
  */
 import type { BuyMode, ThemeId } from '../core/state.ts';
 
-export const SAVE_VERSION = 8;
+export const SAVE_VERSION = 9;
 /**
  * Dernière version enregistrée en clair (avant l'étape 5). Une sauvegarde en clair d'une
  * version plus récente a forcément été modifiée à la main.
@@ -89,12 +89,21 @@ export interface SaveDataV7 extends Omit<SaveDataV6, 'version' | 'settings'> {
 }
 
 /**
- * Version 8 : contrôle de l'URSSOUF (secondes avant le prochain, secondes de malus
- * restantes), pour qu'un rechargement de la page ne l'efface pas.
+ * Version 8 : canards de platine « de base » déjà encaissés (sans l'étalonnage), pour qu'une
+ * partie revendue avec ?canards puisse encore être revendue sans.
  */
 export interface SaveDataV8 extends Omit<SaveDataV7, 'version'> {
   version: 8;
+  platinumBase: number;
+}
+
+/**
+ * Version 9 : contrôle de l'URSSOUF (secondes avant le prochain, secondes de malus
+ * restantes), pour qu'un rechargement de la page ne l'efface pas.
+ */
+export interface SaveDataV9 extends Omit<SaveDataV8, 'version'> {
+  version: 9;
   urssaf: { nextIn: number; penaltyLeft: number };
 }
 
-export type SaveData = SaveDataV8;
+export type SaveData = SaveDataV9;

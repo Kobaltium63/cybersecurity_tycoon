@@ -123,6 +123,13 @@ export interface GameState {
   totalEarnings: number;
   /** Canards de platine possédés. */
   platinum: number;
+  /**
+   * Canards de platine « de base » déjà encaissés : ⌊10 × √(gains cumulés / 1 milliard)⌋ au
+   * moment de la dernière revente, sans l'étalonnage. Une revente rapporte la différence avec
+   * ce nombre (multipliée par l'étalonnage du moment) : une partie revendue avec ?canards
+   * peut ainsi être revendue sans, et inversement.
+   */
+  platinumBase: number;
   /** Nombre d'exemplaires de chaque défense. */
   owned: Record<DefenseId, number>;
   /** Améliorations achetées pendant la partie (perdues au prestige). */
@@ -181,6 +188,7 @@ export function createInitialState(now: number): GameState {
     runEarnings: 0,
     totalEarnings: 0,
     platinum: 0,
+    platinumBase: 0,
     owned: emptyOwned(),
     upgrades: [],
     achievements: [],

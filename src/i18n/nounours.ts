@@ -599,6 +599,24 @@ export const nounours: Strings = {
     moved: (name: string) => `Nounours déménage : ${name} ! Pom-popopom !`,
   },
 
+  ending: {
+    title: 'Fin du jeu : y a plus de pipeaux, boloss !',
+    headline: 'Un gogol de pipeaux',
+    number: '10¹⁰⁰, un 1 suivi de 100 zéros',
+    lines: [
+      'Nounours et son équipe ont créé tous les pipeaux possibles dans l’univers. Il n’en reste plus un seul à souffler.',
+      'C’est bien plus que le nombre d’atomes dans tout l’univers observable (environ 10⁸⁰). Même le Marchand de sable n’a plus de place pour son sable. Balek, c’est la fin.',
+      'Le jeu est terminé. Bonne nuit les tipeu… et cette fois, EN FAIT OUI !',
+    ],
+    tip: 'Flash info avant dodo : une sauvegarde, ça se teste. Vérifie de temps en temps que tu sais vraiment récupérer tes fichiers.',
+    summaryTitle: 'Ta carrière',
+    platinumLabel: 'Disques d’or',
+    restartInfo:
+      'La partie recommence entièrement à zéro, dans la chambre des enfants : pipeaux, équipe, disques d’or, succès et statistiques. Tes réglages sont gardés.',
+    restart: 'Retour dans la chambre des enfants',
+    done: 'Un nouvel univers commence. Gros forceur, va !',
+  },
+
   more: {
     ...fr.more,
     importErrors: {
