@@ -77,9 +77,9 @@ function shareHtml(): string {
   h1 span { color: ${DUCK}; }
   p { margin-top: 24px; font-size: 30px; line-height: 1.3; color: ${TEXT}; }
   .meta { margin-top: 24px; font-size: 22px; color: ${TEXT_2}; }
-  .icons { display: flex; gap: 14px; margin-top: 34px; }
-  .icon { display: grid; place-items: center; width: 58px; height: 58px; border-radius: 14px; background: ${PANEL}; border: 1px solid #26324f; color: ${CYAN}; }
-  .icon svg { width: 34px; height: 34px; }
+  .icons { display: flex; gap: 10px; margin-top: 34px; }
+  .icon { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: ${PANEL}; border: 1px solid #26324f; color: ${CYAN}; }
+  .icon svg { width: 28px; height: 28px; }
 </style></head><body><div class="frame">
   <div class="duck">${DUCK_SVG}</div>
   <div>

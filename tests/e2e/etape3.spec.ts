@@ -104,10 +104,17 @@ test('canard doré : il traverse l’écran, s’attrape, et multiplie les gains
   await expect(chip).toBeVisible();
   await expect(chip).toContainText('Gains ×5');
   await expect(page.locator('.rate')).not.toHaveText(rateBefore ?? '');
-  // L'effet dure 30 secondes.
+  // Premier canard doré attrapé : le succès « Coin-coin doré » donne +1 % de production.
+  await expect(page.getByText('Succès débloqué : Coin-coin doré')).toBeVisible();
+  // L'effet dure 30 secondes. Ensuite, la production revient à son niveau d'avant, succès en plus.
   await forward(page, 31);
   await expect(chip).toBeHidden();
-  await expect(page.locator('.rate')).toHaveText(rateBefore ?? '');
+  const rate = async () => Number((await page.locator('.rate').textContent())?.replace(/[^\d,]/g, '').replace(',', '.'));
+  const before = Number(rateBefore?.replace(/[^\d,]/g, '').replace(',', '.'));
+  const after = await rate();
+  expect(after).toBeGreaterThan(before);
+  // Au plus +1 %, à l'arrondi de l'affichage près (0,1).
+  expect(after).toBeLessThanOrEqual(before * 1.01 + 0.1);
 });
 
 test('canard doré ignoré : il repart au bout de 12 secondes', async ({ page }) => {

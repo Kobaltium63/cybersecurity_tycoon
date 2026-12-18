@@ -20,6 +20,8 @@ export function achievementProgress(state: GameState, achievement: AchievementDe
       return { current: Math.min(...DEFENSE_IDS.map((id) => state.owned[id])), target: c.value };
     case 'ownedAny':
       return { current: Math.max(...DEFENSE_IDS.map((id) => state.owned[id])), target: c.value };
+    case 'platinum':
+      return { current: state.platinum, target: c.value };
   }
 }
 

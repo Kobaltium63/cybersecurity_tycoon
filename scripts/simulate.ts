@@ -4,6 +4,7 @@
  */
 import { formatAmount, formatRate } from '../src/core/format.ts';
 import { productionPerSecond } from '../src/core/economy.ts';
+import { DEFENSE_IDS } from '../src/data/defenses.ts';
 import { PRESTIGE_WINDOW, PRODUCTION_CEILINGS, SIMULATION_TOLERANCE } from '../src/data/simulation.ts';
 import { BASE_SIMULATION, FULL_SIMULATION, compareWithTargets, runCampaign, runLongPlay, runSimulation } from './simulation.ts';
 
@@ -16,6 +17,10 @@ const LABELS: Record<string, string> = {
   iaDetection: 'IA de détection',
   prestige: 'Premier prestige disponible',
   datacenter: 'Datacenter sous-marin',
+  satellite: 'Satellites de veille',
+  quantique: 'Ordinateur quantique',
+  alliance: 'Alliance mondiale',
+  baseLunaire: 'Base lunaire',
 };
 
 function duration(seconds: number | undefined): string {
@@ -71,6 +76,10 @@ PRODUCTION_CEILINGS.forEach(([time, ceiling], i) => {
   );
 });
 console.log(`Reventes à : ${long.prestigeTimes.map(duration).join(', ') || 'aucune'}.`);
+const lateDefenses = DEFENSE_IDS.slice(DEFENSE_IDS.indexOf('datacenter'));
+console.log(
+  `Premier achat pendant la session : ${lateDefenses.map((id) => `${LABELS[id] ?? id} ${duration(long.firstPurchase[id])}`).join(', ')}.`,
+);
 
 // Pour information : la même partie sans aucun bonus (formules seules).
 const base = runSimulation(BASE_SIMULATION, 8 * 3600);

@@ -286,6 +286,8 @@ export interface LongPlayResult {
   checkpoints: LongPlayCheckpoint[];
   /** Moments des reventes, en secondes de jeu. */
   prestigeTimes: number[];
+  /** Premier achat de chaque défense pendant toute la session, en secondes de jeu. */
+  firstPurchase: Partial<Record<DefenseId, number>>;
   state: GameState;
 }
 
@@ -302,8 +304,12 @@ export function runLongPlay(checkpointTimes: readonly number[], options: Simulat
   const pending = [...checkpointTimes].sort((a, b) => a - b);
   const checkpoints: LongPlayCheckpoint[] = [];
   const prestigeTimes: number[] = [];
+  const firstPurchase: Partial<Record<DefenseId, number>> = {};
   let time = 0;
   let best = 0;
+  player.onFirstPurchase = (id) => {
+    firstPurchase[id] ??= time + step;
+  };
   while (time < end) {
     player.step(time, step);
     time += step;
@@ -318,7 +324,7 @@ export function runLongPlay(checkpointTimes: readonly number[], options: Simulat
       checkpoints.push({ time, production: baseProductionPerSecond(state), best, platinum: state.platinum, prestiges: state.stats.prestiges });
     }
   }
-  return { checkpoints, prestigeTimes, state };
+  return { checkpoints, prestigeTimes, firstPurchase, state };
 }
 
 export interface CampaignResult {
