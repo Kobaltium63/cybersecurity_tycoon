@@ -2,6 +2,7 @@
  * Migrations de sauvegarde. Pour passer du format N au format N + 1, ajouter une
  * fonction dans MIGRATIONS à la clé N. Les données sont vérifiées après migration.
  */
+import { platinumForEarnings } from '../core/prestige.ts';
 import { SAVE_VERSION } from './schema.ts';
 
 type RawSave = Record<string, unknown>;
@@ -62,6 +63,15 @@ const MIGRATIONS: Readonly<Record<number, (data: RawSave) => RawSave>> = {
   5: (data) => ({ ...data, version: 6, settings: { ...asRecord(data['settings']), sound: true } }),
   // Choix du thème : les parties existantes gardent le thème d'origine.
   6: (data) => ({ ...data, version: 7, settings: { ...asRecord(data['settings']), theme: 'cyber' } }),
+  // Canards de platine « de base » : ceux d'une revente sans étalonnage, c'est-à-dire tous ceux
+  // possédés. Avec ?canards (×10), on en possède plus que les gains n'en donnent : la base est
+  // alors celle des gains actuels, et la prochaine revente rapporte ce qui est gagné ensuite.
+  7: (data) => {
+    const platinum = data['platinum'];
+    const totalEarnings = data['totalEarnings'];
+    const earned = typeof totalEarnings === 'number' ? platinumForEarnings(totalEarnings) : 0;
+    return { ...data, version: 8, platinumBase: typeof platinum === 'number' ? Math.min(platinum, earned) : platinum };
+  },
 };
 
 export type MigrationResult =
