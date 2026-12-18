@@ -41,7 +41,7 @@ Un jeu de gestion incrémental (*tycoon*) gratuit, jouable dans le navigateur su
 
 Tout commence dans un garage, avec un vieux PC et un petit canard jaune en plastique. Chaque clic sur le canard rapporte des **mini-canards**, la monnaie du jeu, en clin d’œil au *rubber duck debugging* des développeurs.
 
-Avec ces mini-canards, le joueur recrute et installe des **défenses** qui travaillent pour lui : du stagiaire dont le mot de passe est `1234` jusqu’au datacenter sous-marin. Plus l’entreprise grandit, plus elle produit, et plus de nouvelles défenses se dévoilent.
+Avec ces mini-canards, le joueur recrute et installe des **défenses** qui travaillent pour lui : du stagiaire dont le mot de passe est `1234` jusqu’à la base lunaire. Plus l’entreprise grandit, plus elle produit, et plus de nouvelles défenses se dévoilent.
 
 Le ton est humoristique et bienveillant. Chaque défense glisse au passage une vraie notion de sécurité, expliquée simplement, pour des joueurs qui n’y connaissent rien.
 
@@ -51,11 +51,11 @@ Le ton est humoristique et bienveillant. Chaque défense glisse au passage une v
 
 **Progresser**
 
-- **Huit défenses** à débloquer au fil de la partie, chacune avec sa petite leçon de sécurité. La suivante apparaît en silhouette « ??? » pour garder le suspense.
+- **Douze défenses** à débloquer au fil de la partie, chacune avec sa petite leçon de sécurité. La suivante apparaît en silhouette « ??? » pour garder le suspense.
 - **Achat ×1, ×10 ou Max**, avec un prix qui augmente de 15 % à chaque exemplaire, et des **bonus de quantité** gratuits : la production d’une défense double à 10, 25, 50 et 100 exemplaires, puis tous les 50.
 - **Améliorations** pour chaque défense et pour le clic, qui rapporte 1 mini-canard plus une part de la production par seconde.
 - **Gains hors ligne** : l’entreprise continue de tourner à 50 % quand le jeu est fermé (jusqu’à 8 h), avec un résumé au retour.
-- **Une trentaine de succès** (+1 % de production chacun), des **statistiques** et plus de 40 **mini-infos** de cybersécurité, vraies et à jour.
+- **50 succès** (+1 % de production chacun), des **statistiques** et plus de 40 **mini-infos** de cybersécurité, vraies et à jour.
 
 **Événements**
 
