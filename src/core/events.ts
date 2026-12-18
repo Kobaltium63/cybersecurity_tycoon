@@ -1,11 +1,11 @@
 /**
- * Canard doré et cyberattaques. Logique pure : le temps (dt) et le hasard (random) sont
+ * Canard doré, cyberattaques et contrôle de l'URSSOUF. Logique pure : le temps (dt) et le hasard (random) sont
  * passés en paramètres.
  *
  * Règle centrale : un seul événement à la fois. Si un événement est dû pendant qu'un autre
  * est à l'écran, il attend que le premier soit terminé, plus une courte pause.
  */
-import { ATTACKS, ATTACK_KINDS, EVENT_GAP_SECONDS, GOLDEN_DUCK, type AttackKind } from '../data/events.ts';
+import { ATTACKS, ATTACK_KINDS, EVENT_GAP_SECONDS, GOLDEN_DUCK, URSSAF, type AttackKind } from '../data/events.ts';
 import { PERK_GOLDEN_EFFECT_SECONDS, PERK_GOLDEN_FREQUENCY } from '../data/prestige.ts';
 import { baseProductionPerSecond } from './economy.ts';
 import { earn } from './game.ts';
@@ -19,7 +19,9 @@ export type EventNotice =
   | { type: 'goldenMissed' }
   | { type: 'attackSpawned'; attack: AttackKind }
   | { type: 'attackIgnored'; attack: AttackKind }
-  | { type: 'effectEnded'; kind: 'golden' | 'attackPenalty' };
+  | { type: 'effectEnded'; kind: 'golden' | 'attackPenalty' }
+  | { type: 'urssafSpawned' }
+  | { type: 'urssafEnded' };
 
 function between(random: Random, min: number, max: number): number {
   return min + random() * (max - min);
@@ -34,6 +36,10 @@ function goldenDelay(state: GameState, random: Random): number {
 /** Les attaques commencent après l'achat du premier Pare-feu. */
 export function attacksEnabled(state: GameState): boolean {
   return state.owned.pareFeu > 0;
+}
+
+function urssafDelay(random: Random): number {
+  return between(random, URSSAF.minInterval, URSSAF.maxInterval);
 }
 
 function endActive(state: GameState): void {
@@ -54,6 +60,13 @@ export function tickEvents(state: GameState, seconds: number, random: Random): E
   for (const effect of events.effects) if (effect.endsAt <= now) notices.push({ type: 'effectEnded', kind: effect.kind });
   events.effects = still;
 
+  // Malus de l'URSSOUF : il ne s'use que pendant le temps de jeu ouvert.
+  const urssaf = state.urssaf;
+  if (urssaf.penaltyLeft > 0) {
+    urssaf.penaltyLeft = Math.max(0, urssaf.penaltyLeft - seconds);
+    if (urssaf.penaltyLeft === 0) notices.push({ type: 'urssafEnded' });
+  }
+
   // Événement à l'écran qui expire sans réaction du joueur.
   const active = events.active;
   if (active?.kind === 'golden' && now >= active.endsAt) {
@@ -69,6 +82,11 @@ export function tickEvents(state: GameState, seconds: number, random: Random): E
   if (events.nextAttackAt < 0 && attacksEnabled(state)) {
     events.nextAttackAt = now + between(random, ATTACKS.minInterval, ATTACKS.maxInterval);
   }
+  // Le prochain contrôle se rapproche dès le premier Pare-feu, même pendant un autre événement.
+  if (attacksEnabled(state)) {
+    if (urssaf.nextIn < 0) urssaf.nextIn = urssafDelay(random);
+    else urssaf.nextIn = Math.max(0, urssaf.nextIn - seconds);
+  }
 
   // Un nouvel événement seulement si aucun n'est en cours, après une courte pause.
   if (events.active === null && now >= events.lastEventEndedAt + EVENT_GAP_SECONDS) {
@@ -76,6 +94,12 @@ export function tickEvents(state: GameState, seconds: number, random: Random): E
       events.active = { kind: 'golden', endsAt: now + GOLDEN_DUCK.visibleSeconds };
       events.nextGoldenAt = now + goldenDelay(state, random);
       notices.push({ type: 'goldenSpawned' });
+    } else if (urssaf.nextIn === 0 && attacksEnabled(state)) {
+      // Le malus commence tout de suite, avant même que le joueur ferme l'avis.
+      events.active = { kind: 'urssaf' };
+      urssaf.penaltyLeft = URSSAF.penaltySeconds;
+      urssaf.nextIn = urssafDelay(random);
+      notices.push({ type: 'urssafSpawned' });
     } else if (events.nextAttackAt >= 0 && now >= events.nextAttackAt && attacksEnabled(state)) {
       const attack = ATTACK_KINDS[Math.min(ATTACK_KINDS.length - 1, Math.floor(random() * ATTACK_KINDS.length))] ?? 'phishing';
       events.active = { kind: 'attack', attack, phase: 'warning', endsAt: now + ATTACKS.warningSeconds };
@@ -102,6 +126,18 @@ export function catchGoldenDuck(state: GameState): boolean {
   });
   state.stats.goldenDucks += 1;
   return true;
+}
+
+/** Le joueur ferme l'avis de contrôle de l'URSSOUF. Le malus, lui, continue. */
+export function dismissUrssaf(state: GameState): boolean {
+  if (state.events.active?.kind !== 'urssaf') return false;
+  endActive(state);
+  return true;
+}
+
+/** Secondes de jeu restantes du malus de l'URSSOUF, ou 0. */
+export function urssafRemaining(state: GameState): number {
+  return state.urssaf.penaltyLeft;
 }
 
 /** Le joueur lance le mini-jeu de l'attaque affichée. */

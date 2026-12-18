@@ -62,6 +62,8 @@ const MIGRATIONS: Readonly<Record<number, (data: RawSave) => RawSave>> = {
   5: (data) => ({ ...data, version: 6, settings: { ...asRecord(data['settings']), sound: true } }),
   // Choix du thème : les parties existantes gardent le thème d'origine.
   6: (data) => ({ ...data, version: 7, settings: { ...asRecord(data['settings']), theme: 'cyber' } }),
+  // Contrôle de l'URSSOUF : aucun malus en cours, le premier contrôle sera programmé en jeu.
+  7: (data) => ({ ...data, version: 8, urssaf: { nextIn: -1, penaltyLeft: 0 } }),
 };
 
 export type MigrationResult =

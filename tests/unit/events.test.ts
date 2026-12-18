@@ -3,6 +3,7 @@ import { clickValue, productionPerSecond } from '../../src/core/economy.ts';
 import {
   activeRemaining,
   catchGoldenDuck,
+  dismissUrssaf,
   effectRemaining,
   finishAttack,
   startAttack,
@@ -182,18 +183,20 @@ describe('deux événements ne se chevauchent jamais', () => {
     it(`8 heures de jeu simulées (graine ${seed})`, () => {
       const state = defendedState();
       const random = seeded(seed);
-      let shown: 'golden' | 'attack' | null = null;
+      let shown: 'golden' | 'attack' | 'urssaf' | null = null;
       let endedAt = -Infinity;
       let spawns = 0;
+      let controls = 0;
       const step = 0.5;
       for (let t = 0; t < 8 * 3600; t += step) {
         for (const notice of tickEvents(state, step, random)) {
-          if (notice.type === 'goldenSpawned' || notice.type === 'attackSpawned') {
+          if (notice.type === 'goldenSpawned' || notice.type === 'attackSpawned' || notice.type === 'urssafSpawned') {
             // Aucun autre événement à l'écran, et une pause depuis le précédent.
             expect(shown).toBeNull();
             expect(state.events.clock - endedAt).toBeGreaterThanOrEqual(EVENT_GAP_SECONDS);
-            shown = notice.type === 'goldenSpawned' ? 'golden' : 'attack';
+            shown = notice.type === 'goldenSpawned' ? 'golden' : notice.type === 'attackSpawned' ? 'attack' : 'urssaf';
             spawns += 1;
+            if (notice.type === 'urssafSpawned') controls += 1;
           } else if (notice.type === 'goldenMissed' || notice.type === 'attackIgnored') {
             shown = null;
             endedAt = state.events.clock;
@@ -212,9 +215,18 @@ describe('deux événements ne se chevauchent jamais', () => {
           shown = null;
           endedAt = state.events.clock;
         }
+        // L'avis de l'URSSOUF reste ouvert jusqu'à ce que le joueur le ferme (ici, ~10 s).
+        if (active?.kind === 'urssaf' && random() < 0.05) {
+          dismissUrssaf(state);
+          shown = null;
+          endedAt = state.events.clock;
+        }
       }
-      // Sur 8 heures : au moins une soixantaine d'événements, canards et attaques confondus.
+      // Sur 8 heures : au moins une soixantaine d'événements, canards et attaques confondus,
+      // dont 8 à 16 contrôles de l'URSSOUF (un toutes les 30 à 60 minutes).
       expect(spawns).toBeGreaterThan(60);
+      expect(controls).toBeGreaterThanOrEqual(7);
+      expect(controls).toBeLessThanOrEqual(16);
     });
   }
 
