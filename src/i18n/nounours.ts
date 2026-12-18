@@ -165,6 +165,10 @@ export const nounours: Strings = {
       name: 'Le générique d’Oscar',
       text: 'Cinq cents Nicolas jouent du pipeau en même temps. Oscar arrive enfin pour dire bonne nuit… EN FAIT NON ! Personne ne dormira ce soir.',
     },
+    'stagiaires-associes': {
+      name: 'L’orchestre des mille Nicolas',
+      text: 'Mille Nicolas, mille pipeaux, une seule fausse note géante. Le marchand de sable a démissionné, gros forceur.',
+    },
   },
 
   globalUpgradeInfo: {

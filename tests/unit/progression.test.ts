@@ -8,6 +8,7 @@ import { ACHIEVEMENTS } from '../../src/data/achievements.ts';
 import { getDefense, type DefenseId } from '../../src/data/defenses.ts';
 import { CLICK_UPGRADES, DEFENSE_UPGRADES, SECRET_UPGRADES, UPGRADES, getUpgrade } from '../../src/data/upgrades.ts';
 import { fr } from '../../src/i18n/fr.ts';
+import { nounours } from '../../src/i18n/nounours.ts';
 import { ANTIVIRUS, STAGIAIRE, TEN_ANTIVIRUS, TEN_FIREWALLS } from './production.ts';
 
 const unlocked = (state: GameState) => (id: DefenseId) => isDefenseUnlocked(state, getDefense(id));
@@ -31,13 +32,18 @@ describe('données des améliorations', () => {
       [0.04, 100_000_000],
       [0.05, 10_000_000_000],
     ]);
-    expect(UPGRADES).toHaveLength(29);
+    expect(UPGRADES).toHaveLength(30);
   });
 
   it('une secrète pour les Stagiaires : montrée à 450, achetable à 500, production × 1 000', () => {
-    expect(SECRET_UPGRADES).toHaveLength(1);
+    expect(SECRET_UPGRADES).toHaveLength(2);
     const upgrade = getUpgrade('stagiaires-cdi');
     expect(upgrade).toMatchObject({ kind: 'defense', defense: 'stagiaire', required: 500, visibleFrom: 450, multiplier: 1_000 });
+  });
+
+  it('une deuxième secrète pour les Stagiaires : montrée à 950, achetable à 1 000, encore × 1 000', () => {
+    const upgrade = getUpgrade('stagiaires-associes');
+    expect(upgrade).toMatchObject({ kind: 'defense', defense: 'stagiaire', required: 1_000, visibleFrom: 950, multiplier: 1_000 });
   });
 });
 
@@ -81,6 +87,50 @@ describe('amélioration secrète des Stagiaires', () => {
 
   it('a un nom et un texte', () => {
     expect(fr.secretUpgradeInfo['stagiaires-cdi'].name).toBe('Stagiaires en CDI');
+  });
+});
+
+describe('deuxième amélioration secrète des Stagiaires', () => {
+  const upgrade = getUpgrade('stagiaires-associes');
+
+  it('reste invisible sous 950 Stagiaires, même avec de quoi la payer', () => {
+    const state = createInitialState(0);
+    state.money = 1e63;
+    for (const owned of [0, 500, 949]) {
+      state.owned.stagiaire = owned;
+      expect(upgradeStatus(state, upgrade, unlocked(state))).toBe('hidden');
+      expect(buyUpgrade(state, upgrade.id, unlocked(state))).toBe(false);
+    }
+  });
+
+  it('apparaît avec un cadenas de 950 à 999 Stagiaires', () => {
+    const state = createInitialState(0);
+    state.money = 1e63;
+    for (const owned of [950, 999]) {
+      state.owned.stagiaire = owned;
+      expect(upgradeStatus(state, upgrade, unlocked(state))).toBe('locked');
+      expect(buyUpgrade(state, upgrade.id, unlocked(state))).toBe(false);
+    }
+  });
+
+  it('s’achète à 1 000 Stagiaires et multiplie encore leur production par 1 000', () => {
+    const state = createInitialState(0);
+    state.owned.stagiaire = 1_000;
+    state.upgrades = ['amelioration-stagiaire', 'stagiaires-cdi'];
+    state.money = upgrade.price;
+    expect(upgradeStatus(state, upgrade, unlocked(state))).toBe('available');
+    // 1 000 Stagiaires : 22 paliers de quantité (10, 25, 50, 100, puis 150 à 1 000), donc × 2²².
+    const before = 1_000 * STAGIAIRE * 2 ** 22 * 1.5 * 1_000;
+    expect(productionPerSecond(state) / before).toBeCloseTo(1);
+    expect(buyUpgrade(state, upgrade.id, unlocked(state))).toBe(true);
+    expect(state.money).toBe(0);
+    expect(productionPerSecond(state) / before).toBeCloseTo(1_000);
+    expect(upgradeStatus(state, upgrade, unlocked(state))).toBe('owned');
+  });
+
+  it('a un nom et un texte dans les deux thèmes', () => {
+    expect(fr.secretUpgradeInfo['stagiaires-associes'].name).toBe('Stagiaires associés');
+    expect(nounours.secretUpgradeInfo['stagiaires-associes'].name).toBe('L’orchestre des mille Nicolas');
   });
 });
 

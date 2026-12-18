@@ -9,7 +9,7 @@ import { sellCompany } from '../../src/core/prestige.ts';
 import { createInitialState, type GameState } from '../../src/core/state.ts';
 import { buyUpgrade, globalUpgradeMultiplier, upgradeStatus } from '../../src/core/upgrades.ts';
 import { getDefense, type DefenseId } from '../../src/data/defenses.ts';
-import { GLOBAL_UPGRADES, UPGRADES, getUpgrade } from '../../src/data/upgrades.ts';
+import { GLOBAL_UPGRADES, UPGRADES, getUpgrade, isSecretUpgradeId } from '../../src/data/upgrades.ts';
 import { fr } from '../../src/i18n/fr.ts';
 import { nounours } from '../../src/i18n/nounours.ts';
 import { decodeSave, encodeSave } from '../../src/save/serialize.ts';
@@ -32,7 +32,7 @@ describe('améliorations de fin de partie', () => {
   });
 
   it('la dernière amélioration du jeu coûte 2 × 10²⁴ (hors amélioration secrète)', () => {
-    const regular = UPGRADES.filter((u) => u.id !== 'stagiaires-cdi');
+    const regular = UPGRADES.filter((u) => !isSecretUpgradeId(u.id));
     expect(Math.max(...regular.map((u) => u.price))).toBe(2e24);
     expect(getUpgrade('global8').price).toBe(2e24);
   });

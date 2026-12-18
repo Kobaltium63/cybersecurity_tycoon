@@ -110,6 +110,7 @@ Objectif une fois tous les bonus ajoutés : premier prestige entre 1 h 30 et 2 h
 - Une par défense : production × 1,5. Prix : 50 fois le prix de départ. Condition : posséder 15 exemplaires.
 - Quatre pour le clic : la part de production par clic passe à 2 %, 3 %, 4 % puis 5 %. Prix : 10 000, 1 million, 100 millions, 10 milliards.
 - Une secrète, « Stagiaires en CDI » : production des Stagiaires × 1 000. Invisible avant 450 Stagiaires, montrée avec un cadenas de 450 à 499, achetable à 500. Prix : 10³⁰. Avec la hausse de 15 % par exemplaire, 500 Stagiaires coûtent environ 1,5 × 10³² : c'est un secret pour les plus acharnés.
+- Une deuxième secrète, « Stagiaires associés » (demandée par Baptiste) : production des Stagiaires encore × 1 000 (× 1 000 000 avec la précédente). Invisible avant 950 Stagiaires, montrée avec un cadenas de 950 à 999, achetable à 1 000. Prix : 10⁶⁰. 1 000 Stagiaires coûtent environ 3,5 × 10⁶² au total. Dans Pipeau Tycoon : « L'orchestre des mille Nicolas ».
 - Huit de fin de partie (demandées par Baptiste) : chacune multiplie toute la production par 1,25 (environ × 6 pour les huit). Prix : 2 × 10¹⁷, puis × 10 à chaque niveau, jusqu'à 2 × 10²⁴ pour la dernière. Chaque niveau demande le précédent et apparaît quand les gains de la partie atteignent la moitié de son prix. Noms : Inventaire complet, Moindre privilège, Chiffrement partout, Journaux centralisés, Plan de réponse aux incidents, Réseau cloisonné, Zéro confiance, Planète sensibilisée.
 - Elles sont perdues au prestige.
 
