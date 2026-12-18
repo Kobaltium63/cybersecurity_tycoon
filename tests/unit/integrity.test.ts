@@ -43,6 +43,7 @@ describe('valeurs impossibles', () => {
     ['des canards de platine sans aucune revente', (s) => { s.totalEarnings = 1e10; s.platinum = 5; }, 'reventes'],
     ['une amélioration de défense sans les 15 exemplaires', (s) => s.upgrades.push('amelioration-pareFeu'), 'amelioration'],
     ['les Stagiaires en CDI sans les 500 Stagiaires', (s) => s.upgrades.push('stagiaires-cdi'), 'amelioration'],
+    ['les Stagiaires associés sans les 1 000 Stagiaires', (s) => s.upgrades.push('stagiaires-associes'), 'amelioration'],
     ['un niveau de clic sans le précédent', (s) => s.upgrades.push('clic2'), 'amelioration'],
     ['un contrat pas encore débloqué', (s) => s.contracts.push({ id: 'banque', startedAt: T0 }), 'contrat'],
     ['deux contrats sans l’avantage', (s) => s.contracts.push({ id: 'boulangerie', startedAt: T0 }, { id: 'dentiste', startedAt: T0 }), 'contrat'],

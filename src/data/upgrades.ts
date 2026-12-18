@@ -14,7 +14,7 @@ export const DEFENSE_UPGRADE_MULTIPLIER = 1.5;
 export const CLICK_UPGRADE_IDS = ['clic1', 'clic2', 'clic3', 'clic4'] as const;
 export type ClickUpgradeId = (typeof CLICK_UPGRADE_IDS)[number];
 export type DefenseUpgradeId = `amelioration-${DefenseId}`;
-export const SECRET_UPGRADE_IDS = ['stagiaires-cdi'] as const;
+export const SECRET_UPGRADE_IDS = ['stagiaires-cdi', 'stagiaires-associes'] as const;
 export type SecretUpgradeId = (typeof SECRET_UPGRADE_IDS)[number];
 export const GLOBAL_UPGRADE_IDS = ['global1', 'global2', 'global3', 'global4', 'global5', 'global6', 'global7', 'global8'] as const;
 export type GlobalUpgradeId = (typeof GLOBAL_UPGRADE_IDS)[number];
@@ -74,9 +74,12 @@ export const DEFENSE_UPGRADES: readonly DefenseUpgradeDef[] = DEFENSES.map((def)
  * Améliorations secrètes : invisibles tant que le joueur n'a pas assez d'exemplaires.
  * « Stagiaires en CDI » : montrée à 450 Stagiaires, achetable à 500, production des
  * Stagiaires × 1 000.
+ * « Stagiaires associés » : montrée à 950 Stagiaires, achetable à 1 000, encore × 1 000
+ * (× 1 000 000 avec la précédente).
  */
 export const SECRET_UPGRADES: readonly DefenseUpgradeDef[] = [
   { kind: 'defense', id: 'stagiaires-cdi', defense: 'stagiaire', price: 1e30, required: 500, visibleFrom: 450, multiplier: 1_000 },
+  { kind: 'defense', id: 'stagiaires-associes', defense: 'stagiaire', price: 1e60, required: 1_000, visibleFrom: 950, multiplier: 1_000 },
 ];
 
 export const CLICK_UPGRADES: readonly ClickUpgradeDef[] = [

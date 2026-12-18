@@ -190,6 +190,10 @@ export const fr = {
       name: 'Stagiaires en CDI',
       text: 'Cinq cents stagiaires embauchés d’un coup. Premier jour : tout le monde passe au gestionnaire de mots de passe et à la double authentification. Adieu « 1234 » !',
     },
+    'stagiaires-associes': {
+      name: 'Stagiaires associés',
+      text: 'Mille anciens stagiaires deviennent associés. Première décision : sauvegarder chaque soir et vérifier qu’on sait les restaurer. Le canard vote pour.',
+    },
   } satisfies Record<SecretUpgradeId, { name: string; text: string }>,
 
   globalUpgradeInfo: {
