@@ -31,5 +31,7 @@ describe('simulation d’équilibrage, avec tous les bonus', () => {
     PRODUCTION_CEILINGS.forEach(([, ceiling], i) => expect(long.checkpoints[i]?.best).toBeLessThanOrEqual(ceiling));
     // Le joueur revend bien plusieurs fois : la longue session teste aussi les parties suivantes.
     expect(long.prestigeTimes.length).toBeGreaterThanOrEqual(2);
-  });
+    // Six heures de jeu simulées : plusieurs secondes de calcul, d'où un délai plus large
+    // que les 5 s par défaut.
+  }, 60_000);
 });
