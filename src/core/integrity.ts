@@ -3,7 +3,7 @@
  * partie est refusée. Ce n'est pas une protection inviolable (le code du jeu est public),
  * seulement un filet contre la triche facile. Les marges évitent de refuser une vraie partie.
  */
-import { CLICK_BASE } from '../data/balance.ts';
+import { ADDRESS_BOOST_MULTIPLIER, CLICK_BASE } from '../data/balance.ts';
 import { CONTRACTS } from '../data/contracts.ts';
 import { DEFENSES } from '../data/defenses.ts';
 import { GOLDEN_DUCK } from '../data/events.ts';
@@ -72,8 +72,8 @@ export function findImpossibleValues(state: GameState, savedAt: number): Integri
   // On ne peut pas avoir plus que ce qu'on a gagné, moins ce qu'on a dépensé.
   if (!atMost(state.money + spentThisRun(state), state.runEarnings)) problems.push('depenses');
 
-  // Les canards de platine viennent uniquement des reventes.
-  if (state.platinum > platinumForEarnings(state.totalEarnings)) problems.push('platine');
+  // Les canards de platine viennent uniquement des reventes (×10 au plus avec le patch « canards »).
+  if (state.platinum > platinumForEarnings(state.totalEarnings) * ADDRESS_BOOST_MULTIPLIER) problems.push('platine');
   if (state.platinum > 0 && state.stats.prestiges === 0) problems.push('reventes');
 
   // Une amélioration de défense demande 15 exemplaires ; un niveau de clic demande le précédent.

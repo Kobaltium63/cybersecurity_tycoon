@@ -18,7 +18,7 @@ export const nounours: Strings = {
   tagline: 'Bonne nuit les tipeu… EN FAIT NON !',
 
   addressBoost: {
-    active: (multiplier: string) => `Patch secret activé : toute la production de pipeaux ×${multiplier}, gros forceur`,
+    active: (multiplier: string) => `Patch secret activé : toute la production de pipeaux ×${multiplier}, et ×${multiplier} sur les disques d’or à la revente, gros forceur`,
   },
 
   currency: {

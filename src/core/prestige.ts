@@ -13,9 +13,12 @@ export function platinumForEarnings(totalEarnings: number): number {
   return Math.floor(PLATINUM_FACTOR * Math.sqrt(totalEarnings / PLATINUM_DIVISOR) + 1e-9);
 }
 
-/** Canards de platine gagnés en revendant maintenant : la différence avec ceux déjà possédés. */
-export function platinumGain(totalEarnings: number, platinumOwned: number): number {
-  return Math.max(0, platinumForEarnings(totalEarnings) - platinumOwned);
+/**
+ * Canards de platine gagnés en revendant maintenant : la différence avec ceux déjà possédés.
+ * `boost` vient du patch « canards » (×10 avec ?canards dans l'adresse, sinon 1).
+ */
+export function platinumGain(totalEarnings: number, platinumOwned: number, boost = 1): number {
+  return Math.max(0, platinumForEarnings(totalEarnings) * boost - platinumOwned);
 }
 
 /** Gains cumulés nécessaires pour atteindre un total de canards de platine. */
@@ -61,7 +64,7 @@ export interface PrestigePreview {
 
 /** Ce que rapporterait et coûterait une revente maintenant, pour l'écran de confirmation. */
 export function prestigePreview(state: GameState): PrestigePreview {
-  const gain = platinumGain(state.totalEarnings, state.platinum);
+  const gain = platinumGain(state.totalEarnings, state.platinum, state.addressBoost);
   const total = state.platinum + gain;
   const defenses = Object.values(state.owned).reduce((sum, n) => sum + n, 0);
   return {
@@ -77,7 +80,7 @@ export function prestigePreview(state: GameState): PrestigePreview {
 
 /** Vrai si une revente rapporterait au moins un canard de platine. */
 export function canPrestige(state: GameState): boolean {
-  return isPrestigeVisible(state) && platinumGain(state.totalEarnings, state.platinum) > 0;
+  return isPrestigeVisible(state) && platinumGain(state.totalEarnings, state.platinum, state.addressBoost) > 0;
 }
 
 /**
@@ -87,7 +90,7 @@ export function canPrestige(state: GameState): boolean {
  */
 export function sellCompany(state: GameState): number {
   if (!canPrestige(state)) return 0;
-  const gain = platinumGain(state.totalEarnings, state.platinum);
+  const gain = platinumGain(state.totalEarnings, state.platinum, state.addressBoost);
   state.platinum += gain;
   state.money = 0;
   state.runEarnings = 0;

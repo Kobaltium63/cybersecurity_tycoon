@@ -98,7 +98,7 @@ export function achievementMultiplier(state: GameState): number {
 }
 
 /**
- * Bonus permanents : prestige × succès × patch « canards » (×2 avec ?canards dans l'adresse).
+ * Bonus permanents : prestige × succès × patch « canards » (×10 avec ?canards dans l'adresse).
  * Le patch compte donc aussi pour les gains hors ligne, les contrats et les attaques repoussées.
  */
 export function permanentMultiplier(state: GameState): number {
