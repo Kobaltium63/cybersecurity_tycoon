@@ -12,7 +12,7 @@
  */
 import { checkAchievements } from '../src/core/achievements.ts';
 import { canStartContract, completeContractsIfDone, contractPrice, contractSlots, startContract } from '../src/core/contracts.ts';
-import { catchGoldenDuck, finishAttack, startAttack, tickEvents, type Random } from '../src/core/events.ts';
+import { catchGoldenDuck, dismissUrssaf, finishAttack, startAttack, tickEvents, type Random } from '../src/core/events.ts';
 import { baseProductionPerSecond, bulkPrice, clickValue, defenseProduction, isDefenseUnlocked, nextQuantityThreshold, productionMultiplier, productionPerSecond } from '../src/core/economy.ts';
 import { advance, buy, click } from '../src/core/game.ts';
 import { UPGRADES_BY_PRICE, buyUpgrade, clickShare, defenseUpgradeMultiplier, upgradeStatus } from '../src/core/upgrades.ts';
@@ -60,6 +60,8 @@ export const SIMULATED_REACTIONS = {
   attackDelay: 3,
   /** Durée d'un mini-jeu. */
   minigameSeconds: 10,
+  /** Secondes avant de fermer l'avis de contrôle de l'URSSOUF (le malus continue). */
+  urssafDelay: 3,
 } as const;
 
 /** Hasard reproductible (mulberry32), pour que la simulation donne toujours le même résultat. */
@@ -190,7 +192,7 @@ class SimulatedPlayer {
       else if (active?.kind === 'attack' && active.phase === 'warning' && waited >= SIMULATED_REACTIONS.attackDelay) startAttack(state);
       else if (active?.kind === 'attack' && active.phase === 'playing' && waited >= SIMULATED_REACTIONS.minigameSeconds) {
         finishAttack(state, 'success');
-      }
+      } else if (active?.kind === 'urssaf' && waited >= SIMULATED_REACTIONS.urssafDelay) dismissUrssaf(state);
       if (state.events.active !== active) this.eventSince = now;
       this.lastActive = state.events.active;
     }
