@@ -152,7 +152,8 @@ describe('avantages permanents', () => {
     expect(perks()).toEqual(['offline12h', 'secondContract', 'autoBuy']);
     state.platinum = 500;
     expect(perks()).toHaveLength(4);
-    expect(nextPerk(500)).toBeNull();
+    // Ensuite viennent les avantages de très longue durée (voir avantagesLongs.test.ts).
+    expect(nextPerk(500)?.id).toBe('offlineFull');
   });
 
   it('10 : gains hors ligne jusqu’à 12 heures au lieu de 8', () => {

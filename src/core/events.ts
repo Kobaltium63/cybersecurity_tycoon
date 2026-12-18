@@ -6,7 +6,7 @@
  * est à l'écran, il attend que le premier soit terminé, plus une courte pause.
  */
 import { ATTACKS, ATTACK_KINDS, EVENT_GAP_SECONDS, GOLDEN_DUCK, type AttackKind } from '../data/events.ts';
-import { PERK_GOLDEN_FREQUENCY } from '../data/prestige.ts';
+import { PERK_GOLDEN_EFFECT_SECONDS, PERK_GOLDEN_FREQUENCY } from '../data/prestige.ts';
 import { baseProductionPerSecond } from './economy.ts';
 import { earn } from './game.ts';
 import { hasPerk } from './prestige.ts';
@@ -95,7 +95,8 @@ export function catchGoldenDuck(state: GameState): boolean {
   events.effects = events.effects.filter((effect) => effect.kind !== 'golden');
   events.effects.push({
     kind: 'golden',
-    endsAt: events.clock + GOLDEN_DUCK.effectSeconds,
+    // Avantage à 100 millions de canards de platine : le bonus dure deux fois plus longtemps.
+    endsAt: events.clock + (hasPerk(state, 'goldenLonger') ? PERK_GOLDEN_EFFECT_SECONDS : GOLDEN_DUCK.effectSeconds),
     productionMultiplier: GOLDEN_DUCK.multiplier,
     clickMultiplier: GOLDEN_DUCK.multiplier,
   });
@@ -128,6 +129,9 @@ export function finishAttack(state: GameState, outcome: AttackOutcome): number {
     return gain;
   }
   if (outcome === 'failure') {
+    state.stats.attacksLost += 1;
+    // Avantage à 100 milliards de canards de platine : une attaque ratée ne coûte plus rien.
+    if (hasPerk(state, 'attackShield')) return 0;
     const events = state.events;
     events.effects = events.effects.filter((effect) => effect.kind !== 'attackPenalty');
     events.effects.push({
@@ -136,7 +140,6 @@ export function finishAttack(state: GameState, outcome: AttackOutcome): number {
       productionMultiplier: ATTACKS.failureProductionMultiplier,
       clickMultiplier: 1,
     });
-    state.stats.attacksLost += 1;
   }
   return 0;
 }

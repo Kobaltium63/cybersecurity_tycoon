@@ -1,5 +1,5 @@
 /**
- * Les 50 succès. Chacun donne +1 % de production. Les noms sont dans src/i18n/fr.ts,
+ * Les 60 succès. Chacun donne +1 % de production. Les noms sont dans src/i18n/fr.ts,
  * les descriptions sont construites à partir de la condition.
  */
 import type { DefenseId } from './defenses.ts';
@@ -100,6 +100,18 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = [
   stat('carnetDAdresses', 'contractsCompleted', 25),
   stat('affaireConclue', 'prestiges', 1),
   { id: 'collectionPlatine', condition: { kind: 'platinum', value: 100 } },
+
+  // Deuxième série : 10 objectifs de plus.
+  first('premiereStationMartienne', 'stationMartienne'),
+  first('premierBouclierSolaire', 'bouclierSolaire'),
+  first('premiereSphereDyson', 'sphereDyson'),
+  first('premierTrouNoir', 'trouNoir'),
+  earned('coffreCosmique', 1e21),
+  production('deluge', 1_000_000_000_000),
+  { id: 'collectionneurUltime', condition: { kind: 'ownedEach', value: 100 } },
+  { id: 'armeeDeClones', condition: { kind: 'ownedAny', value: 500 } },
+  stat('accroAuxAmeliorations', 'upgradesBought', 50),
+  stat('serialEntrepreneur', 'prestiges', 10),
 ];
 
 export type AchievementId = string;

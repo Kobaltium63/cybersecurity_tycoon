@@ -9,13 +9,18 @@
  * La production prise en compte est celle du moment du départ, sans bonus temporaires.
  */
 import { HIDDEN_FULL_RATE_SECONDS, OFFLINE_MAX_SECONDS, OFFLINE_MIN_SECONDS, OFFLINE_RATE } from '../data/offline.ts';
-import { PERK_OFFLINE_MAX_SECONDS } from '../data/prestige.ts';
+import { PERK_OFFLINE_MAX_SECONDS, PERK_OFFLINE_RATE } from '../data/prestige.ts';
 import { baseProductionPerSecond } from './economy.ts';
 import { earn } from './game.ts';
 import { hasPerk } from './prestige.ts';
 import type { GameState } from './state.ts';
 
 /** Durée maximale comptée hors ligne : 8 heures, 12 avec l'avantage de prestige. */
+/** Part de la production gagnée hors ligne : 50 %, ou 100 % avec l'avantage à 100 000. */
+export function offlineRate(state: GameState): number {
+  return hasPerk(state, 'offlineFull') ? PERK_OFFLINE_RATE : OFFLINE_RATE;
+}
+
 export function offlineMaxSeconds(state: GameState): number {
   return hasPerk(state, 'offline12h') ? PERK_OFFLINE_MAX_SECONDS : OFFLINE_MAX_SECONDS;
 }
@@ -67,7 +72,7 @@ export function computeAbsence(state: GameState, leftAt: number, now: number, ki
   report.offlineSeconds = Math.min(remaining, offlineMaxSeconds(state));
   report.ignoredSeconds = remaining - report.offlineSeconds;
   report.fullRateGain = production * report.fullRateSeconds;
-  report.offlineGain = production * OFFLINE_RATE * report.offlineSeconds;
+  report.offlineGain = production * offlineRate(state) * report.offlineSeconds;
   return report;
 }
 

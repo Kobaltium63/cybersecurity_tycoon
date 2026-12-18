@@ -1,5 +1,5 @@
 /**
- * Les 12 défenses du jeu. Les chiffres d'équilibrage vivent ici et nulle part ailleurs.
+ * Les 16 défenses du jeu. Les chiffres d'équilibrage vivent ici et nulle part ailleurs.
  * Les noms et descriptions sont dans src/i18n/fr.ts.
  */
 
@@ -16,6 +16,10 @@ export const DEFENSE_IDS = [
   'quantique',
   'alliance',
   'baseLunaire',
+  'stationMartienne',
+  'bouclierSolaire',
+  'sphereDyson',
+  'trouNoir',
 ] as const;
 
 export type DefenseId = (typeof DEFENSE_IDS)[number];
@@ -43,6 +47,12 @@ export const DEFENSES: readonly DefenseDef[] = [
   { id: 'quantique', basePrice: 750_000_000_000, baseProduction: 55_000_000 },
   { id: 'alliance', basePrice: 16_000_000_000_000, baseProduction: 700_000_000 },
   { id: 'baseLunaire', basePrice: 350_000_000_000_000, baseProduction: 9_000_000_000 },
+  // Deuxième série : quatre défenses après la Base lunaire, avec les mêmes écarts (prix ×22 à ×24,
+  // production ×13 à ×14 d'une défense à la suivante).
+  { id: 'stationMartienne', basePrice: 8_000_000_000_000_000, baseProduction: 120_000_000_000 },
+  { id: 'bouclierSolaire', basePrice: 190_000_000_000_000_000, baseProduction: 1_600_000_000_000 },
+  { id: 'sphereDyson', basePrice: 4_500_000_000_000_000_000, baseProduction: 21_000_000_000_000 },
+  { id: 'trouNoir', basePrice: 110_000_000_000_000_000_000, baseProduction: 280_000_000_000_000 },
 ];
 
 export function getDefense(id: DefenseId): DefenseDef {

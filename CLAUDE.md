@@ -24,12 +24,12 @@ Ce document est la référence du projet pour toutes les sessions de travail.
 | Mini-canard | La monnaie du jeu |
 | Canard doré | Le bonus qui traverse l'écran au hasard |
 | Canard de platine | La monnaie de prestige, permanente |
-| Défense | Un des 12 générateurs de mini-canards |
+| Défense | Un des 16 générateurs de mini-canards |
 | Partie | La période entre deux prestiges |
 
 ## 2. Économie du jeu
 
-### Les 12 défenses
+### Les 16 défenses
 
 | # | Défense | Prix de départ | Production/s |
 | --- | --- | ---: | ---: |
@@ -45,10 +45,14 @@ Ce document est la référence du projet pour toutes les sessions de travail.
 | 10 | Ordinateur quantique | 750 000 000 000 | 55 000 000 |
 | 11 | Alliance mondiale | 16 000 000 000 000 | 700 000 000 |
 | 12 | Base lunaire | 350 000 000 000 000 | 9 000 000 000 |
+| 13 | Station martienne | 8 × 10¹⁵ | 120 000 000 000 |
+| 14 | Bouclier solaire | 1,9 × 10¹⁷ | 1 600 000 000 000 |
+| 15 | Sphère de Dyson | 4,5 × 10¹⁸ | 21 000 000 000 000 |
+| 16 | Trou noir de quarantaine | 1,1 × 10²⁰ | 280 000 000 000 000 |
 
 Étape 7 : le Pare-feu est passé de 1 500 à 3 000, et la production des défenses 4 à 8 a baissé d'environ 15 %.
 
-Grosse mise à jour (demandée par Baptiste) : les défenses 9 à 12 arrivent après le Datacenter. D'une défense à la suivante, le prix est multiplié par 20 à 22 et la production par 12 à 13, comme entre le Pentester et le Datacenter : chaque nouvelle défense met un peu plus longtemps à se rembourser que la précédente.
+Grosse mise à jour (demandée par Baptiste) : les défenses 9 à 12 arrivent après le Datacenter. D'une défense à la suivante, le prix est multiplié par 20 à 22 et la production par 12 à 13, comme entre le Pentester et le Datacenter : chaque nouvelle défense met un peu plus longtemps à se rembourser que la précédente. Les défenses 13 à 16 (deuxième série) suivent les mêmes écarts.
 
 Une défense apparaît quand les gains de la partie atteignent 50 % de son prix de départ. La suivante est affichée en silhouette avec « ??? ».
 
@@ -160,6 +164,12 @@ Depuis l'étape 7, signer un contrat coûte des mini-canards : quelques secondes
 | 50 | Deuxième contrat simultané |
 | 100 | Achat automatique, activable défense par défense |
 | 500 | Canard doré deux fois plus fréquent |
+| 100 000 | Gains hors ligne à 100 % au lieu de 50 % |
+| 100 millions | Bonus du canard doré pendant 60 secondes au lieu de 30 |
+| 100 milliards | Une cyberattaque ratée ne réduit plus la production |
+| 20 Bn (2 × 10¹³) | Toute la production × 2 |
+
+Les quatre derniers avantages (deuxième série, demandée par Baptiste) s'étalent jusqu'à 20 Bn canards de platine.
 
 ### Gains hors ligne
 
@@ -170,7 +180,7 @@ Depuis l'étape 7, signer un contrat coûte des mini-canards : quelques secondes
 
 ### Succès et mini-infos
 
-- 50 succès (30 d'origine, 20 ajoutés par la grosse mise à jour : nouvelles défenses, canards dorés, attaques, contrats, reventes, canards de platine…). Chacun donne +1 % de production.
+- 60 succès (30 d'origine, 20 ajoutés par la grosse mise à jour : nouvelles défenses, canards dorés, attaques, contrats, reventes, canards de platine… puis 10 avec la deuxième série : défenses 13 à 16, très gros totaux, 100 de chaque défense, 500 d'une même défense, 50 améliorations, 10 reventes). Chacun donne +1 % de production.
 - Au moins 40 mini-infos dans un bandeau : de vrais conseils de cybersécurité mélangés à de l'humour. Les conseils doivent être exacts et actuels (phrases de passe longues, gestionnaire de mots de passe, double authentification, mises à jour, sauvegardes).
 
 ### Thème parodique « Pipeau Tycoon »
@@ -178,7 +188,7 @@ Depuis l'étape 7, signer un contrat coûte des mini-canards : quelques secondes
 Ajouté à la demande de Baptiste. Dans « Plus », le joueur choisit entre deux thèmes ; le choix est sauvegardé. Le thème d'origine reste celui par défaut.
 
 - **Cybersecurity Tycoon** : le thème décrit dans ce document.
-- **Pipeau Tycoon** : une parodie de la parodie « Bonne nuit les tipeu » (YouTube Poop de 2018). Nounours et son équipe (Nicolas, Pimprenelle, le Patron, le Marchand de sable, puis le Nuage, Oscar, la Tournée mondiale et le Concert sur la Lune pour les défenses 9 à 12), Titine à la place du canard doré, des pipeaux comme monnaie et des disques d'or comme monnaie de prestige.
+- **Pipeau Tycoon** : une parodie de la parodie « Bonne nuit les tipeu » (YouTube Poop de 2018). Nounours et son équipe (Nicolas, Pimprenelle, le Patron, le Marchand de sable, puis le Nuage, Oscar, la Tournée mondiale et le Concert sur la Lune pour les défenses 9 à 12, et la Fusée de Nounours, la Boule à facettes géante, le Festival intergalactique et le Big Bang pour les défenses 13 à 16), Titine à la place du canard doré, des pipeaux comme monnaie et des disques d'or comme monnaie de prestige.
 - Même jeu, mêmes chiffres : seuls les textes (`src/i18n/nounours.ts`), les dessins (`src/ui/art-nounours.ts`), quelques sons et les couleurs de fond changent.
 - Exception voulue à la règle « pas de personnage existant » : les noms des personnages sont gardés, mais tous les dessins sont originaux, sans rien copier de l'émission ni de la vidéo.
 - Ton : humour décalé et un peu grossier (boloss, gros forceur, balek), jamais d'insulte sexuelle, de « ta mère », de suicide ni d'arme. Les mini-jeux et les « Flash info » gardent de vrais conseils de sécurité.

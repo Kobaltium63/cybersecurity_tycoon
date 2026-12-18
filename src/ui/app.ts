@@ -5,7 +5,7 @@
 import { checkAchievements } from '../core/achievements.ts';
 import { autoBuy, setAutoBuy } from '../core/autoBuy.ts';
 import { decorFor } from '../core/decor.ts';
-import { sellCompany } from '../core/prestige.ts';
+import { hasPerk, sellCompany } from '../core/prestige.ts';
 import { completeContractsIfDone, relaunchContracts, startContract } from '../core/contracts.ts';
 import { catchGoldenDuck, finishAttack, startAttack, tickEvents, type EventNotice } from '../core/events.ts';
 import { clickValue, isDefenseUnlocked, productionPerSecond } from '../core/economy.ts';
@@ -462,6 +462,7 @@ export function startApp(root: HTMLElement): void {
     await runAttackDialog({
       attack,
       moreTime: state.settings.moreTime,
+      shielded: hasPerk(state, 'attackShield'),
       random: Math.random,
       onTap: () => sounds.play('tap'),
       onOutcome(outcome) {
@@ -579,7 +580,11 @@ export function startApp(root: HTMLElement): void {
     const lines = [
       t.offline.away(formatDuration(report.elapsedSeconds)),
       t.offline.gain(formatAmount(report.fullRateGain + report.offlineGain)),
-      report.fullRateSeconds > 0 ? t.offline.fullRate(formatDuration(report.fullRateSeconds)) : t.offline.halfRate,
+      hasPerk(state, 'offlineFull')
+        ? t.offline.perkFullRate
+        : report.fullRateSeconds > 0
+          ? t.offline.fullRate(formatDuration(report.fullRateSeconds))
+          : t.offline.halfRate,
     ];
     if (report.ignoredSeconds > 0) lines.push(t.offline.capped(formatDuration(offlineMaxSeconds(state))));
     unlockAchievements();

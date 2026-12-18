@@ -115,6 +115,22 @@ export const DEFENSE_ICONS: Record<DefenseId, string> = {
     '<circle cx="16" cy="18" r="9.5"/><path d="M6.5 18 H25.5 M16 8.5 C12 11.5 12 24.5 16 27.5 M16 8.5 C20 11.5 20 24.5 16 27.5"/><circle cx="4.5" cy="5" r="2.5"/><circle cx="27.5" cy="5" r="2.5"/><path d="M7 5 H25 M6.3 7 L9.5 10.5 M25.7 7 L22.5 10.5"/>',
   ),
   // Base lunaire : un dôme sur le sol lunaire, et le croissant de Lune.
+  // Station martienne : une planète et son drapeau.
+  stationMartienne: icon(
+    '<circle cx="16" cy="20" r="9"/><path d="M16 11 V2.5 L22.5 4.8 L16 7"/><circle cx="12.5" cy="19" r="2"/><circle cx="19.5" cy="23.5" r="1.4"/>',
+  ),
+  // Bouclier solaire : le Soleil et un bouclier.
+  bouclierSolaire: icon(
+    '<circle cx="10" cy="10" r="4"/><path d="M10 1.5 V3.5 M10 16.5 V18.5 M1.5 10 H3.5 M16.5 10 H18.5 M4 4 L5.4 5.4 M14.6 5.4 L16 4 M4 16 L5.4 14.6"/><path d="M22 13 L29.5 15.5 V20.5 C29.5 25 26.5 28 22 29.5 C17.5 28 14.5 25 14.5 20.5 V15.5 Z"/>',
+  ),
+  // Sphère de Dyson : une étoile dans une coque.
+  sphereDyson: icon(
+    '<circle cx="16" cy="16" r="12"/><circle cx="16" cy="16" r="3.5"/><path d="M4 16 H12.5 M19.5 16 H28 M16 4 V12.5 M16 19.5 V28"/><path d="M7.5 7.5 C12 11 20 11 24.5 7.5 M7.5 24.5 C12 21 20 21 24.5 24.5"/>',
+  ),
+  // Trou noir : le disque de matière qui tourne autour.
+  trouNoir: icon(
+    '<circle cx="16" cy="16" r="4.5"/><ellipse cx="16" cy="16" rx="13.5" ry="5" transform="rotate(-20 16 16)"/><path d="M5 9 C8 4.5 14 3 19 4.5 M27 23 C24 27.5 18 29 13 27.5"/>',
+  ),
   baseLunaire: icon(
     '<path d="M2.5 27.5 C10 24.5 22 24.5 29.5 27.5"/><path d="M7.5 25.3 C7.5 19.5 11.2 16 16 16 C20.8 16 24.5 19.5 24.5 25.3"/><path d="M16 16 V11.5 M13.5 11.5 H18.5 M13 25 V21.5 H16.5 V25"/><path d="M24 2.5 A5.5 5.5 0 1 0 30 9.5 A4.2 4.2 0 1 1 24 2.5 Z"/>',
   ),

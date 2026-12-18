@@ -11,7 +11,7 @@ import {
 } from '../data/balance.ts';
 import { ACHIEVEMENT_BONUS } from '../data/achievements.ts';
 import { DEFENSES, type DefenseDef } from '../data/defenses.ts';
-import { prestigeMultiplier } from './prestige.ts';
+import { perkProductionMultiplier, prestigeMultiplier } from './prestige.ts';
 import type { GameState } from './state.ts';
 import { clickShare, defenseUpgradeMultiplier, globalUpgradeMultiplier } from './upgrades.ts';
 
@@ -98,11 +98,18 @@ export function achievementMultiplier(state: GameState): number {
 }
 
 /**
- * Bonus qui ne dépendent pas du temps : prestige × succès × améliorations de fin de partie ×
- * étalonnage. (Les améliorations de fin de partie sont perdues au prestige, comme les autres.)
+ * Bonus qui ne dépendent pas du temps : prestige (et avantage à 20 Bn) × succès ×
+ * améliorations de fin de partie × étalonnage. (Les améliorations de fin de partie sont
+ * perdues au prestige, comme les autres.)
  */
 export function permanentMultiplier(state: GameState): number {
-  return prestigeMultiplier(state.platinum) * achievementMultiplier(state) * globalUpgradeMultiplier(state) * state.calibration;
+  return (
+    prestigeMultiplier(state.platinum) *
+    perkProductionMultiplier(state) *
+    achievementMultiplier(state) *
+    globalUpgradeMultiplier(state) *
+    state.calibration
+  );
 }
 
 /** Bonus temporaires sur la production : canard doré (×5), attaque perdue (×0,5). */

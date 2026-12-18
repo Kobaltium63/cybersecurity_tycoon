@@ -3,7 +3,7 @@
  * Logique pure : l'heure n'intervient pas, le hasard non plus.
  */
 import { PLATINUM_BONUS, PLATINUM_DIVISOR, PLATINUM_FACTOR, PRESTIGE_UNLOCK_EARNINGS } from '../data/balance.ts';
-import { PERKS, type PerkDef, type PerkId } from '../data/prestige.ts';
+import { PERKS, PERK_LEGEND_MULTIPLIER, type PerkDef, type PerkId } from '../data/prestige.ts';
 import { createEventState, emptyOwned, type GameState } from './state.ts';
 
 /** Total de canards de platine pour des gains cumulés donnés : ⌊10 × √(gains / 1 milliard)⌋. */
@@ -39,6 +39,11 @@ export function isPrestigeVisible(state: GameState): boolean {
 export function hasPerk(state: GameState, id: PerkId): boolean {
   const perk = PERKS.find((p) => p.id === id);
   return perk !== undefined && state.platinum >= perk.platinum;
+}
+
+/** Avantage à 20 Bn canards de platine : toute la production ×2. */
+export function perkProductionMultiplier(state: GameState): number {
+  return hasPerk(state, 'platinumLegend') ? PERK_LEGEND_MULTIPLIER : 1;
 }
 
 /** Prochain avantage permanent à débloquer, ou null. */
