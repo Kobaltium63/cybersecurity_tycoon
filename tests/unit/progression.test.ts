@@ -14,7 +14,7 @@ const unlocked = (state: GameState) => (id: DefenseId) => isDefenseUnlocked(stat
 
 describe('données des améliorations', () => {
   it('une par défense, au prix de 50 fois le prix de départ, à 15 exemplaires', () => {
-    expect(DEFENSE_UPGRADES).toHaveLength(12);
+    expect(DEFENSE_UPGRADES).toHaveLength(16);
     expect(getUpgrade('amelioration-antivirus').price).toBe(6_000);
     expect(getUpgrade('amelioration-datacenter').price).toBe(90_000_000_000);
     expect(getUpgrade('amelioration-baseLunaire').price).toBe(17_500_000_000_000_000);
@@ -31,7 +31,7 @@ describe('données des améliorations', () => {
       [0.04, 100_000_000],
       [0.05, 10_000_000_000],
     ]);
-    expect(UPGRADES).toHaveLength(25);
+    expect(UPGRADES).toHaveLength(29);
   });
 
   it('une secrète pour les Stagiaires : montrée à 450, achetable à 500, production × 1 000', () => {
@@ -142,9 +142,9 @@ describe('améliorations de clic', () => {
 });
 
 describe('succès', () => {
-  it('il y en a 50, chacun avec un nom', () => {
-    expect(ACHIEVEMENTS).toHaveLength(50);
-    expect(new Set(ACHIEVEMENTS.map((a) => a.id)).size).toBe(50);
+  it('il y en a 60, chacun avec un nom', () => {
+    expect(ACHIEVEMENTS).toHaveLength(60);
+    expect(new Set(ACHIEVEMENTS.map((a) => a.id)).size).toBe(60);
     for (const achievement of ACHIEVEMENTS) expect(fr.achievements.names[achievement.id]).toBeTruthy();
   });
 

@@ -71,10 +71,10 @@ test('les 4 nouvelles défenses, leurs améliorations et les nouveaux succès', 
   await expect(upgrades).toContainText('Liaisons chiffrées');
   await page.screenshot({ path: testInfo.outputPath('2-ameliorations.png') });
 
-  // Les succès dans « Plus » : 50 en tout.
+  // Les succès dans « Plus » : 60 en tout.
   await page.locator('#tab-more').click();
   const more = page.locator('#panel-more');
-  await expect(more).toContainText('sur 50 débloqués');
+  await expect(more).toContainText('sur 60 débloqués');
   const achievement = more.locator('[data-achievement="premierSatellite"]');
   await expect(achievement).toContainText('Tête dans les étoiles');
   await achievement.scrollIntoViewIfNeeded();
@@ -129,4 +129,50 @@ test('améliorations de fin de partie : la première, puis la suivante, jusqu’
   await pipeau.scrollIntoViewIfNeeded();
   await noHorizontalScroll(page);
   await page.screenshot({ path: testInfo.outputPath('7-fin-de-partie-pipeau.png') });
+});
+
+test('deuxième série : défenses 13 à 16 et avantages jusqu’à 20 Bn canards de platine', async ({ page }, testInfo) => {
+  // 100 millions de canards de platine (10²³ gains cumulés) : six avantages sur huit. Sauvegarde
+  // au format 4 (le premier qui compte les reventes), encore lisible en clair.
+  await seedLateGame(page, {
+    version: 4,
+    contract: undefined,
+    contracts: [],
+    settings: { ...v3Save.settings, autoBuy: [] },
+    money: 5e19,
+    runEarnings: 1e20,
+    totalEarnings: 1e23,
+    platinum: 100_000_000,
+    stats: { ...v3Save.stats, prestiges: 12 },
+    owned: { stationMartienne: 3, bouclierSolaire: 1 },
+  });
+  await page.goto('./');
+  await expect(page.locator('[data-defense="stationMartienne"]')).toContainText('Station martienne');
+  await expect(page.locator('[data-defense="bouclierSolaire"]')).toContainText('Bouclier solaire');
+  await expect(page.locator('[data-defense="sphereDyson"]')).toContainText('Sphère de Dyson');
+  await expect(page.locator('[data-defense="trouNoir"]')).toContainText('Trou noir de quarantaine');
+  await page.locator('[data-defense="sphereDyson"]').scrollIntoViewIfNeeded();
+  await noHorizontalScroll(page);
+  await page.screenshot({ path: testInfo.outputPath('8-defenses-13-16.png') });
+
+  await page.locator('#tab-prestige').click();
+  const prestige = page.locator('#panel-prestige');
+  await expect(prestige.locator('[data-perk="goldenLonger"]')).toHaveAttribute('data-state', 'unlocked');
+  await expect(prestige.locator('[data-perk="attackShield"]')).toContainText('À 100 Md canards de platine');
+  await expect(prestige.locator('[data-perk="platinumLegend"]')).toContainText('Légende de la cybersécurité');
+  await expect(prestige.locator('[data-perk="platinumLegend"]')).toContainText('À 20,0 Bn canards de platine');
+  await prestige.locator('[data-perk="platinumLegend"]').scrollIntoViewIfNeeded();
+  await page.screenshot({ path: testInfo.outputPath('9-avantages.png') });
+
+  await page.locator('#tab-more').click();
+  await page.locator('#panel-more').getByText('Pipeau Tycoon', { exact: true }).click();
+  await expect(page.locator('[data-defense="stationMartienne"]')).toContainText('La Fusée de Nounours');
+  await expect(page.locator('[data-defense="trouNoir"]')).toContainText('Le Big Bang');
+  await page.locator('[data-defense="sphereDyson"]').scrollIntoViewIfNeeded();
+  await noHorizontalScroll(page);
+  await page.screenshot({ path: testInfo.outputPath('10-equipe-13-16-pipeau.png') });
+  await page.locator('#tab-prestige').click();
+  await expect(page.locator('#panel-prestige [data-perk="platinumLegend"]')).toContainText('Légende du pipeau');
+  await page.locator('#panel-prestige [data-perk="platinumLegend"]').scrollIntoViewIfNeeded();
+  await page.screenshot({ path: testInfo.outputPath('11-avantages-pipeau.png') });
 });

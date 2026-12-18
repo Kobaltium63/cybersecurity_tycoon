@@ -20,8 +20,7 @@ const NEW_DEFENSES = ['satellite', 'quantique', 'alliance', 'baseLunaire'] as co
 
 describe('les 4 nouvelles défenses', () => {
   it('arrivent après le Datacenter, de plus en plus chères et productives', () => {
-    expect(DEFENSE_IDS).toHaveLength(12);
-    expect(DEFENSE_IDS.slice(8)).toEqual(NEW_DEFENSES);
+    expect(DEFENSE_IDS.slice(8, 12)).toEqual(NEW_DEFENSES);
     for (let i = 1; i < DEFENSES.length; i++) {
       const before = DEFENSES[i - 1]!;
       const def = DEFENSES[i]!;
@@ -115,7 +114,7 @@ describe('les 20 nouveaux succès', () => {
   it('donnent +1 % de production chacun, comme les autres', () => {
     const state = createInitialState(0);
     state.achievements = ACHIEVEMENTS.map((a) => a.id);
-    expect(achievementMultiplier(state)).toBeCloseTo(1.5);
+    expect(achievementMultiplier(state)).toBeCloseTo(1 + 0.01 * ACHIEVEMENTS.length);
   });
 });
 

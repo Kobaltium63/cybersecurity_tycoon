@@ -117,6 +117,8 @@ describe('silhouette', () => {
     state.runEarnings = 1e10;
     expect(nextLockedDefense(state)?.id).toBe('satellite');
     state.runEarnings = 1e15;
+    expect(nextLockedDefense(state)?.id).toBe('stationMartienne');
+    state.runEarnings = 1e20;
     expect(nextLockedDefense(state)).toBeNull();
   });
 });
