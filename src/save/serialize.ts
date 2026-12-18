@@ -35,6 +35,7 @@ export function toSaveData(state: GameState, now: number): SaveData {
     runEarnings: state.runEarnings,
     totalEarnings: state.totalEarnings,
     platinum: state.platinum,
+    platinumBase: state.platinumBase,
     owned,
     upgrades: [...state.upgrades],
     achievements: [...state.achievements],
@@ -83,9 +84,9 @@ export function fromSaveData(raw: unknown, now: number): LoadResult {
   if (!migrated.ok) return { ok: false, error: migrated.error };
   const data = migrated.data;
 
-  const { money, runEarnings, totalEarnings, platinum, savedAt, owned, stats, settings, upgrades, achievements, contracts } = data;
+  const { money, runEarnings, totalEarnings, platinum, platinumBase, savedAt, owned, stats, settings, upgrades, achievements, contracts } = data;
   if (!isAmount(money) || !isAmount(runEarnings) || !isAmount(totalEarnings)) return { ok: false, error: 'donnees' };
-  if (!isPlatinum(platinum)) return { ok: false, error: 'donnees' };
+  if (!isPlatinum(platinum) || !isPlatinum(platinumBase)) return { ok: false, error: 'donnees' };
   if (!isAmount(savedAt)) return { ok: false, error: 'donnees' };
   if (!isRecord(owned) || !isRecord(stats) || !isRecord(settings)) return { ok: false, error: 'donnees' };
 
@@ -94,6 +95,7 @@ export function fromSaveData(raw: unknown, now: number): LoadResult {
   state.runEarnings = runEarnings;
   state.totalEarnings = totalEarnings;
   state.platinum = platinum;
+  state.platinumBase = platinumBase;
 
   for (const id of DEFENSE_IDS) {
     const count = owned[id] ?? 0;

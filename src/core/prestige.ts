@@ -14,11 +14,12 @@ export function platinumForEarnings(totalEarnings: number): number {
 }
 
 /**
- * Canards de platine gagnés en revendant maintenant : la différence avec ceux déjà possédés.
+ * Canards de platine gagnés en revendant maintenant : la différence avec ceux déjà encaissés
+ * (voir GameState.platinumBase), multipliée par l'étalonnage du moment.
  * `calibration` : voir GameState.calibration (1 en temps normal).
  */
-export function platinumGain(totalEarnings: number, platinumOwned: number, calibration = 1): number {
-  return Math.max(0, platinumForEarnings(totalEarnings) * calibration - platinumOwned);
+export function platinumGain(totalEarnings: number, platinumBase: number, calibration = 1): number {
+  return Math.max(0, (platinumForEarnings(totalEarnings) - platinumBase) * calibration);
 }
 
 /** Gains cumulés nécessaires pour atteindre un total de canards de platine. */
@@ -69,7 +70,7 @@ export interface PrestigePreview {
 
 /** Ce que rapporterait et coûterait une revente maintenant, pour l'écran de confirmation. */
 export function prestigePreview(state: GameState): PrestigePreview {
-  const gain = platinumGain(state.totalEarnings, state.platinum, state.calibration);
+  const gain = platinumGain(state.totalEarnings, state.platinumBase, state.calibration);
   const total = state.platinum + gain;
   const defenses = Object.values(state.owned).reduce((sum, n) => sum + n, 0);
   return {
@@ -85,7 +86,7 @@ export function prestigePreview(state: GameState): PrestigePreview {
 
 /** Vrai si une revente rapporterait au moins un canard de platine. */
 export function canPrestige(state: GameState): boolean {
-  return isPrestigeVisible(state) && platinumGain(state.totalEarnings, state.platinum, state.calibration) > 0;
+  return isPrestigeVisible(state) && platinumGain(state.totalEarnings, state.platinumBase, state.calibration) > 0;
 }
 
 /**
@@ -95,9 +96,9 @@ export function canPrestige(state: GameState): boolean {
  */
 export function sellCompany(state: GameState): number {
   if (!canPrestige(state)) return 0;
-  const gain = platinumGain(state.totalEarnings, state.platinum, state.calibration);
-  // Le nouveau total exact, plutôt qu'une addition qui s'arrondirait au-delà de 9 × 10¹⁵.
-  state.platinum = Math.max(state.platinum, platinumForEarnings(state.totalEarnings) * state.calibration);
+  const gain = platinumGain(state.totalEarnings, state.platinumBase, state.calibration);
+  state.platinum += gain;
+  state.platinumBase = platinumForEarnings(state.totalEarnings);
   state.money = 0;
   state.runEarnings = 0;
   state.owned = emptyOwned();
