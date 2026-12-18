@@ -563,8 +563,8 @@ export const fr = {
     button: 'Mettre à jour',
   },
 
-  addressBoost: {
-    active: (multiplier: string) => `Patch « canards » activé : toute la production ×${multiplier}, et ×${multiplier} sur les canards de platine à la revente`,
+  calibration: {
+    active: (factor: string) => `Étalonnage activé : toute la production ×${factor}, et ×${factor} sur les canards de platine à la revente`,
   },
 
   storage: {

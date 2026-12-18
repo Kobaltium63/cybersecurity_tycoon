@@ -32,12 +32,8 @@ export const PLATINUM_BONUS = 0.05;
  */
 export const MAX_LIVE_STEP_SECONDS = 5 * 60;
 
-/**
- * Patch « canards » : avec ?canards dans l'adresse du jeu, toutes les productions et les
- * canards de platine reçus à la revente sont multipliés par ce nombre. Le bonus n'est pas
- * sauvegardé : il dure tant que l'adresse le demande (les canards de platine reçus restent).
- */
-export const ADDRESS_BOOST_MULTIPLIER = 10;
+/** Étalonnage (voir GameState.calibration) : facteur appliqué quand il est demandé. */
+export const CALIBRATION_FACTOR = 10;
 
 /** Sauvegarde automatique toutes les 10 secondes. */
 export const AUTOSAVE_INTERVAL_MS = 10_000;

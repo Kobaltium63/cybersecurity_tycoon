@@ -17,8 +17,8 @@ export const nounours: Strings = {
   gameTitle: 'Pipeau Tycoon',
   tagline: 'Bonne nuit les tipeu… EN FAIT NON !',
 
-  addressBoost: {
-    active: (multiplier: string) => `Patch secret activé : toute la production de pipeaux ×${multiplier}, et ×${multiplier} sur les disques d’or à la revente, gros forceur`,
+  calibration: {
+    active: (factor: string) => `Étalonnage activé : toute la production de pipeaux ×${factor}, et ×${factor} sur les disques d’or à la revente, gros forceur`,
   },
 
   currency: {
