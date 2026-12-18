@@ -101,6 +101,8 @@ export interface EventState {
   lastEventEndedAt: number;
   active: ActiveEvent | null;
   effects: TimedEffect[];
+  /** Contrôle de l'URSSOUF demandé hors calendrier, à cette heure de l'horloge (−1 : aucun). */
+  urssafAt: number;
 }
 
 /**
@@ -175,7 +177,7 @@ export function createInitialStats(now: number): GameStats {
 }
 
 export function createEventState(): EventState {
-  return { clock: 0, nextGoldenAt: -1, nextAttackAt: -1, lastEventEndedAt: -Infinity, active: null, effects: [] };
+  return { clock: 0, nextGoldenAt: -1, nextAttackAt: -1, lastEventEndedAt: -Infinity, active: null, effects: [], urssafAt: -1 };
 }
 
 export function createUrssafState(): UrssafState {
