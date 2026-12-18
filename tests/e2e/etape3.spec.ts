@@ -55,7 +55,7 @@ async function activate(target: Locator, mode: 'clavier' | 'doigt') {
 }
 
 /**
- * Avec un hasard fixé à r : canard doré à 180 + 180 r s, attaque à 120 + 120 r s (comptés
+ * Avec un hasard fixé à r : canard doré à 180 + 180 r s, attaque à 90 + 90 r s (comptés
  * depuis le début de la partie, environ 1 s avant l'arrêt du temps).
  * Après chaque événement, le suivant attend une pause de 5 s.
  */
@@ -69,7 +69,7 @@ async function startGame(page: Page, random: number) {
 
 /** Fait apparaître l'attaque attendue (avant le premier canard doré), puis lance le mini-jeu. */
 async function reachAttack(page: Page, random: number, name: string, mode: 'clavier' | 'doigt') {
-  const attack = 120 + 120 * random;
+  const attack = 90 + 90 * random;
   await forward(page, attack + 1);
   await expect(page.locator('.golden-duck')).toBeHidden();
   const warning = page.getByRole('alert').filter({ hasText: 'Cyberattaque' });
@@ -149,8 +149,8 @@ test('phishing : repérer le message frauduleux', async ({ page }, testInfo) => 
 
 test('DDoS : toucher 15 robots', async ({ page }, testInfo) => {
   const mode = modeOf(testInfo.project.name);
-  await startGame(page, 0.4);
-  const dialog = await reachAttack(page, 0.4, 'DDoS', mode);
+  await startGame(page, 0.3);
+  const dialog = await reachAttack(page, 0.3, 'DDoS', mode);
   await page.screenshot({ path: testInfo.outputPath('4-ddos.png') });
   for (let i = 0; i < 15; i++) {
     if (mode === 'clavier') {
@@ -168,8 +168,8 @@ test('DDoS : toucher 15 robots', async ({ page }, testInfo) => {
 
 test('DDoS : le temps écoulé fait échouer, sans rien perdre', async ({ page }, testInfo) => {
   const mode = modeOf(testInfo.project.name);
-  await startGame(page, 0.4);
-  const dialog = await reachAttack(page, 0.4, 'DDoS', mode);
+  await startGame(page, 0.3);
+  const dialog = await reachAttack(page, 0.3, 'DDoS', mode);
   const money = await page.locator('.money-value').textContent();
   await page.clock.runFor(10_500);
   await expect(dialog).toHaveAttribute('data-outcome', 'failure');
@@ -183,8 +183,8 @@ test('DDoS : le temps écoulé fait échouer, sans rien perdre', async ({ page }
 
 test('rançongiciel : mémoriser et reproduire la clé', async ({ page }, testInfo) => {
   const mode = modeOf(testInfo.project.name);
-  await startGame(page, 0.7);
-  const dialog = await reachAttack(page, 0.7, 'Rançongiciel', mode);
+  await startGame(page, 0.5);
+  const dialog = await reachAttack(page, 0.5, 'Rançongiciel', mode);
   const slots = dialog.locator('.ransom-slot');
   await expect(slots).toHaveCount(4);
   const sequence = await slots.evaluateAll((items) => items.map((item) => item.getAttribute('aria-label') ?? ''));
@@ -198,11 +198,78 @@ test('rançongiciel : mémoriser et reproduire la clé', async ({ page }, testIn
   await expect(dialog).toBeHidden();
 });
 
+test('force brute : choisir le mot de passe le plus solide à chaque manche', async ({ page }, testInfo) => {
+  const mode = modeOf(testInfo.project.name);
+  await startGame(page, 0.7);
+  const dialog = await reachAttack(page, 0.7, 'Force brute', mode);
+  await page.screenshot({ path: testInfo.outputPath('8-force-brute.png') });
+  for (let round = 1; round <= 3; round++) {
+    await expect(dialog).toContainText(`Manche ${round} / 3`);
+    const shown = await dialog.locator('button.password-option').allTextContents();
+    const data = fr.passwordRounds.find((r) => r.passwords.every((p) => shown.includes(p)));
+    expect(data).toBeDefined();
+    await activate(dialog.getByRole('button', { name: `Choisir le mot de passe ${data?.passwords[data.strong] ?? ''}`, exact: true }), mode);
+  }
+  await expect(dialog).toHaveAttribute('data-outcome', 'success');
+  await expect(dialog).toContainText('phrase de passe');
+  await activate(dialog.getByRole('button', { name: 'Continuer' }), mode);
+  await expect(dialog).toBeHidden();
+});
+
+test('force brute : un mot de passe faible fait échouer et montre le plus solide', async ({ page }, testInfo) => {
+  const mode = modeOf(testInfo.project.name);
+  await startGame(page, 0.7);
+  const dialog = await reachAttack(page, 0.7, 'Force brute', mode);
+  const shown = await dialog.locator('button.password-option').allTextContents();
+  const data = fr.passwordRounds.find((r) => r.passwords.every((p) => shown.includes(p)));
+  const weak = data?.passwords.find((_, i) => i !== data.strong) ?? '';
+  await activate(dialog.getByRole('button', { name: `Choisir le mot de passe ${weak}`, exact: true }), mode);
+  await expect(dialog).toHaveAttribute('data-outcome', 'failure');
+  await expect(dialog.locator('.password-option.is-strong')).toContainText(data?.passwords[data.strong] ?? '');
+  await page.screenshot({ path: testInfo.outputPath('9-force-brute-echec.png') });
+  await activate(dialog.getByRole('button', { name: 'Continuer' }), mode);
+  await expect(page.locator('.effect-penalty')).toContainText('−50 %');
+});
+
+test('cheval de Troie : autoriser ce qui est sûr, bloquer ce qui est piégé', async ({ page }, testInfo) => {
+  const mode = modeOf(testInfo.project.name);
+  await startGame(page, 0.9);
+  const dialog = await reachAttack(page, 0.9, 'Cheval de Troie', mode);
+  await page.screenshot({ path: testInfo.outputPath('10-cheval-de-troie.png') });
+  for (let i = 0; i < 5; i++) {
+    await expect(dialog).toContainText(`${i} / 5 triés`);
+    const label = await dialog.locator('.trojan-card .trojan-label').textContent();
+    const item = fr.trojanItems.find((it) => it.label === label);
+    expect(item).toBeDefined();
+    await activate(dialog.getByRole('button', { name: item?.safe ? 'Autoriser' : 'Bloquer', exact: true }), mode);
+  }
+  await expect(dialog).toHaveAttribute('data-outcome', 'success');
+  await activate(dialog.getByRole('button', { name: 'Continuer' }), mode);
+  await expect(dialog).toBeHidden();
+});
+
+test('cheval de Troie : laisser entrer un piège fait échouer, avec l’indice', async ({ page }, testInfo) => {
+  const mode = modeOf(testInfo.project.name);
+  await startGame(page, 0.9);
+  const dialog = await reachAttack(page, 0.9, 'Cheval de Troie', mode);
+  // Tout autoriser : le premier piège fait perdre.
+  for (let i = 0; i < 5; i++) {
+    if (await dialog.getAttribute('data-outcome')) break;
+    await activate(dialog.getByRole('button', { name: 'Autoriser', exact: true }), mode);
+  }
+  await expect(dialog).toHaveAttribute('data-outcome', 'failure');
+  await expect(dialog).toContainText('tu as laissé entrer le piège');
+  await expect(dialog.locator('.trojan-card.is-trap')).toContainText('Piégé');
+  await page.screenshot({ path: testInfo.outputPath('11-cheval-de-troie-echec.png') });
+  await activate(dialog.getByRole('button', { name: 'Continuer' }), mode);
+  await expect(page.locator('.effect-penalty')).toContainText('−50 %');
+});
+
 test('une attaque ignorée disparaît sans effet, et Échap abandonne un mini-jeu', async ({ page }, testInfo) => {
   const mode = modeOf(testInfo.project.name);
   await startGame(page, 0);
-  // Première attaque vers 120 s, ignorée.
-  await forward(page, 121);
+  // Première attaque vers 90 s, ignorée.
+  await forward(page, 91);
   const warning = page.getByRole('alert').filter({ hasText: 'Cyberattaque' });
   await expect(warning).toBeVisible();
   await page.screenshot({ path: testInfo.outputPath('7-alerte.png') });
@@ -210,13 +277,14 @@ test('une attaque ignorée disparaît sans effet, et Échap abandonne un mini-je
   await expect(warning).toBeHidden();
   await expect(page.locator('.effect-penalty')).toBeHidden();
 
-  // Attaque suivante, après le canard doré (vers 180 s, l'attaque vers 240 s) :
-  // lancée puis abandonnée.
-  await forward(page, 30);
+  // Attaque suivante, due à 180 s comme le canard doré : le canard passe d'abord, puis
+  // l'attaque arrive 5 s après son départ. Elle est lancée puis abandonnée.
+  await forward(page, 58);
   await expect(page.locator('.golden-duck')).toBeVisible();
+  await expect(warning).toBeHidden();
   await forward(page, 13);
   await expect(page.locator('.golden-duck')).toBeHidden();
-  await forward(page, 46);
+  await forward(page, 8);
   await expect(warning).toBeVisible();
   await activate(warning.getByRole('button', { name: 'Se défendre' }), mode);
   await expect(page.getByRole('dialog')).toBeVisible();

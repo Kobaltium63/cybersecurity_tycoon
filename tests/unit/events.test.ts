@@ -100,13 +100,13 @@ describe('cyberattaques', () => {
     expect(later.some((n) => n.type === 'attackSpawned')).toBe(true);
   });
 
-  it('surviennent toutes les 2 à 4 minutes', () => {
-    expect(ATTACKS.minInterval).toBe(2 * 60);
-    expect(ATTACKS.maxInterval).toBe(4 * 60);
-    // Avec un hasard de 0,5, la première attaque est programmée à 3 minutes
+  it('surviennent toutes les 1 min 30 à 3 minutes', () => {
+    expect(ATTACKS.minInterval).toBe(90);
+    expect(ATTACKS.maxInterval).toBe(3 * 60);
+    // Avec un hasard de 0,5, la première attaque est programmée à 2 min 15
     // (aucun canard doré avant 4 min 30 avec ce même hasard).
     const state = defendedState();
-    run(state, 3 * 60 - 1, () => 0.5);
+    run(state, 135 - 1, () => 0.5);
     expect(state.events.active).toBeNull();
     run(state, 2, () => 0.5);
     expect(state.events.active?.kind).toBe('attack');

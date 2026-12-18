@@ -47,11 +47,13 @@ export const SIMULATION_TARGETS: Readonly<Partial<Record<MilestoneId, number>>> 
  * Plafonds de production (étape 7) : pendant une longue session avec reventes, la meilleure
  * production atteinte (sans bonus temporaires) ne doit pas dépasser ces valeurs.
  * Clé : secondes de jeu depuis le tout début ; valeur : mini-canards par seconde.
+ * Le plafond à 6 h est passé de 10 à 15 M/s quand les attaques sont devenues plus fréquentes
+ * (une toutes les 1 min 30 à 3 min) en gardant 45 s de gain par attaque repoussée.
  */
 export const PRODUCTION_CEILINGS: readonly (readonly [number, number])[] = [
   [3600, 20_000],
   [3 * 3600, 500_000],
-  [6 * 3600, 10_000_000],
+  [6 * 3600, 15_000_000],
 ];
 
 /** Objectif avec tous les bonus : premier prestige entre 1 h 30 et 2 h 30 de jeu. */

@@ -402,7 +402,7 @@ export const fr = {
   },
 
   attacks: {
-    names: { phishing: 'Phishing', ddos: 'Attaque DDoS', ransomware: 'Rançongiciel' },
+    names: { phishing: 'Phishing', ddos: 'Attaque DDoS', ransomware: 'Rançongiciel', bruteforce: 'Force brute', trojan: 'Cheval de Troie' },
     warning: (name: string) => `Cyberattaque\u202F: ${name}\u202F!`,
     warningHint: (seconds: string) => `Défends-toi (encore ${seconds}\u00A0s) ou ignore-la : rien ne sera perdu.`,
     defend: 'Se défendre',
@@ -418,6 +418,10 @@ export const fr = {
       phishing: 'Avant de cliquer : vérifie l’adresse de l’expéditeur, méfie-toi de l’urgence, et ne donne jamais ton mot de passe ou ta carte par message.',
       ddos: 'Une attaque DDoS noie un site sous des millions de fausses visites. On s’en protège avec des services qui filtrent le trafic avant qu’il n’arrive.',
       ransomware: 'Un rançongiciel chiffre tes fichiers et réclame une rançon. La meilleure parade : des sauvegardes régulières, dont une débranchée.',
+      bruteforce:
+        'Contre la force brute : une phrase de passe longue, différente pour chaque site (un gestionnaire de mots de passe s’en souvient pour toi), et la double authentification en plus.',
+      trojan:
+        'Un cheval de Troie se déguise en fichier ou en appli utile. Installe seulement depuis les boutiques et réglages officiels, et méfie-toi des cadeaux trop beaux.',
     },
     phishing: {
       intro: 'Trois messages viennent d’arriver. L’un d’eux est une arnaque : lequel ?',
@@ -440,6 +444,27 @@ export const fr = {
       progress: (done: string, total: string) => `${done} / ${total}`,
       symbols: ['Cadenas', 'Clé', 'Bouclier', 'Disquette', 'Nuage', 'Canard'],
       ready: 'Je suis prêt',
+    },
+    bruteforce: {
+      intro: 'Un robot essaie des milliers de mots de passe à la seconde ! À chaque manche, choisis le plus solide.',
+      round: (current: string, total: string) => `Manche ${current} / ${total}`,
+      pick: (password: string) => `Choisir le mot de passe ${password}`,
+      wrong: 'Raté : le robot aurait deviné ce mot de passe. Le plus solide était :',
+      strongBadge: 'Le plus solide',
+      clueTitle: 'Pourquoi :',
+    },
+    trojan: {
+      intro: 'Un cheval de Troie se cache parmi ce qui arrive ! Autorise ce qui est sûr, bloque ce qui est piégé.',
+      progress: (done: string, total: string) => `${done} / ${total} triés`,
+      time: (seconds: string) => `${seconds} s`,
+      allow: 'Autoriser',
+      block: 'Bloquer',
+      wrongAllowed: 'Raté : tu as laissé entrer le piège.',
+      wrongBlocked: 'Raté : celui-là était sans danger.',
+      timeUp: 'Raté : le temps est écoulé, le cheval de Troie est passé.',
+      trapBadge: 'Piégé',
+      safeBadge: 'Sans danger',
+      clueTitle: 'L’indice :',
     },
   },
 
@@ -498,6 +523,54 @@ export const fr = {
       fraud: 2,
       clue: 'Un remboursement ne demande jamais ton numéro de carte, et l’adresse ajoute « -client » au vrai nom de l’opérateur. Va plutôt vérifier dans ton espace client officiel.',
     },
+  ],
+
+  /** Force brute : à chaque manche, `strong` est le mot de passe le plus solide. */
+  passwordRounds: [
+    {
+      passwords: ['azerty123', 'Canard2024!', 'tortue-bleue-joue-du-piano'],
+      strong: 2,
+      clue: 'Une phrase de passe de plusieurs mots est bien plus longue, donc bien plus dure à deviner… et plus facile à retenir.',
+    },
+    {
+      passwords: ['P@ssw0rd', 'motdepasse', 'lampe orange sous la pluie froide'],
+      strong: 2,
+      clue: 'Remplacer des lettres par des symboles (@ pour a, 0 pour o) ne trompe pas les robots : ils connaissent ces astuces par cœur.',
+    },
+    {
+      passwords: ['camille-14-juillet-1998', 'Rex2015', 'girafe-cuillere-nuage-tambour'],
+      strong: 2,
+      clue: 'Prénom, date de naissance, nom du chien : ces infos se trouvent souvent en ligne. Des mots tirés au hasard, sans lien avec toi, résistent bien mieux.',
+    },
+    {
+      passwords: ['soleil', 'Soleil!', 'soleil-vert-mange-des-crepes'],
+      strong: 2,
+      clue: 'Une majuscule au début et un point d’exclamation à la fin, c’est le premier réflexe… et le premier essai des robots. La longueur compte bien plus.',
+    },
+    {
+      passwords: ['123456', 'abc123abc', 'le-canard-range-ses-chaussettes'],
+      strong: 2,
+      clue: '« 123456 » fait partie des mots de passe les plus utilisés au monde : c’est le tout premier que les robots essaient.',
+    },
+    {
+      passwords: ['MonMotDePasse', 'Qwerty!1', 'violon-tulipe-orage-banquise'],
+      strong: 2,
+      clue: 'Quatre mots sans rapport entre eux, c’est long et imprévisible. Un gestionnaire de mots de passe peut aussi en créer un différent pour chaque site.',
+    },
+  ],
+
+  /** Cheval de Troie : `safe` dit s'il faut autoriser l'élément. */
+  trojanItems: [
+    { label: 'facture_mars.pdf.exe', detail: 'Pièce jointe d’un expéditeur inconnu', safe: false, clue: 'Double extension : « .pdf.exe » est un programme déguisé en document.' },
+    { label: 'Mise à jour du navigateur', detail: 'Lancée depuis ses propres réglages', safe: true, clue: 'Les mises à jour faites depuis les réglages officiels corrigent des failles : on les installe vite.' },
+    { label: 'Nettoyeur miracle', detail: 'Une fenêtre crie « Ton PC est infecté ! Télécharge-moi ! »', safe: false, clue: 'Les fausses alertes qui poussent à télécharger un « nettoyeur » sont un piège classique.' },
+    { label: 'Appli de recettes', detail: 'Depuis la boutique officielle du téléphone, avec beaucoup d’avis', safe: true, clue: 'Les boutiques officielles vérifient les applis. Ce n’est pas parfait, mais c’est bien plus sûr qu’un site au hasard.' },
+    { label: 'Document Word d’un inconnu', detail: 'Il demande d’« activer les macros » pour s’afficher', safe: false, clue: 'Un document qui exige d’activer les macros peut lancer un programme caché. Dans le doute, on n’active rien.' },
+    { label: 'Photos de la fête', detail: 'Partagées par Léa dans le dossier de l’entreprise', safe: true, clue: 'Un partage attendu, par une collègue, dans l’outil habituel : pas de raison de s’inquiéter.' },
+    { label: 'Jeu payant « cracké » gratuit', detail: 'Sur un forum de téléchargement', safe: false, clue: 'Les jeux et logiciels piratés sont un des moyens préférés pour cacher un cheval de Troie.' },
+    { label: 'Correctif de sécurité', detail: 'Proposé par le système de ton ordinateur', safe: true, clue: 'Les correctifs du système bouchent des failles connues : c’est l’une des meilleures protections.' },
+    { label: 'Clé USB trouvée sur le parking', detail: 'Étiquette : « Salaires 2026 »', safe: false, clue: 'Une clé trouvée peut contenir un programme piégé. On la confie au service informatique sans la brancher.' },
+    { label: 'Extension « Coupons gratuits »', detail: 'Elle veut lire toutes les pages que tu visites', safe: false, clue: 'Une extension qui demande à tout lire peut espionner tes comptes. On n’installe que ce qui est utile et connu.' },
   ],
 
   effects: {

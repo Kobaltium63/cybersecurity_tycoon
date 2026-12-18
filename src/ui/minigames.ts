@@ -6,13 +6,18 @@ import type { AttackOutcome, Random } from '../core/events.ts';
 import { formatAmount, formatRate } from '../core/format.ts';
 import {
   createDdosGame,
+  createPasswordGame,
   createPhishingRound,
   createRansomwareGame,
+  createTrojanGame,
   hideRansomwareSequence,
   hitDdosBot,
   minigameSeconds,
+  pickPassword,
   pickRansomwareSymbol,
+  sortTrojanItem,
   tickDdos,
+  tickTrojan,
 } from '../core/minigames.ts';
 import { MINIGAMES, type AttackKind } from '../data/events.ts';
 import { t } from '../i18n/index.ts';
@@ -222,6 +227,153 @@ function ransomwareView(moreTime: boolean, random: Random, onTap?: () => void): 
   };
 }
 
+function bruteforceView(random: Random, onTap?: () => void): GameView {
+  const rounds = t.passwordRounds;
+  const strong = rounds.map((round) => round.strong);
+  const game = createPasswordGame(strong, random);
+  let resolve!: (value: { outcome: 'success' | 'failure'; detail?: Node[] }) => void;
+  const result = new Promise<{ outcome: 'success' | 'failure'; detail?: Node[] }>((r) => (resolve = r));
+  const progress = el('p', { class: 'minigame-progress num', 'aria-live': 'polite' });
+  const list = el('div', { class: 'password-list' });
+  const render = () => {
+    const current = game.rounds[game.current];
+    const round = current ? rounds[current.round] : undefined;
+    if (!current || !round) return;
+    setText(progress, t.attacks.bruteforce.round(formatAmount(game.current + 1), formatAmount(game.rounds.length)));
+    list.replaceChildren(
+      ...current.order.map((option) => {
+        const password = round.passwords[option] ?? '';
+        const button = el('button', { type: 'button', class: 'password-option', 'aria-label': t.attacks.bruteforce.pick(password) }, el('code', { text: password }));
+        button.addEventListener('click', () => {
+          pickPassword(game, strong, option);
+          onTap?.();
+          if (game.status === 'playing') {
+            render();
+            (list.querySelector('button') as HTMLButtonElement | null)?.focus();
+          } else if (game.status === 'success') {
+            resolve({ outcome: 'success' });
+          } else {
+            resolve({
+              outcome: 'failure',
+              detail: [
+                el('p', { class: 'result-verdict', text: t.attacks.bruteforce.wrong }),
+                el(
+                  'div',
+                  { class: 'password-option is-strong' },
+                  el('span', { class: 'strong-badge', text: t.attacks.bruteforce.strongBadge }),
+                  el('code', { text: round.passwords[round.strong] ?? '' }),
+                ),
+                el('p', { class: 'result-clue' }, el('strong', { text: `${t.attacks.bruteforce.clueTitle} ` }), round.clue),
+              ],
+            });
+          }
+        });
+        return button;
+      }),
+    );
+  };
+  render();
+  return { body: el('div', {}, el('p', { class: 'minigame-intro', text: t.attacks.bruteforce.intro }), progress, list), result, stop() {} };
+}
+
+function trojanView(moreTime: boolean, random: Random, onTap?: () => void): GameView {
+  const items = t.trojanItems;
+  const safe = items.map((item) => item.safe);
+  const game = createTrojanGame(safe, moreTime, random);
+  const total = game.remaining;
+  let resolve!: (value: { outcome: 'success' | 'failure'; detail?: Node[] }) => void;
+  const result = new Promise<{ outcome: 'success' | 'failure'; detail?: Node[] }>((r) => (resolve = r));
+  const progress = el('p', { class: 'minigame-progress num', 'aria-live': 'polite' });
+  const timer = el('span', { class: 'minigame-timer num' });
+  const timerBar = el('span', { class: 'timer-fill' });
+  const label = el('strong', { class: 'trojan-label' });
+  const detail = el('span', { class: 'trojan-detail' });
+  const card = el('div', { class: 'trojan-card', 'aria-live': 'polite' }, label, detail);
+  const allow = el('button', { type: 'button', class: 'btn trojan-allow', text: t.attacks.trojan.allow });
+  const block = el('button', { type: 'button', class: 'btn trojan-block', text: t.attacks.trojan.block });
+  let shown = -1;
+  const render = () => {
+    setText(progress, t.attacks.trojan.progress(formatAmount(game.current), formatAmount(game.items.length)));
+    setText(timer, t.attacks.trojan.time(formatRate(game.remaining)));
+    timerBar.style.transform = `scaleX(${(game.remaining / total).toFixed(3)})`;
+    const index = game.items[game.current] ?? -1;
+    if (index !== shown) {
+      shown = index;
+      const item = items[index];
+      setText(label, item?.label ?? '');
+      setText(detail, item?.detail ?? '');
+    }
+  };
+  let raf = 0;
+  let last = performance.now();
+  let done = false;
+  const finish = () => {
+    if (done) return;
+    done = true;
+    cancelAnimationFrame(raf);
+    if (game.status === 'success') return resolve({ outcome: 'success' });
+    const item = game.mistake === null ? undefined : items[game.mistake];
+    const verdict = !item ? t.attacks.trojan.timeUp : item.safe ? t.attacks.trojan.wrongBlocked : t.attacks.trojan.wrongAllowed;
+    resolve({
+      outcome: 'failure',
+      detail: [
+        el('p', { class: 'result-verdict', text: verdict }),
+        ...(item
+          ? [
+              el(
+                'div',
+                { class: `trojan-card ${item.safe ? 'is-safe' : 'is-trap'}` },
+                el('span', { class: 'trojan-badge', text: item.safe ? t.attacks.trojan.safeBadge : t.attacks.trojan.trapBadge }),
+                el('strong', { class: 'trojan-label', text: item.label }),
+                el('span', { class: 'trojan-detail', text: item.detail }),
+              ),
+              el('p', { class: 'result-clue' }, el('strong', { text: `${t.attacks.trojan.clueTitle} ` }), item.clue),
+            ]
+          : []),
+      ],
+    });
+  };
+  const answer = (allowed: boolean) => {
+    if (done) return;
+    sortTrojanItem(game, safe, allowed);
+    onTap?.();
+    render();
+    if (game.status !== 'playing') finish();
+  };
+  allow.addEventListener('click', () => answer(true));
+  block.addEventListener('click', () => answer(false));
+  const loop = (now: number) => {
+    // Comme pour le DDoS, le temps passé onglet caché ne compte pas.
+    tickTrojan(game, Math.min(0.25, (now - last) / 1000));
+    last = now;
+    render();
+    if (game.status === 'playing') raf = requestAnimationFrame(loop);
+    else finish();
+  };
+  render();
+  raf = requestAnimationFrame((now) => {
+    last = now;
+    loop(now);
+  });
+  const body = el(
+    'div',
+    {},
+    el('p', { class: 'minigame-intro', text: t.attacks.trojan.intro }),
+    el('div', { class: 'minigame-status' }, progress, timer),
+    el('span', { class: 'timer', 'aria-hidden': 'true' }, timerBar),
+    card,
+    el('div', { class: 'trojan-actions' }, block, allow),
+  );
+  return {
+    body,
+    result,
+    stop() {
+      done = true;
+      cancelAnimationFrame(raf);
+    },
+  };
+}
+
 /** Ouvre la fenêtre du mini-jeu, puis affiche le résultat et la leçon. */
 export function runAttackDialog(options: AttackDialogOptions): Promise<AttackOutcome> {
   return new Promise((resolveDialog) => {
@@ -233,12 +385,14 @@ export function runAttackDialog(options: AttackDialogOptions): Promise<AttackOut
     const actions = el('div', { class: 'dialog-actions' }, abandon);
     const dialog = el('dialog', { class: 'dialog minigame', 'aria-labelledby': titleId, 'data-attack': options.attack }, title, content, actions);
 
-    const view =
-      options.attack === 'phishing'
-        ? phishingView(options.random)
-        : options.attack === 'ddos'
-          ? ddosView(options.moreTime, options.random, options.onTap)
-          : ransomwareView(options.moreTime, options.random, options.onTap);
+    const views: Record<AttackKind, () => GameView> = {
+      phishing: () => phishingView(options.random),
+      ddos: () => ddosView(options.moreTime, options.random, options.onTap),
+      ransomware: () => ransomwareView(options.moreTime, options.random, options.onTap),
+      bruteforce: () => bruteforceView(options.random, options.onTap),
+      trojan: () => trojanView(options.moreTime, options.random, options.onTap),
+    };
+    const view = views[options.attack]();
     content.append(view.body);
 
     let settled = false;
