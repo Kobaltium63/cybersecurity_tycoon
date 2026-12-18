@@ -564,7 +564,7 @@ export const fr = {
   },
 
   addressBoost: {
-    active: (multiplier: string) => `Patch « canards » activé : toute la production ×${multiplier}`,
+    active: (multiplier: string) => `Patch « canards » activé : toute la production ×${multiplier}, et ×${multiplier} sur les canards de platine à la revente`,
   },
 
   storage: {
