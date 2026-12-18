@@ -1469,6 +1469,110 @@ button.phishing-message:hover {
   text-transform: uppercase;
 }
 
+/* Force brute : choisir le mot de passe le plus solide. */
+.password-list {
+  display: grid;
+  gap: 8px;
+}
+
+.password-option {
+  display: grid;
+  gap: 4px;
+  width: 100%;
+  min-height: var(--touch);
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--panel-raised);
+  color: var(--text);
+  text-align: left;
+  font: inherit;
+}
+
+button.password-option {
+  cursor: pointer;
+}
+
+button.password-option:hover {
+  border-color: var(--cyan);
+}
+
+.password-option code {
+  font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  font-size: 0.95rem;
+  overflow-wrap: anywhere;
+}
+
+.password-option.is-strong {
+  border: 2px solid var(--green);
+}
+
+.strong-badge,
+.trojan-badge {
+  justify-self: start;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--green);
+  color: var(--bg);
+  font-size: 0.75rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+/* Cheval de Troie : autoriser ou bloquer ce qui arrive. */
+.trojan-card {
+  display: grid;
+  gap: 4px;
+  min-height: 84px;
+  align-content: center;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--panel-raised);
+}
+
+.trojan-label {
+  overflow-wrap: anywhere;
+}
+
+.trojan-detail {
+  color: var(--text-2);
+  font-size: 0.88rem;
+}
+
+.trojan-card.is-trap {
+  border: 2px solid var(--red);
+}
+
+.trojan-card.is-trap .trojan-badge {
+  background: var(--red);
+}
+
+.trojan-card.is-safe {
+  border: 2px solid var(--green);
+}
+
+.trojan-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.minigame-body .trojan-actions .btn {
+  justify-self: stretch;
+  min-height: var(--touch);
+}
+
+.trojan-block {
+  border-color: var(--red);
+  color: var(--text);
+}
+
+.trojan-allow {
+  border-color: var(--green);
+  color: var(--text);
+}
+
 .minigame-status {
   display: flex;
   justify-content: space-between;

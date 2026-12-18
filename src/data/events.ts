@@ -13,9 +13,9 @@ export const GOLDEN_DUCK = {
 } as const;
 
 export const ATTACKS = {
-  /** Intervalle entre deux attaques : de 2 à 4 minutes, après le premier Pare-feu. */
-  minInterval: 2 * 60,
-  maxInterval: 4 * 60,
+  /** Intervalle entre deux attaques : de 1 min 30 à 3 minutes, après le premier Pare-feu. */
+  minInterval: 90,
+  maxInterval: 3 * 60,
   /** Une attaque ignorée disparaît sans effet après ce délai. */
   warningSeconds: 30,
   /** Réussite : gain équivalent à ce nombre de secondes de production. */
@@ -29,7 +29,7 @@ export const ATTACKS = {
 /** Pause minimale entre la fin d'un événement et le début du suivant. */
 export const EVENT_GAP_SECONDS = 5;
 
-export const ATTACK_KINDS = ['phishing', 'ddos', 'ransomware'] as const;
+export const ATTACK_KINDS = ['phishing', 'ddos', 'ransomware', 'bruteforce', 'trojan'] as const;
 export type AttackKind = (typeof ATTACK_KINDS)[number];
 
 /** Réglages des mini-jeux. */
@@ -53,5 +53,19 @@ export const MINIGAMES = {
     symbols: 6,
     /** Temps pour mémoriser la suite. */
     memorizeSeconds: 4,
+  },
+  bruteforce: {
+    /** Manches à jouer : à chaque fois, choisir le mot de passe le plus solide. */
+    rounds: 3,
+    /** Mots de passe proposés par manche. */
+    options: 3,
+  },
+  trojan: {
+    /** Éléments à trier (autoriser ou bloquer)… */
+    items: 5,
+    /** …dont au moins ce nombre de chaque sorte. */
+    minEachKind: 2,
+    /** Temps pour tout trier. */
+    seconds: 20,
   },
 } as const;

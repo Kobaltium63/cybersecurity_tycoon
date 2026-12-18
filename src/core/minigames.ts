@@ -1,5 +1,5 @@
 /**
- * Règles des trois mini-jeux, sans affichage. Le hasard est passé en paramètre.
+ * Règles des cinq mini-jeux, sans affichage. Le hasard est passé en paramètre.
  * Les mini-jeux sont purement défensifs : on repère, on bloque, on restaure.
  */
 import { MINIGAMES } from '../data/events.ts';
@@ -107,4 +107,106 @@ export function pickRansomwareSymbol(game: RansomwareGame, symbol: number): void
   game.input.push(symbol);
   if (symbol !== expected) game.status = 'failure';
   else if (game.input.length === game.sequence.length) game.status = 'success';
+}
+
+// ---------- Force brute : choisir le mot de passe le plus solide, manche après manche ----------
+
+export interface PasswordRound {
+  /** Indice de la manche dans la liste des textes. */
+  round: number;
+  /** Ordre d'affichage des mots de passe (indices). */
+  order: number[];
+}
+
+export interface PasswordGame {
+  rounds: PasswordRound[];
+  /** Manche en cours. */
+  current: number;
+  /** Mot de passe choisi à tort (indice), en cas d'échec. */
+  wrongPick: number | null;
+  status: 'playing' | 'success' | 'failure';
+}
+
+/**
+ * Tire des manches différentes au hasard. `strong` donne, pour chaque manche disponible,
+ * l'indice du mot de passe le plus solide.
+ */
+export function createPasswordGame(strong: readonly number[], random: Random): PasswordGame {
+  const { rounds, options } = MINIGAMES.bruteforce;
+  const picked = shuffle([...strong.keys()], random).slice(0, Math.min(rounds, strong.length));
+  return {
+    rounds: picked.map((round) => ({ round, order: shuffle([...Array(options).keys()], random) })),
+    current: 0,
+    wrongPick: null,
+    status: 'playing',
+  };
+}
+
+/** Le joueur choisit un mot de passe. Une erreur fait perdre, toutes les manches réussies font gagner. */
+export function pickPassword(game: PasswordGame, strong: readonly number[], option: number): boolean {
+  if (game.status !== 'playing') return false;
+  const round = game.rounds[game.current];
+  if (!round) return false;
+  const right = option === strong[round.round];
+  if (!right) {
+    game.wrongPick = option;
+    game.status = 'failure';
+  } else if (game.current + 1 >= game.rounds.length) {
+    game.status = 'success';
+  } else {
+    game.current += 1;
+  }
+  return right;
+}
+
+// ---------- Cheval de Troie : autoriser ce qui est sûr, bloquer ce qui est piégé ----------
+
+export interface TrojanGame {
+  /** Éléments à trier (indices dans la liste des textes), dans l'ordre d'affichage. */
+  items: number[];
+  /** Élément en cours. */
+  current: number;
+  /** Temps restant, en secondes. */
+  remaining: number;
+  /** Élément mal trié (indice dans la liste des textes), en cas d'erreur. */
+  mistake: number | null;
+  status: 'playing' | 'success' | 'failure';
+}
+
+/**
+ * Tire les éléments à trier. `safe` dit, pour chaque élément disponible, s'il faut
+ * l'autoriser. Il y a toujours au moins quelques éléments de chaque sorte.
+ */
+export function createTrojanGame(safe: readonly boolean[], moreTime: boolean, random: Random): TrojanGame {
+  const { items, minEachKind, seconds } = MINIGAMES.trojan;
+  const indices = shuffle([...safe.keys()], random);
+  const good = indices.filter((i) => safe[i]);
+  const bad = indices.filter((i) => !safe[i]);
+  const chosen = [...good.slice(0, minEachKind), ...bad.slice(0, minEachKind)];
+  const rest = indices.filter((i) => !chosen.includes(i));
+  chosen.push(...rest.slice(0, Math.max(0, items - chosen.length)));
+  return { items: shuffle(chosen, random), current: 0, remaining: minigameSeconds(seconds, moreTime), mistake: null, status: 'playing' };
+}
+
+/** Le joueur autorise (vrai) ou bloque (faux) l'élément affiché. Une erreur fait perdre. */
+export function sortTrojanItem(game: TrojanGame, safe: readonly boolean[], allow: boolean): boolean {
+  if (game.status !== 'playing') return false;
+  const item = game.items[game.current];
+  if (item === undefined) return false;
+  const right = safe[item] === allow;
+  if (!right) {
+    game.mistake = item;
+    game.status = 'failure';
+  } else if (game.current + 1 >= game.items.length) {
+    game.status = 'success';
+  } else {
+    game.current += 1;
+  }
+  return right;
+}
+
+export function tickTrojan(game: TrojanGame, seconds: number): void {
+  if (game.status !== 'playing') return;
+  game.remaining = Math.max(0, game.remaining - seconds);
+  if (game.remaining === 0) game.status = 'failure';
 }

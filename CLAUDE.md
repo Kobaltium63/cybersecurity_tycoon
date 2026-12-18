@@ -97,7 +97,7 @@ Depuis l'étape 7, la simulation joue aussi une longue session de 6 heures, en r
 | --- | ---: |
 | 1 h | 20 k/s |
 | 3 h | 500 k/s |
-| 6 h | 10 M/s |
+| 6 h | 15 M/s (10 M/s avant le deuxième durcissement des attaques) |
 
 Le premier prestige arrive volontairement avant le Datacenter : le joueur le débloque en général à sa deuxième partie.
 
@@ -121,10 +121,11 @@ Objectif une fois tous les bonus ajoutés : premier prestige entre 1 h 30 et 2 h
 
 ### Cyberattaques
 
-- Elles commencent après l'achat du premier Pare-feu, puis surviennent toutes les 2 à 4 minutes.
+- Elles commencent après l'achat du premier Pare-feu, puis surviennent toutes les 1 min 30 à 3 minutes.
 - Réussite : gain équivalent à 45 secondes de production.
 - Échec : production réduite de 50 % pendant 2 minutes. Le joueur ne perd jamais de mini-canards ni de défenses.
 - Durcissement après l'étape 7 : avant, une attaque toutes les 4 à 8 minutes, 90 secondes de gain en cas de réussite, et −25 % pendant 60 secondes en cas d'échec. Le gain d'une réussite a été divisé par deux pour que la simulation garde le même rythme malgré des attaques deux fois plus fréquentes.
+- Deuxième durcissement (demandé par Baptiste) : un tiers d'attaques en plus (toutes les 1 min 30 à 3 minutes au lieu de 2 à 4), en gardant 45 secondes de gain. La simulation va donc un peu plus vite, et le plafond de production à 6 h est passé de 10 à 15 M/s.
 - Le joueur voit un avertissement et lance lui-même le mini-jeu. S'il l'ignore pendant 30 secondes, l'attaque disparaît sans effet.
 
 | Attaque | Mini-jeu |
@@ -132,6 +133,10 @@ Objectif une fois tous les bonus ajoutés : premier prestige entre 1 h 30 et 2 h
 | Phishing | Repérer le message frauduleux parmi trois, puis voir l'indice expliqué |
 | DDoS | Toucher 15 robots en 10 secondes |
 | Ransomware | Mémoriser et reproduire une suite de 4 symboles |
+| Force brute | Trois manches : choisir à chaque fois le mot de passe le plus solide parmi trois, puis voir pourquoi |
+| Cheval de Troie | Trier 5 éléments (fichiers, applis, mises à jour) en 20 secondes : autoriser ce qui est sûr, bloquer ce qui est piégé. Une erreur fait échouer |
+
+Force brute et Cheval de Troie ont été ajoutés à la demande de Baptiste. Dans Pipeau Tycoon : « Le gros forceur » et « Le cadeau piégé ».
 
 Les mini-jeux sont purement défensifs et pédagogiques : aucune technique d'attaque réelle, et uniquement des marques et adresses inventées (domaines en `.example`).
 

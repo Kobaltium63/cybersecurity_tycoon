@@ -355,7 +355,7 @@ export const nounours: Strings = {
 
   attacks: {
     ...fr.attacks,
-    names: { phishing: 'Du pipeau', ddos: 'Les 1-1-1-1', ransomware: 'Trou de mémoire' },
+    names: { phishing: 'Du pipeau', ddos: 'Les 1-1-1-1', ransomware: 'Trou de mémoire', bruteforce: 'Le gros forceur', trojan: 'Le cadeau piégé' },
     warning: (name: string) => `Embrouille\u202F: ${name}\u202F!`,
     warningHint: (seconds: string) => `Réagis (encore ${seconds}\u00A0s) ou ignore-la : rien ne sera perdu.`,
     defend: 'Y aller',
@@ -370,6 +370,10 @@ export const nounours: Strings = {
       ddos: 'Quand tout le monde crie en même temps, plus personne ne s’entend. Une attaque DDoS fait pareil avec un site web : des millions de fausses visites qui le saturent.',
       ransomware:
         'Nounours aurait dû noter son son quelque part. Toi, sauvegarde tes fichiers : un rançongiciel ne peut rien contre une copie débranchée.',
+      bruteforce:
+        'Un robot qui essaie tous les mots de passe, c’est un gros forceur. Contre lui : une phrase de passe longue, une différente par site (un gestionnaire de mots de passe s’en souvient), et la double authentification.',
+      trojan:
+        'Un cheval de Troie, c’est un cadeau piégé : un fichier ou une appli qui cache un programme malveillant. On installe seulement depuis les boutiques et réglages officiels.',
     },
     phishing: {
       ...fr.attacks.phishing,
@@ -391,6 +395,17 @@ export const nounours: Strings = {
       reproduce: 'Rejoue la suite dans le même ordre :',
       symbols: ['Pipeau', 'Échelle', 'Œuf', 'Poêle', 'Nuage', 'Note de musique'],
       ready: 'C’est parti !',
+    },
+    bruteforce: {
+      ...fr.attacks.bruteforce,
+      intro: 'Un gros forceur essaie d’ouvrir le coffre à pipeaux en devinant le code ! À chaque manche, choisis le plus solide.',
+      wrong: 'Raté : le gros forceur aurait deviné ce code. Le plus solide était :',
+    },
+    trojan: {
+      ...fr.attacks.trojan,
+      intro: 'Des cadeaux arrivent sur le plateau, mais l’un d’eux est piégé ! Laisse entrer ce qui est sûr, bloque le reste.',
+      wrongAllowed: 'Raté : tu as laissé entrer le cadeau piégé. Gros boloss.',
+      timeUp: 'Raté : trop lent, le cadeau piégé est passé.',
     },
   },
 
@@ -449,6 +464,52 @@ export const nounours: Strings = {
       fraud: 1,
       clue: 'Un proche qui change soudain de compte ou de numéro et réclame de l’argent en urgence : c’est l’arnaque « coucou, c’est moi ». Appelle-le sur son numéro habituel pour vérifier.',
     },
+  ],
+
+  passwordRounds: [
+    {
+      passwords: ['nounours123', 'Pipeau2018!', 'echelle-crepe-nuage-tambour'],
+      strong: 2,
+      clue: 'Une phrase de passe de plusieurs mots est bien plus longue, donc bien plus dure à deviner… et plus facile à retenir qu’un son de Nounours.',
+    },
+    {
+      passwords: ['P1p3@u', 'pipeaupipeau', 'la poele vole sous la lune rousse'],
+      strong: 2,
+      clue: 'Remplacer des lettres par des chiffres ou des symboles (1 pour i, @ pour a) ne trompe pas les robots : ils connaissent ces astuces par cœur.',
+    },
+    {
+      passwords: ['pimprenelle-nicolas-2018', 'Titine1', 'girafe-cuillere-orage-banquise'],
+      strong: 2,
+      clue: 'Des prénoms de la famille et une année, ça se devine vite. Des mots tirés au hasard, sans lien avec toi, résistent bien mieux.',
+    },
+    {
+      passwords: ['bonsoir', 'Bonsoir!', 'bonsoir-le-patron-mange-des-crepes'],
+      strong: 2,
+      clue: 'Une majuscule au début et un point d’exclamation à la fin, c’est le premier réflexe… et le premier essai du gros forceur. La longueur compte bien plus.',
+    },
+    {
+      passwords: ['111111', '1-1-1-1', 'le-marchand-range-son-sable-mouille'],
+      strong: 2,
+      clue: '« 111111 » fait partie des mots de passe les plus utilisés au monde : c’est un des tout premiers que les robots essaient. Même compté jusqu’à trois.',
+    },
+    {
+      passwords: ['MonCodeSecret', 'Azerty!1', 'violon-tulipe-ballon-banquise'],
+      strong: 2,
+      clue: 'Quatre mots sans rapport entre eux, c’est long et imprévisible. Un gestionnaire de mots de passe peut aussi en créer un différent pour chaque site.',
+    },
+  ],
+
+  trojanItems: [
+    { label: 'nouveau_son.mp3.exe', detail: 'Envoyé par un inconnu « de la part de Nounours »', safe: false, clue: 'Double extension : « .mp3.exe » est un programme déguisé en musique.' },
+    { label: 'Mise à jour du lecteur de musique', detail: 'Lancée depuis ses propres réglages', safe: true, clue: 'Les mises à jour faites depuis les réglages officiels corrigent des failles : on les installe vite.' },
+    { label: 'Nettoyeur de pipeaux miracle', detail: 'Une fenêtre crie « Ton ordi est infecté ! Télécharge-moi ! »', safe: false, clue: 'Les fausses alertes qui poussent à télécharger un « nettoyeur » sont un piège classique.' },
+    { label: 'Appli d’accordeur', detail: 'Depuis la boutique officielle du téléphone, avec beaucoup d’avis', safe: true, clue: 'Les boutiques officielles vérifient les applis. Ce n’est pas parfait, mais c’est bien plus sûr qu’un site au hasard.' },
+    { label: 'Partition d’un inconnu', detail: 'Elle demande d’« activer les macros » pour s’afficher', safe: false, clue: 'Un document qui exige d’activer les macros peut lancer un programme caché. Dans le doute, on n’active rien.' },
+    { label: 'Photos du goûter', detail: 'Partagées par Pimprenelle dans l’album de la famille', safe: true, clue: 'Un partage attendu, par quelqu’un que tu connais, dans l’outil habituel : pas de raison de s’inquiéter.' },
+    { label: 'Logiciel de musique « cracké »', detail: 'Gratuit sur un forum louche', safe: false, clue: 'Les logiciels piratés sont un des moyens préférés pour cacher un cheval de Troie.' },
+    { label: 'Correctif de sécurité', detail: 'Proposé par le système de ton ordinateur', safe: true, clue: 'Les correctifs du système bouchent des failles connues : c’est l’une des meilleures protections.' },
+    { label: 'Clé USB trouvée sous le lit', detail: 'Étiquette : « Sons secrets du Marchand de sable »', safe: false, clue: 'Une clé trouvée peut contenir un programme piégé. On la jette ou on la confie à quelqu’un du métier, sans la brancher.' },
+    { label: 'Extension « Pipeaux gratuits »', detail: 'Elle veut lire toutes les pages que tu visites', safe: false, clue: 'Une extension qui demande à tout lire peut espionner tes comptes. On n’installe que ce qui est utile et connu.' },
   ],
 
   contracts: {
