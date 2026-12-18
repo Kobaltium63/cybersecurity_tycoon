@@ -31,7 +31,7 @@ describe('données des améliorations', () => {
       [0.04, 100_000_000],
       [0.05, 10_000_000_000],
     ]);
-    expect(UPGRADES).toHaveLength(17);
+    expect(UPGRADES).toHaveLength(25);
   });
 
   it('une secrète pour les Stagiaires : montrée à 450, achetable à 500, production × 1 000', () => {

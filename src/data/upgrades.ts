@@ -16,7 +16,9 @@ export type ClickUpgradeId = (typeof CLICK_UPGRADE_IDS)[number];
 export type DefenseUpgradeId = `amelioration-${DefenseId}`;
 export const SECRET_UPGRADE_IDS = ['stagiaires-cdi'] as const;
 export type SecretUpgradeId = (typeof SECRET_UPGRADE_IDS)[number];
-export type UpgradeId = DefenseUpgradeId | SecretUpgradeId | ClickUpgradeId;
+export const GLOBAL_UPGRADE_IDS = ['global1', 'global2', 'global3', 'global4', 'global5', 'global6', 'global7', 'global8'] as const;
+export type GlobalUpgradeId = (typeof GLOBAL_UPGRADE_IDS)[number];
+export type UpgradeId = DefenseUpgradeId | SecretUpgradeId | ClickUpgradeId | GlobalUpgradeId;
 
 export interface DefenseUpgradeDef {
   readonly kind: 'defense';
@@ -43,7 +45,21 @@ export interface ClickUpgradeDef {
   readonly share: number;
 }
 
-export type UpgradeDef = DefenseUpgradeDef | ClickUpgradeDef;
+/**
+ * Amélioration de fin de partie : multiplie toute la production. Chaque niveau demande le
+ * précédent et n'est montré qu'à partir de la moitié de son prix en gains de la partie.
+ */
+export interface GlobalUpgradeDef {
+  readonly kind: 'global';
+  readonly id: GlobalUpgradeId;
+  /** Rang dans la série (1 à 8) : chaque niveau demande le précédent. */
+  readonly level: number;
+  readonly price: number;
+  /** Effet sur toute la production. */
+  readonly multiplier: number;
+}
+
+export type UpgradeDef = DefenseUpgradeDef | ClickUpgradeDef | GlobalUpgradeDef;
 
 export const DEFENSE_UPGRADES: readonly DefenseUpgradeDef[] = DEFENSES.map((def) => ({
   kind: 'defense',
@@ -70,7 +86,22 @@ export const CLICK_UPGRADES: readonly ClickUpgradeDef[] = [
   { kind: 'click', id: 'clic4', level: 4, price: 10_000_000_000, share: 0.05 },
 ];
 
-export const UPGRADES: readonly UpgradeDef[] = [...DEFENSE_UPGRADES, ...SECRET_UPGRADES, ...CLICK_UPGRADES];
+/** Effet de chaque amélioration de fin de partie sur toute la production. */
+export const GLOBAL_UPGRADE_MULTIPLIER = 1.25;
+
+/**
+ * Huit améliorations de fin de partie, de 2 × 10¹⁷ à 2 × 10²⁴ mini-canards (×10 à chaque
+ * niveau). Toutes ensemble : production × 1,25⁸, soit environ × 6.
+ */
+export const GLOBAL_UPGRADES: readonly GlobalUpgradeDef[] = GLOBAL_UPGRADE_IDS.map((id, i) => ({
+  kind: 'global',
+  id,
+  level: i + 1,
+  price: 2 * 10 ** (17 + i),
+  multiplier: GLOBAL_UPGRADE_MULTIPLIER,
+}));
+
+export const UPGRADES: readonly UpgradeDef[] = [...DEFENSE_UPGRADES, ...SECRET_UPGRADES, ...CLICK_UPGRADES, ...GLOBAL_UPGRADES];
 export const UPGRADE_IDS: readonly UpgradeId[] = UPGRADES.map((u) => u.id);
 
 export function getUpgrade(id: UpgradeId): UpgradeDef {

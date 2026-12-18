@@ -16,7 +16,7 @@ import {
   INTEGRITY_TIME_MARGIN_SECONDS,
 } from '../data/integrity.ts';
 import { PERK_CONTRACT_SLOTS, PERKS } from '../data/prestige.ts';
-import { CLICK_UPGRADES, getUpgrade } from '../data/upgrades.ts';
+import { CLICK_UPGRADES, GLOBAL_UPGRADES, getUpgrade, type UpgradeDef } from '../data/upgrades.ts';
 import { baseProductionPerSecond, bulkPrice } from './economy.ts';
 import { platinumForEarnings, prestigeMultiplier } from './prestige.ts';
 import type { GameState } from './state.ts';
@@ -80,8 +80,9 @@ export function findImpossibleValues(state: GameState, savedAt: number): Integri
   for (const id of state.upgrades) {
     const upgrade = getUpgrade(id);
     if (upgrade.kind === 'defense' && state.owned[upgrade.defense] < upgrade.required) problems.push('amelioration');
-    if (upgrade.kind === 'click' && upgrade.level > 1) {
-      const previous = CLICK_UPGRADES.find((u) => u.level === upgrade.level - 1);
+    if (upgrade.kind !== 'defense' && upgrade.level > 1) {
+      const series: readonly UpgradeDef[] = upgrade.kind === 'click' ? CLICK_UPGRADES : GLOBAL_UPGRADES;
+      const previous = series.find((u) => u.kind === upgrade.kind && u.level === upgrade.level - 1);
       if (previous && !state.upgrades.includes(previous.id)) problems.push('amelioration');
     }
   }
