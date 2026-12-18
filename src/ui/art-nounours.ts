@@ -270,6 +270,32 @@ const WORLD_TOUR_SVG = decor(`
     <path d="M40 262 C40 250 56 250 56 262 M76 262 C76 248 94 248 94 262 M114 262 C114 250 130 250 130 262 M150 262 C150 248 168 248 168 262 M232 262 C232 248 250 248 250 262 M270 262 C270 250 286 250 286 262 M306 262 C306 248 324 248 324 262 M344 262 C344 250 360 250 360 262" stroke="#3DFFA2"/>
   </g>`);
 
+/**
+ * Avis de l'URSSOFA (parodie de l'Urssaf, version dodo) : un petit carnet à spirale
+ * tamponné, un oreiller et une lune. Dessin original, sans logo ni charte réels.
+ */
+export const URSSOFA_SVG = `
+<svg class="urssaf-svg" viewBox="0 0 220 170" xmlns="http://www.w3.org/2000/svg">
+  <ellipse cx="110" cy="162" rx="84" ry="6" fill="#000" opacity="0.35"/>
+  <path d="M8 138 C8 124 20 120 44 122 L118 124 C142 124 150 132 148 146 C146 158 132 160 110 159 L36 158 C16 158 8 152 8 138 Z" fill="#E9D8FF"/>
+  <path d="M22 134 C40 140 90 141 134 136" stroke="#B79CE0" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <rect x="60" y="14" width="104" height="120" rx="8" fill="#FFF6E0"/>
+  <g fill="none" stroke="#8A9BB8" stroke-width="4" stroke-linecap="round">
+    <path d="M76 8 V22 M96 8 V22 M116 8 V22 M136 8 V22 M156 8 V22"/>
+  </g>
+  <rect x="74" y="32" width="70" height="9" rx="2" fill="#2B1F4A"/>
+  <rect x="74" y="50" width="78" height="5" rx="2" fill="#B8A88A"/>
+  <rect x="74" y="62" width="64" height="5" rx="2" fill="#B8A88A"/>
+  <rect x="74" y="74" width="72" height="5" rx="2" fill="#B8A88A"/>
+  <g transform="rotate(-12 112 104)">
+    <rect x="62" y="88" width="100" height="32" rx="5" fill="rgb(255 246 224 / 0.85)" stroke="#FF4D5E" stroke-width="4"/>
+    <text x="112" y="110" text-anchor="middle" font-family="system-ui, sans-serif" font-size="15" font-weight="800" fill="#FF4D5E" textLength="86" lengthAdjust="spacingAndGlyphs">À RAQUER</text>
+  </g>
+  <path d="M196 18 C182 20 174 34 178 48 C182 60 196 66 208 62 C196 58 188 46 190 34 C191 26 194 21 196 18 Z" fill="#FFD60A"/>
+  <text x="172" y="96" font-family="system-ui, sans-serif" font-size="16" font-weight="800" fill="#8A9BB8">z</text>
+  <text x="184" y="82" font-family="system-ui, sans-serif" font-size="21" font-weight="800" fill="#8A9BB8">z</text>
+</svg>`;
+
 export const NOUNOURS_ART: ThemeArt = {
   duck: NOUNOURS_SVG,
   golden: TITINE_SVG,
@@ -279,4 +305,5 @@ export const NOUNOURS_ART: ThemeArt = {
   robot: SCREAMING_KID_ICON,
   ransomSymbols: NOUNOURS_SYMBOLS,
   decor: { garage: BEDROOM_SVG, bureau: STUDIO_SVG, tour: TV_SET_SVG, centreMondial: WORLD_TOUR_SVG },
+  urssaf: URSSOFA_SVG,
 };

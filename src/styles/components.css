@@ -1195,7 +1195,8 @@
   box-shadow: var(--glow-duck);
 }
 
-.effect-penalty {
+.effect-penalty,
+.effect-urssaf {
   color: var(--red);
   background: rgb(255 77 94 / 0.1);
 }
@@ -2167,4 +2168,88 @@ button.password-option:hover {
 .theme-choices {
   display: grid;
   gap: 8px;
+}
+
+/* ---------- Contrôle de l'URSSOUF (parodie de l'Urssaf) ---------- */
+/* L'avis s'ouvre au milieu de l'écran (fenêtre modale native), bordé de rouge : c'est un malus. */
+.urssaf-dialog {
+  width: min(440px, calc(100vw - 24px));
+  max-height: calc(100dvh - 24px);
+  overflow-y: auto;
+  border: 2px solid var(--red);
+  box-shadow: 0 0 22px rgb(255 77 94 / 0.35);
+  text-align: center;
+}
+
+.urssaf-art svg {
+  display: block;
+  width: min(200px, 60%);
+  height: auto;
+  margin: 0 auto 8px;
+}
+
+.urssaf-title {
+  color: var(--red);
+  font-size: 1.3rem;
+  margin-bottom: 2px;
+}
+
+.urssaf-acronym {
+  color: var(--text-2);
+  font-size: 0.8rem;
+  font-style: italic;
+  margin-bottom: 12px;
+}
+
+.urssaf-text {
+  color: var(--text);
+}
+
+.urssaf-tip {
+  margin-bottom: 16px;
+  padding: 8px 12px;
+  border-left: 3px solid var(--cyan);
+  background: rgb(34 230 255 / 0.08);
+  font-size: 0.85rem;
+  text-align: left;
+}
+
+.urssaf-dialog .dialog-actions {
+  justify-content: center;
+}
+
+.urssaf-dialog .btn {
+  min-height: 44px;
+}
+
+/* Téléphone : l'avis tient sur un écran de 360 × 640 sans défiler. */
+@media (max-width: 599px), (max-height: 700px) {
+  .urssaf-dialog {
+    padding: 14px 14px 12px;
+  }
+
+  .urssaf-art svg {
+    width: 112px;
+    margin-bottom: 4px;
+  }
+
+  .urssaf-title {
+    font-size: 1.1rem;
+  }
+
+  .urssaf-acronym {
+    font-size: 0.74rem;
+    margin-bottom: 8px;
+  }
+
+  .urssaf-dialog .dialog-text {
+    font-size: 0.86rem;
+    margin-bottom: 8px;
+  }
+
+  .urssaf-tip {
+    font-size: 0.78rem;
+    padding: 6px 10px;
+    margin-bottom: 12px;
+  }
 }

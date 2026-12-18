@@ -577,6 +577,22 @@ export const fr = {
     label: 'Effets en cours',
   },
 
+  /**
+   * Contrôle de l'URSSOUF : parodie d'un contrôle de l'Urssaf, avec un nom détourné.
+   * Aucun logo ni aucune charte de l'organisme réel.
+   */
+  urssaf: {
+    title: 'Contrôle de l’URSSOUF\u202F!',
+    acronym: 'Union de Recouvrement des Sous Sur les Objets Un peu Flottants',
+    text: 'Un inspecteur en imperméable a trouvé des mini-canards non déclarés au fond de ta baignoire. Redressement immédiat : ta production baisse de moitié pendant 10 minutes de jeu.',
+    note: 'Inutile de recharger la page : l’URSSOUF a une excellente mémoire. Tu ne perds ni mini-canards ni défenses.',
+    tipLabel: 'Le vrai conseil',
+    tip: 'Un SMS ou un mail «\u00A0officiel\u00A0» qui réclame un paiement urgent par un lien est souvent une arnaque. Ne clique pas : tape toi-même l’adresse du site officiel pour vérifier.',
+    pay: 'Payer en ronchonnant',
+    effect: (time: string) => `URSSOUF\u202F: production −50\u00A0%, encore ${time}`,
+    ended: 'L’inspecteur de l’URSSOUF repart avec son tampon. Production rétablie !',
+  },
+
   contracts: {
     title: 'Contrats',
     intro: 'Un client te confie sa sécurité. Signer coûte un peu de production, le contrat en rapporte bien plus et avance même quand le jeu est fermé.',

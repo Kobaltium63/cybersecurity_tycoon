@@ -7,7 +7,7 @@ import { autoBuy, setAutoBuy } from '../core/autoBuy.ts';
 import { decorFor } from '../core/decor.ts';
 import { hasPerk, sellCompany } from '../core/prestige.ts';
 import { completeContractsIfDone, relaunchContracts, startContract } from '../core/contracts.ts';
-import { catchGoldenDuck, finishAttack, startAttack, tickEvents, type EventNotice } from '../core/events.ts';
+import { catchGoldenDuck, dismissUrssaf, finishAttack, startAttack, tickEvents, type EventNotice } from '../core/events.ts';
 import { clickValue, isDefenseUnlocked, productionPerSecond } from '../core/economy.ts';
 import { formatAmount, formatRate } from '../core/format.ts';
 import { advance, buy, click } from '../core/game.ts';
@@ -35,6 +35,7 @@ import { Particles, Toasts, celebrate, fadeIn, floatGain, levelUp, pop, ringAt, 
 import { SoundBoard } from './sound.ts';
 import { installSection, registerServiceWorker } from './pwa.ts';
 import { EventsLayer } from './eventsLayer.ts';
+import { urssafDialog } from './urssafDialog.ts';
 import { calibrationFromAddress } from './addressOptions.ts';
 import { connectHiddenAutoBuy } from './hiddenAutoBuy.ts';
 import { connectHiddenBakeryRelaunch } from './hiddenBakeryRelaunch.ts';
@@ -282,8 +283,11 @@ export function startApp(root: HTMLElement): void {
     applyImport(code) {
       const result = importGame(code, now());
       if (!result.ok) return;
+      // Un ancien code n'efface pas un contrôle de l'URSSOUF en cours.
+      const urssafPenalty = state.urssaf.penaltyLeft;
       state = result.state;
       state.calibration = calibration;
+      state.urssaf.penaltyLeft = Math.max(state.urssaf.penaltyLeft, urssafPenalty);
       afterStateReplaced();
       toasts.show(t.more.importSuccess, 'success');
     },
@@ -458,8 +462,23 @@ export function startApp(root: HTMLElement): void {
         toasts.show(t.golden.spawned);
         sounds.play('golden');
       } else if (notice.type === 'attackSpawned') sounds.play('alert');
+      else if (notice.type === 'urssafSpawned') showUrssaf();
+      else if (notice.type === 'urssafEnded') toasts.show(t.urssaf.ended, 'success');
     }
   };
+
+  /**
+   * Contrôle de l'URSSOUF : le malus est sauvegardé tout de suite, pour qu'un rechargement
+   * de la page ne l'efface pas, puis l'avis s'ouvre au milieu de l'écran.
+   */
+  function showUrssaf(): void {
+    saveGame();
+    sounds.play('lose');
+    void urssafDialog().then(() => {
+      dismissUrssaf(state);
+      render();
+    });
+  }
 
   /** Le joueur lance le mini-jeu de l'attaque affichée. */
   let defending = false;

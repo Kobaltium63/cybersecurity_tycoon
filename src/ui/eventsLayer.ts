@@ -1,8 +1,8 @@
 /**
  * Affichage des événements : le canard doré qui traverse l'écran, l'alerte de
- * cyberattaque et les effets en cours (bonus, malus) avec leur durée.
+ * cyberattaque et les effets en cours (bonus, malus, contrôle de l'URSSOUF) avec leur durée.
  */
-import { activeRemaining, effectRemaining } from '../core/events.ts';
+import { activeRemaining, effectRemaining, urssafRemaining } from '../core/events.ts';
 import { formatAmount } from '../core/format.ts';
 import type { GameState } from '../core/state.ts';
 import { GOLDEN_DUCK } from '../data/events.ts';
@@ -10,6 +10,7 @@ import { t } from '../i18n/index.ts';
 import { ALERT_ICON } from './art.ts';
 import { art } from './theme.ts';
 import { el, setText, svgArt } from './dom.ts';
+import { formatDuration } from './progressViews.ts';
 
 export interface EventsLayerHandlers {
   onCatchGolden(): void;
@@ -28,6 +29,7 @@ export class EventsLayer {
   private readonly warningHint: HTMLElement;
   private readonly goldenChip: HTMLElement;
   private readonly penaltyChip: HTMLElement;
+  private readonly urssafChip: HTMLElement;
   private readonly reduced: () => boolean;
   private readonly random: () => number;
   private goldenShown = false;
@@ -52,7 +54,8 @@ export class EventsLayer {
 
     this.goldenChip = el('span', { class: 'effect-chip effect-golden num', hidden: true });
     this.penaltyChip = el('span', { class: 'effect-chip effect-penalty num', hidden: true });
-    this.effects = el('p', { class: 'effects', 'aria-label': t.effects.label }, this.goldenChip, this.penaltyChip);
+    this.urssafChip = el('span', { class: 'effect-chip effect-urssaf num', hidden: true });
+    this.effects = el('p', { class: 'effects', 'aria-label': t.effects.label }, this.goldenChip, this.penaltyChip, this.urssafChip);
   }
 
   update(state: GameState): void {
@@ -93,6 +96,9 @@ export class EventsLayer {
     this.penaltyChip.hidden = penalty <= 0;
     if (golden > 0) setText(this.goldenChip, t.golden.effect(formatAmount(Math.ceil(golden))));
     if (penalty > 0) setText(this.penaltyChip, t.attacks.penalty(formatAmount(Math.ceil(penalty))));
+    const urssaf = urssafRemaining(state);
+    this.urssafChip.hidden = urssaf <= 0;
+    if (urssaf > 0) setText(this.urssafChip, t.urssaf.effect(formatDuration(Math.ceil(urssaf))));
   }
 
 }
