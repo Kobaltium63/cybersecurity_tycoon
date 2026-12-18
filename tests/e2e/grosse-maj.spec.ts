@@ -9,7 +9,7 @@ const SAVE_KEY = 'cybersecurity_tycoon.save';
 const v3Save = JSON.parse(readFileSync(new URL('../fixtures/save-v3-etape3.json', import.meta.url), 'utf-8'));
 
 /** Une partie de fin de jeu : les 4 nouvelles défenses sont découvertes, 15 Satellites de veille. */
-async function seedLateGame(page: Page) {
+async function seedLateGame(page: Page, patch: Record<string, unknown> = {}) {
   const save = JSON.stringify({
     ...v3Save,
     savedAt: Date.now(),
@@ -17,6 +17,7 @@ async function seedLateGame(page: Page) {
     money: 4e14,
     runEarnings: 2e15,
     totalEarnings: 2e15,
+    ...patch,
     owned: {
       stagiaire: 100,
       antivirus: 100,
@@ -30,6 +31,7 @@ async function seedLateGame(page: Page) {
       quantique: 10,
       alliance: 1,
       baseLunaire: 0,
+      ...(patch['owned'] as Record<string, number> | undefined),
     },
     upgrades: [],
     achievements: [...v3Save.achievements, 'premierSatellite', 'premierQuantique', 'premiereAlliance', 'coinCoinDore'],
@@ -95,4 +97,36 @@ test('les 4 nouvelles défenses, leurs améliorations et les nouveaux succès', 
   await expect(pipeauAchievement).toContainText('Sur mon nuage');
   await pipeauAchievement.scrollIntoViewIfNeeded();
   await page.screenshot({ path: testInfo.outputPath('5-succes-pipeau.png') });
+});
+
+test('améliorations de fin de partie : la première, puis la suivante, jusqu’à 2 × 10²⁴', async ({ page }, testInfo) => {
+  // 320 millions de milliards gagnés pendant la partie : le premier niveau (2 × 10¹⁷) est en vue.
+  await seedLateGame(page, { money: 3e17, runEarnings: 3.2e17, totalEarnings: 3.2e17, owned: { baseLunaire: 10 } });
+  await page.goto('./');
+  await page.locator('#tab-upgrades').click();
+  const panel = page.locator('#panel-upgrades');
+  const first = panel.locator('[data-upgrade="global1"]');
+  await expect(first).toContainText('Inventaire complet');
+  await expect(first).toContainText('Toute la production ×1,25');
+  await expect(panel.locator('[data-upgrade="global2"]')).toBeHidden();
+  await first.scrollIntoViewIfNeeded();
+  await page.screenshot({ path: testInfo.outputPath('6-fin-de-partie.png') });
+
+  const rateBefore = await page.locator('.rate').textContent();
+  await first.getByRole('button').click();
+  await expect(first).toHaveAttribute('data-state', 'owned');
+  await expect(page.locator('.rate')).not.toHaveText(rateBefore ?? '');
+  // Le niveau 2 (2 × 10¹⁸) n'apparaît qu'à la moitié de son prix en gains de la partie.
+  await expect(panel.locator('[data-upgrade="global2"]')).toBeHidden();
+
+  // Thème Pipeau Tycoon : même amélioration, autre nom.
+  await page.locator('#tab-more').click();
+  await page.locator('#panel-more').getByText('Pipeau Tycoon', { exact: true }).click();
+  await page.locator('#tab-upgrades').click();
+  const pipeau = page.locator('#panel-upgrades [data-upgrade="global1"]');
+  await expect(pipeau).toContainText('Inventaire des pipeaux');
+  await expect(pipeau).toHaveAttribute('data-state', 'owned');
+  await pipeau.scrollIntoViewIfNeeded();
+  await noHorizontalScroll(page);
+  await page.screenshot({ path: testInfo.outputPath('7-fin-de-partie-pipeau.png') });
 });
