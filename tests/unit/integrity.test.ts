@@ -26,6 +26,9 @@ function honestState(): GameState {
 
 const savedAt = T0 + HOUR * 1000;
 
+/** Délai d'un test qui rejoue toute la simulation. */
+const SIMULATION_TEST_TIMEOUT_MS = 60_000;
+
 describe('valeurs impossibles', () => {
   it('une partie honnête passe', () => {
     expect(findImpossibleValues(honestState(), savedAt)).toEqual([]);
@@ -64,7 +67,9 @@ describe('valeurs impossibles', () => {
     expect(findImpossibleValues(sold, first.duration * 1000)).toEqual([]);
     const second = campaign.second;
     expect(findImpossibleValues(second.state, second.duration * 1000)).toEqual([]);
-  });
+    // Deux parties entières simulées : de 3 à plus de 5 s sur les machines de GitHub, d'où un
+    // délai plus large que les 5 s par défaut.
+  }, SIMULATION_TEST_TIMEOUT_MS);
 
   it('une partie de l’étape 6 qui a payé ses Pare-feu à l’ancien prix (1 500) passe', () => {
     const state = createInitialState(T0);
