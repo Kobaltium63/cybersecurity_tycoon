@@ -92,7 +92,7 @@ export function canPrestige(state: GameState): boolean {
 /**
  * Revend l'entreprise. Remis à zéro : mini-canards, défenses, améliorations, contrats en
  * cours, gains de la partie et événements. Conservé : canards de platine, gains cumulés,
- * succès, statistiques, réglages. Retourne les canards de platine reçus (0 : rien n'a changé).
+ * succès, statistiques, réglages, et le contrôle de l'URSSOUF (revendre ne l'efface pas). Retourne les canards de platine reçus (0 : rien n'a changé).
  */
 export function sellCompany(state: GameState): number {
   if (!canPrestige(state)) return 0;

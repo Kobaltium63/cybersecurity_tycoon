@@ -11,6 +11,7 @@ import {
 } from '../data/balance.ts';
 import { ACHIEVEMENT_BONUS } from '../data/achievements.ts';
 import { DEFENSES, type DefenseDef } from '../data/defenses.ts';
+import { URSSAF } from '../data/events.ts';
 import { perkProductionMultiplier, prestigeMultiplier } from './prestige.ts';
 import type { GameState } from './state.ts';
 import { clickShare, defenseUpgradeMultiplier, globalUpgradeMultiplier } from './upgrades.ts';
@@ -112,10 +113,14 @@ export function permanentMultiplier(state: GameState): number {
   );
 }
 
-/** Bonus temporaires sur la production : canard doré (×5), attaque perdue (×0,5). */
+/**
+ * Bonus temporaires sur la production : canard doré (×5), attaque perdue (×0,5),
+ * contrôle de l'URSSOUF (×0,5).
+ */
 export function temporaryProductionMultiplier(state: GameState): number {
   let multiplier = 1;
   for (const effect of state.events.effects) multiplier *= effect.productionMultiplier;
+  if (state.urssaf.penaltyLeft > 0) multiplier *= URSSAF.productionMultiplier;
   return multiplier;
 }
 

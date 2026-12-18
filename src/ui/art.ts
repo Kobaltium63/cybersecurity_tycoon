@@ -263,6 +263,35 @@ export const WORLD_SVG = decor(`
   </g>`);
 
 /**
+ * Avis de contrôle de l'URSSOUF (parodie) : un formulaire tamponné, une loupe et un petit
+ * canard inquiet. Dessin original, sans logo ni charte d'un organisme réel.
+ */
+export const URSSAF_SVG = `
+<svg class="urssaf-svg" viewBox="0 0 220 170" xmlns="http://www.w3.org/2000/svg">
+  <ellipse cx="110" cy="162" rx="80" ry="6" fill="#000" opacity="0.35"/>
+  <path d="M48 12 H140 L162 34 V152 H48 Z" fill="#E6F1FF"/>
+  <path d="M140 12 V34 H162 Z" fill="#B8C6DE"/>
+  <rect x="60" y="24" width="64" height="10" rx="2" fill="#121A2E"/>
+  <rect x="60" y="44" width="88" height="5" rx="2" fill="#8A9BB8"/>
+  <rect x="60" y="56" width="76" height="5" rx="2" fill="#8A9BB8"/>
+  <rect x="60" y="68" width="84" height="5" rx="2" fill="#8A9BB8"/>
+  <rect x="60" y="80" width="58" height="5" rx="2" fill="#8A9BB8"/>
+  <rect x="60" y="128" width="40" height="4" rx="2" fill="#8A9BB8"/>
+  <path d="M106 138 C114 128 120 142 128 132 C134 126 138 136 146 130" stroke="#121A2E" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <g transform="rotate(-14 104 106)">
+    <rect x="54" y="90" width="102" height="32" rx="5" fill="rgb(230 241 255 / 0.85)" stroke="#FF4D5E" stroke-width="4"/>
+    <text x="105" y="112" text-anchor="middle" font-family="system-ui, sans-serif" font-size="15" font-weight="800" fill="#FF4D5E" textLength="88" lengthAdjust="spacingAndGlyphs">CONTRÔLÉ</text>
+  </g>
+  <circle cx="176" cy="66" r="20" fill="rgb(34 230 255 / 0.15)" stroke="#22E6FF" stroke-width="6"/>
+  <path d="M190 81 L206 100" stroke="#22E6FF" stroke-width="8" stroke-linecap="round"/>
+  <path d="M10 150 C6 140 10 134 18 141 C26 147 34 146 42 146 C54 146 58 156 54 162 H16 C12 160 10 156 10 150 Z" fill="#FFD60A"/>
+  <circle cx="40" cy="132" r="12" fill="#FFD60A"/>
+  <path d="M50 133 C56 130 62 132 63 135 C61 138 56 140 50 138 Z" fill="#FF9F1C"/>
+  <circle cx="44" cy="129" r="2.6" fill="#0A0E1A"/>
+  <path d="M32 120 C30 116 30 112 32 110 M38 118 C38 114 39 111 41 109" stroke="#8A9BB8" stroke-width="2" fill="none" stroke-linecap="round"/>
+</svg>`;
+
+/**
  * Dessins qui changent avec le thème (voir theme.ts). Les autres (cadenas, coche, onglets…)
  * sont communs aux deux thèmes.
  */
@@ -281,6 +310,8 @@ export interface ThemeArt {
   /** Six symboles du mini-jeu rançongiciel, dans l'ordre des noms des textes. */
   ransomSymbols: readonly string[];
   decor: Record<DecorId, string>;
+  /** Avis de contrôle de l'URSSOUF, parodie de l'Urssaf (classe urssaf-svg). */
+  urssaf: string;
 }
 
 /** Le thème d'origine : canards et cybersécurité. */
@@ -293,4 +324,5 @@ export const CYBER_ART: ThemeArt = {
   robot: ROBOT_ICON,
   ransomSymbols: RANSOM_SYMBOLS,
   decor: { garage: GARAGE_SVG, bureau: OFFICE_SVG, tour: TOWER_SVG, centreMondial: WORLD_SVG },
+  urssaf: URSSAF_SVG,
 };

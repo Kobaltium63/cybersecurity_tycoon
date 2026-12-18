@@ -39,7 +39,8 @@ function duration(seconds: number | undefined): string {
 const started = performance.now();
 
 console.log('Simulation : 3 clics/s pendant 30 min, puis 1 clic toutes les 2 s, achats au mieux.');
-console.log('Avec tous les bonus : améliorations, succès, canard doré attrapé, attaques repoussées, contrats.\n');
+console.log('Avec tous les bonus : améliorations, succès, canard doré attrapé, attaques repoussées, contrats.');
+console.log('Et le malus : contrôles de l’URSSOUF (production −50 % pendant 10 minutes, toutes les 30 à 60 minutes).\n');
 
 // Rythme visé de CLAUDE.md : une première partie avec tous les bonus.
 const campaign = runCampaign(FULL_SIMULATION);

@@ -72,6 +72,8 @@ const MIGRATIONS: Readonly<Record<number, (data: RawSave) => RawSave>> = {
     const earned = typeof totalEarnings === 'number' ? platinumForEarnings(totalEarnings) : 0;
     return { ...data, version: 8, platinumBase: typeof platinum === 'number' ? Math.min(platinum, earned) : platinum };
   },
+  // Contrôle de l'URSSOUF : aucun malus en cours, le premier contrôle sera programmé en jeu.
+  8: (data) => ({ ...data, version: 9, urssaf: { nextIn: -1, penaltyLeft: 0 } }),
 };
 
 export type MigrationResult =

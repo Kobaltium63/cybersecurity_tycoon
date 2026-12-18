@@ -26,6 +26,21 @@ export const ATTACKS = {
   failureSeconds: 120,
 } as const;
 
+/**
+ * Contrôle de l'URSSOUF, parodie d'un contrôle de l'Urssaf. Malus imprévisible : il ne se
+ * joue pas, il s'abat. Il commence avec les cyberattaques (premier Pare-feu), puis revient
+ * toutes les 30 à 60 minutes de jeu. Les durées comptent le temps de jeu ouvert et sont
+ * sauvegardées : recharger la page ou fermer le jeu ne les fait pas passer plus vite.
+ */
+export const URSSAF = {
+  minInterval: 30 * 60,
+  maxInterval: 60 * 60,
+  /** Production multipliée par ce facteur… */
+  productionMultiplier: 0.5,
+  /** …pendant cette durée. */
+  penaltySeconds: 10 * 60,
+} as const;
+
 /** Pause minimale entre la fin d'un événement et le début du suivant. */
 export const EVENT_GAP_SECONDS = 5;
 

@@ -78,7 +78,7 @@ Les calculs gardent les décimales ; seul l'affichage arrondit. Les prix affich�
 
 ### Rythme visé
 
-Ces temps viennent de la simulation `npm run simulate`, faite avec le vrai code du jeu : un joueur qui achète toujours au mieux, avec 3 clics par seconde pendant 30 minutes, puis un clic toutes les 2 secondes. Depuis l'étape 4, elle compte tous les bonus : améliorations, succès, canard doré attrapé, attaques repoussées et contrats enchaînés. Sans aucun bonus, le même joueur met environ deux fois plus de temps.
+Ces temps viennent de la simulation `npm run simulate`, faite avec le vrai code du jeu : un joueur qui achète toujours au mieux, avec 3 clics par seconde pendant 30 minutes, puis un clic toutes les 2 secondes. Depuis l'étape 4, elle compte tous les bonus : améliorations, succès, canard doré attrapé, attaques repoussées et contrats enchaînés. Elle compte aussi le malus des contrôles de l'URSSOUF. Sans aucun bonus, le même joueur met environ deux fois plus de temps.
 
 | Moment | Temps de jeu |
 | --- | --- |
@@ -140,6 +140,19 @@ Force brute et Cheval de Troie ont été ajoutés à la demande de Baptiste. Dan
 
 Les mini-jeux sont purement défensifs et pédagogiques : aucune technique d'attaque réelle, et uniquement des marques et adresses inventées (domaines en `.example`).
 
+### Contrôle de l'URSSOUF
+
+Demandé par Baptiste : un malus surprise, parodie d'un contrôle de l'Urssaf. Le nom est détourné et le dessin est original : aucun logo ni aucune charte de l'organisme réel.
+
+- **Cybersecurity Tycoon** : l'URSSOUF, « Union de Recouvrement des Sous Sur les Objets Un peu Flottants ».
+- **Pipeau Tycoon** : l'URSSOFA, « Union de Recouvrement des Sous Sur les Oreillers, Fauteuils et Assimilés ».
+- Il commence avec les cyberattaques (premier Pare-feu), puis revient toutes les 30 à 60 minutes de jeu.
+- Un avis s'ouvre au milieu de l'écran. Le malus commence tout de suite : production réduite de 50 % pendant 10 minutes de jeu. Fermer l'avis ne l'annule pas.
+- Il ne se chevauche jamais avec le canard doré ni avec une cyberattaque : s'il tombe pendant un autre événement, il attend la fin de celui-ci.
+- Le malus restant et le délai avant le prochain contrôle sont sauvegardés tout de suite : recharger la page ne l'efface pas, et fermer le jeu ne le fait pas passer plus vite (il ne s'use qu'en jouant). Il est aussi conservé à la revente de l'entreprise, et importer un ancien code ne l'efface pas.
+- L'avantage de prestige contre les cyberattaques ratées ne le bloque pas.
+- L'avis glisse un vrai conseil : un SMS ou un mail « officiel » qui réclame un paiement urgent par un lien est souvent une arnaque.
+
 ### Contrats clients
 
 Un seul contrat à la fois. Il avance aussi quand le jeu est fermé. La récompense est calculée à la fin, sur la production sans bonus temporaires.
@@ -161,7 +174,7 @@ Depuis l'étape 7, signer un contrat coûte des mini-canards : quelques secondes
 - Le bouton apparaît à partir de 1 milliard de gains cumulés.
 - Effet : chaque canard de platine donne +5 % de production et de clic (+10 % avant l'étape 7). Ils ne se dépensent pas.
 - Remis à zéro : mini-canards, défenses, améliorations, contrat en cours.
-- Conservé : canards de platine, succès, statistiques, réglages.
+- Conservé : canards de platine, succès, statistiques, réglages, et un contrôle de l'URSSOUF en cours.
 - Avant de confirmer, l'écran montre le gain, le nouveau bonus et ce qui sera perdu.
 
 | Canards de platine | Avantage permanent |

@@ -8,6 +8,7 @@ import { MAX_OWNED } from '../data/balance.ts';
 import { isAchievementId } from '../data/achievements.ts';
 import { isContractId } from '../data/contracts.ts';
 import { DEFENSE_IDS, type DefenseId } from '../data/defenses.ts';
+import { URSSAF } from '../data/events.ts';
 import { PERK_CONTRACT_SLOTS } from '../data/prestige.ts';
 import { isUpgradeId, type UpgradeId } from '../data/upgrades.ts';
 import { findImpossibleValues } from '../core/integrity.ts';
@@ -42,6 +43,7 @@ export function toSaveData(state: GameState, now: number): SaveData {
     stats: { ...state.stats },
     settings: { ...state.settings, autoBuy: [...state.settings.autoBuy] },
     contracts: state.contracts.map((c) => ({ ...c })),
+    urssaf: { ...state.urssaf },
   };
 }
 
@@ -73,6 +75,11 @@ function isIdList(value: unknown): value is string[] {
   return Array.isArray(value) && value.length <= MAX_LIST_LENGTH && value.every((item) => typeof item === 'string' && item.length <= 64);
 }
 
+/** Durée en secondes comprise entre 0 et `max`. */
+function isSeconds(value: unknown, max: number): value is number {
+  return typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= max;
+}
+
 function unique<T>(items: T[]): T[] {
   return [...new Set(items)];
 }
@@ -84,7 +91,7 @@ export function fromSaveData(raw: unknown, now: number): LoadResult {
   if (!migrated.ok) return { ok: false, error: migrated.error };
   const data = migrated.data;
 
-  const { money, runEarnings, totalEarnings, platinum, platinumBase, savedAt, owned, stats, settings, upgrades, achievements, contracts } = data;
+  const { money, runEarnings, totalEarnings, platinum, platinumBase, savedAt, owned, stats, settings, upgrades, achievements, contracts, urssaf } = data;
   if (!isAmount(money) || !isAmount(runEarnings) || !isAmount(totalEarnings)) return { ok: false, error: 'donnees' };
   if (!isPlatinum(platinum) || !isPlatinum(platinumBase)) return { ok: false, error: 'donnees' };
   if (!isAmount(savedAt)) return { ok: false, error: 'donnees' };
@@ -123,6 +130,14 @@ export function fromSaveData(raw: unknown, now: number): LoadResult {
     if (state.contracts.some((c) => c.id === contract['id'])) return { ok: false, error: 'donnees' };
     state.contracts.push({ id: contract['id'], startedAt: contract['startedAt'] });
   }
+
+  // Contrôle de l'URSSOUF : −1 (pas encore programmé) ou une durée plausible.
+  if (!isRecord(urssaf)) return { ok: false, error: 'donnees' };
+  const { nextIn, penaltyLeft } = urssaf;
+  if (!(nextIn === -1 || isSeconds(nextIn, URSSAF.maxInterval)) || !isSeconds(penaltyLeft, URSSAF.penaltySeconds)) {
+    return { ok: false, error: 'donnees' };
+  }
+  state.urssaf = { nextIn, penaltyLeft };
 
   const { reduceEffects, buyMode, moreTime, autoBuy, sound, theme } = settings;
   if (typeof reduceEffects !== 'boolean' || typeof moreTime !== 'boolean' || typeof sound !== 'boolean') return { ok: false, error: 'donnees' };

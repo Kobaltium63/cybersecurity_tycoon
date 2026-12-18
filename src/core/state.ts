@@ -74,7 +74,8 @@ export interface ActiveContract {
 export type ActiveEvent =
   | { kind: 'golden'; endsAt: number }
   | { kind: 'attack'; attack: AttackKind; phase: 'warning'; endsAt: number }
-  | { kind: 'attack'; attack: AttackKind; phase: 'playing' };
+  | { kind: 'attack'; attack: AttackKind; phase: 'playing' }
+  | { kind: 'urssaf' };
 
 /** Bonus ou malus temporaire. */
 export interface TimedEffect {
@@ -100,6 +101,17 @@ export interface EventState {
   lastEventEndedAt: number;
   active: ActiveEvent | null;
   effects: TimedEffect[];
+}
+
+/**
+ * Contrôle de l'URSSOUF. Contrairement aux autres événements, il est sauvegardé : un
+ * rechargement de la page ne doit ni effacer le malus ni repousser le prochain contrôle.
+ */
+export interface UrssafState {
+  /** Secondes de jeu avant le prochain contrôle (−1 : pas encore programmé). */
+  nextIn: number;
+  /** Secondes de jeu restantes du malus en cours (0 : aucun). */
+  penaltyLeft: number;
 }
 
 export interface GameState {
@@ -130,6 +142,8 @@ export interface GameState {
   contracts: ActiveContract[];
   /** Événements et effets temporaires (non sauvegardés). */
   events: EventState;
+  /** Contrôle de l'URSSOUF : sauvegardé, et conservé à la revente de l'entreprise. */
+  urssaf: UrssafState;
   /** Étalonnage de la production et des reventes : 1 en temps normal. Jamais sauvegardé. */
   calibration: number;
 }
@@ -164,6 +178,10 @@ export function createEventState(): EventState {
   return { clock: 0, nextGoldenAt: -1, nextAttackAt: -1, lastEventEndedAt: -Infinity, active: null, effects: [] };
 }
 
+export function createUrssafState(): UrssafState {
+  return { nextIn: -1, penaltyLeft: 0 };
+}
+
 export function createInitialState(now: number): GameState {
   return {
     money: 0,
@@ -178,6 +196,7 @@ export function createInitialState(now: number): GameState {
     settings: { reduceEffects: false, buyMode: 'x1', moreTime: false, autoBuy: [], sound: true, theme: DEFAULT_THEME },
     contracts: [],
     events: createEventState(),
+    urssaf: createUrssafState(),
     calibration: 1,
   };
 }

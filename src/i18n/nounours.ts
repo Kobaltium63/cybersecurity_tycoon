@@ -353,6 +353,19 @@ export const nounours: Strings = {
     effect: fr.golden.effect,
   },
 
+  urssaf: {
+    ...fr.urssaf,
+    title: 'Contrôle de l’URSSOFA\u202F!',
+    acronym: 'Union de Recouvrement des Sous Sur les Oreillers, Fauteuils et Assimilés',
+    text: 'Un contrôleur en peignoir a trouvé des pipeaux non déclarés sous l’oreiller de Nounours. Redressement, boloss : la production de l’équipe baisse de moitié pendant 10 minutes de jeu.',
+    note: 'Recharger la page ? Balek, l’URSSOFA a tout noté dans son petit carnet. Tu ne perds ni pipeaux ni membres de l’équipe.',
+    tipLabel: 'Flash info',
+    tip: 'Un SMS «\u00A0officiel\u00A0» qui réclame un paiement urgent par un lien, c’est souvent du pipeau. Ne clique pas : tape toi-même l’adresse du vrai site pour vérifier.',
+    pay: 'Raquer en râlant',
+    effect: (time: string) => `URSSOFA\u202F: production −50\u00A0%, encore ${time}`,
+    ended: 'L’URSSOFA est repartie faire la sieste. Production rétablie, grave lourd !',
+  },
+
   attacks: {
     ...fr.attacks,
     names: { phishing: 'Du pipeau', ddos: 'Les 1-1-1-1', ransomware: 'Trou de mémoire', bruteforce: 'Le gros forceur', trojan: 'Le cadeau piégé' },

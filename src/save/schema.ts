@@ -4,7 +4,7 @@
  */
 import type { BuyMode, ThemeId } from '../core/state.ts';
 
-export const SAVE_VERSION = 8;
+export const SAVE_VERSION = 9;
 /**
  * Dernière version enregistrée en clair (avant l'étape 5). Une sauvegarde en clair d'une
  * version plus récente a forcément été modifiée à la main.
@@ -97,4 +97,13 @@ export interface SaveDataV8 extends Omit<SaveDataV7, 'version'> {
   platinumBase: number;
 }
 
-export type SaveData = SaveDataV8;
+/**
+ * Version 9 : contrôle de l'URSSOUF (secondes avant le prochain, secondes de malus
+ * restantes), pour qu'un rechargement de la page ne l'efface pas.
+ */
+export interface SaveDataV9 extends Omit<SaveDataV8, 'version'> {
+  version: 9;
+  urssaf: { nextIn: number; penaltyLeft: number };
+}
+
+export type SaveData = SaveDataV9;
