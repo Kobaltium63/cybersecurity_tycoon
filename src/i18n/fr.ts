@@ -128,6 +128,26 @@ export const fr = {
       detail: 'sauvegarde à 384 000 km',
       description: 'La copie de secours ultime : débranchée du réseau, aucun rançongiciel ne peut l’atteindre. La livraison prend juste un peu de temps.',
     },
+    stationMartienne: {
+      name: 'Station martienne',
+      detail: '20 minutes de décalage',
+      description: 'Les mises à jour mettent vingt minutes à arriver de la Terre. Elles sont installées dès réception : une mise à jour repoussée, c’est une faille qui reste ouverte.',
+    },
+    bouclierSolaire: {
+      name: 'Bouclier solaire',
+      detail: 'contre les tempêtes',
+      description: 'Il protège les serveurs des éruptions du Soleil. Le plan de secours est écrit, testé, et rangé ailleurs que dans les serveurs qu’il doit sauver.',
+    },
+    sphereDyson: {
+      name: 'Sphère de Dyson',
+      detail: 'l’énergie d’une étoile entière',
+      description: 'De quoi faire tourner des milliards de serveurs… et essayer tous les mots de passe courts en un clin d’œil. Vive les phrases de passe longues !',
+    },
+    trouNoir: {
+      name: 'Trou noir de quarantaine',
+      detail: 'rien n’en ressort',
+      description: 'Les pièces jointes douteuses y sont ouvertes à l’écart, loin de tout. Si c’est un virus, il ne revient jamais.',
+    },
   } satisfies Record<DefenseId, { name: string; detail: string; description: string }>,
 
   upgrades: {
@@ -159,6 +179,10 @@ export const fr = {
     quantique: { name: 'Chiffrement post-quantique', text: 'De nouveaux algorithmes, déjà normalisés, résistent aux ordinateurs quantiques. On les installe avant d’en avoir besoin.' },
     alliance: { name: 'Signalement en un clic', text: 'Signaler un message frauduleux prend deux secondes et protège tous les autres. Tout le monde y gagne.' },
     baseLunaire: { name: 'Exercice de restauration', text: 'Une sauvegarde qu’on n’a jamais essayé de restaurer, c’est un pari. Ici, on s’entraîne pour de vrai.' },
+    stationMartienne: { name: 'Double authentification', text: 'Un mot de passe plus un code sur ton téléphone : même volé, un mot de passe seul ne suffit plus. Jusque sur Mars.' },
+    bouclierSolaire: { name: 'Plan de continuité', text: 'Si tout s’arrête, chacun sait comment redémarrer l’essentiel, et dans quel ordre.' },
+    sphereDyson: { name: 'Gestionnaire de mots de passe', text: 'Un mot de passe long et différent pour chaque compte, retenu à ta place. Tu n’en retiens plus qu’un seul, très solide.' },
+    trouNoir: { name: 'Bac à sable', text: 'Les programmes inconnus tournent dans une zone fermée, où ils ne peuvent rien casser.' },
   } satisfies Record<DefenseId, { name: string; text: string }>,
 
   secretUpgradeInfo: {
@@ -262,6 +286,16 @@ export const fr = {
       carnetDAdresses: 'Carnet d’adresses',
       affaireConclue: 'Affaire conclue',
       collectionPlatine: 'Collection de platine',
+      premiereStationMartienne: 'Bonjour les Martiens',
+      premierBouclierSolaire: 'Coup de soleil évité',
+      premiereSphereDyson: 'Étoile en boîte',
+      premierTrouNoir: 'Horizon des événements',
+      coffreCosmique: 'Coffre cosmique',
+      deluge: 'Déluge',
+      collectionneurUltime: 'Collectionneur ultime',
+      armeeDeClones: 'Armée de clones',
+      accroAuxAmeliorations: 'Accro aux améliorations',
+      serialEntrepreneur: 'Entrepreneur en série',
     } as Record<string, string>,
   },
 
@@ -299,6 +333,7 @@ export const fr = {
     gain: (amount: string) => `Pendant ce temps, tes défenses ont produit ${amount} mini-canards.`,
     fullRate: (time: string) => `Les ${time} en arrière-plan ont compté à 100 %, le reste à 50 %.`,
     halfRate: 'Hors ligne, tes défenses travaillent à 50 % de leur rythme.',
+    perkFullRate: 'Avantage « Veille permanente » : hors ligne, tes défenses travaillent à 100 %.',
     capped: (max: string) => `Au-delà de ${max}, elles ont fait la sieste.`,
     collect: 'Récupérer',
   },
@@ -372,6 +407,7 @@ export const fr = {
     failureTitle: 'Attaque réussie… pour cette fois',
     successGain: (amount: string) => `Ta réactivité t’a rapporté ${amount} mini-canards.`,
     failurePenalty: 'Ta production baisse de moitié pendant 2 minutes. Tu ne perds ni mini-canards ni défenses.',
+    failureShielded: 'Ton Bouclier de platine encaisse le coup : ta production ne baisse pas.',
     abandon: 'Abandonner',
     continue: 'Continuer',
     lessons: {
@@ -520,6 +556,10 @@ export const fr = {
       secondContract: { name: 'Carnet d’adresses', text: 'Deux contrats clients en même temps.' },
       autoBuy: { name: 'Pilote automatique', text: 'Achat automatique, à activer défense par défense.' },
       goldenFrequency: { name: 'Aimant à canards', text: 'Le canard doré passe deux fois plus souvent.' },
+      offlineFull: { name: 'Veille permanente', text: 'Gains hors ligne à 100 % de la production au lieu de 50 %.' },
+      goldenLonger: { name: 'Canard plaqué or', text: 'Le bonus du canard doré dure 60 secondes au lieu de 30.' },
+      attackShield: { name: 'Bouclier de platine', text: 'Une cyberattaque ratée ne réduit plus la production.' },
+      platinumLegend: { name: 'Légende de la cybersécurité', text: 'Toute la production ×2, pour toujours.' },
     } satisfies Record<PerkId, { name: string; text: string }>,
     confirmTitle: 'Revendre l’entreprise ?',
     confirmGain: (count: string, total: string) => `Tu reçois ${count} canards de platine (${total} au total).`,

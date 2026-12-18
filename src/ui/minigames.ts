@@ -23,6 +23,8 @@ import { el, setText, svgArt } from './dom.ts';
 export interface AttackDialogOptions {
   attack: AttackKind;
   moreTime: boolean;
+  /** Avantage « Bouclier de platine » : un échec ne réduit pas la production. */
+  shielded?: boolean;
   random: Random;
   /** Applique le résultat au jeu et retourne le gain (réussite). */
   onOutcome(outcome: AttackOutcome): number;
@@ -268,7 +270,8 @@ export function runAttackDialog(options: AttackDialogOptions): Promise<AttackOut
       dialog.dataset['outcome'] = result;
       setText(title.lastChild ?? title, result === 'success' ? t.attacks.successTitle : t.attacks.failureTitle);
       if (result === 'success') title.firstElementChild?.replaceWith(svgArt(CHECK_SVG));
-      const summary = result === 'success' ? t.attacks.successGain(formatAmount(gain)) : t.attacks.failurePenalty;
+      const summary =
+        result === 'success' ? t.attacks.successGain(formatAmount(gain)) : options.shielded ? t.attacks.failureShielded : t.attacks.failurePenalty;
       const next = el('button', { type: 'button', class: 'btn btn-primary', text: t.attacks.continue });
       next.addEventListener('click', close);
       content.replaceChildren(

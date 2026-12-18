@@ -112,6 +112,26 @@ export const nounours: Strings = {
       detail: 'personne pour se plaindre',
       description: 'Là-haut, aucun voisin ne tape au plafond. Nounours joue enfin à fond, et les pipeaux retombent sur Terre comme des étoiles filantes.',
     },
+    stationMartienne: {
+      name: 'La Fusée de Nounours',
+      detail: 'destination : Mars',
+      description: 'Nounours part jouer du pipeau sur Mars. Le compte à rebours dure trois heures parce qu’il recommence à chaque fausse note.',
+    },
+    bouclierSolaire: {
+      name: 'Boule à facettes géante',
+      detail: 'accrochée au Soleil',
+      description: 'Le Patron l’a suspendue devant le Soleil. Toute la galaxie danse, et chaque reflet retombe en pipeau. Grave lourd.',
+    },
+    sphereDyson: {
+      name: 'Festival intergalactique',
+      detail: 'Nounours en tête d’affiche',
+      description: 'Des milliards de spectateurs venus de partout. Personne ne connaît les paroles, tout le monde chante quand même.',
+    },
+    trouNoir: {
+      name: 'Le Big Bang',
+      detail: 'le dernier bouton du Patron',
+      description: 'Le Patron a appuyé sur LE bouton. BOUM. Un nouvel univers est né, entièrement fait de pipeaux. Oups.',
+    },
   },
 
   upgrades: {
@@ -134,6 +154,10 @@ export const nounours: Strings = {
     quantique: { name: 'Générique en boucle', text: 'Oscar joue le générique sans jamais s’arrêter. Personne ne sait comment l’éteindre.' },
     alliance: { name: 'Bus de tournée', text: 'Un bus violet avec la tête de Nounours peinte dessus. Les fans le suivent, les gendarmes aussi.' },
     baseLunaire: { name: 'Écho lunaire', text: 'Chaque fausse note rebondit sur les cratères et revient deux fois. Les extraterrestres ont porté plainte.' },
+    stationMartienne: { name: 'Fusée à pipeau', text: 'Le moteur marche au souffle de Nounours. Ça va plus vite, et ça sonne faux jusque dans l’espace.' },
+    bouclierSolaire: { name: 'Lunettes de soleil', text: 'Toute l’équipe en lunettes noires. Plus personne n’est ébloui, tout le monde a l’air de gros forceurs.' },
+    sphereDyson: { name: 'Tête d’affiche', text: 'Le nom de Nounours écrit en énorme sur l’affiche. Il a vérifié trois fois l’orthographe.' },
+    trouNoir: { name: 'Rembobinage cosmique', text: 'Le Patron rembobine l’univers et rappuie sur le bouton. Deux Big Bang pour le prix d’un.' },
   },
 
   secretUpgradeInfo: {
@@ -232,6 +256,16 @@ export const nounours: Strings = {
       carnetDAdresses: 'Tournée des salles des fêtes',
       affaireConclue: 'Ma mixtape est sortie',
       collectionPlatine: 'Mur de disques d’or',
+      premiereStationMartienne: 'Nounours sur Mars',
+      premierBouclierSolaire: 'Disco galactique',
+      premiereSphereDyson: 'Tout le monde chante',
+      premierTrouNoir: 'BOUM cosmique',
+      coffreCosmique: 'Plus de place pour les pipeaux',
+      deluge: 'Ça déborde de l’univers',
+      collectionneurUltime: 'La smala au complet',
+      armeeDeClones: 'Cinq cents Nicolas',
+      accroAuxAmeliorations: 'Jamais assez',
+      serialEntrepreneur: 'Dix mixtapes, OKLM',
     },
   },
 
@@ -252,6 +286,7 @@ export const nounours: Strings = {
     away: (time: string) => `Tu as roupillé pendant ${time}.`,
     gain: (amount: string) => `Pendant ce temps, ton équipe a produit ${amount} pipeaux.`,
     halfRate: 'Hors ligne, ton équipe joue du pipeau à 50 % de son rythme.',
+    perkFullRate: 'Avantage « Insomnie » : hors ligne, ton équipe joue du pipeau à 100 %.',
     capped: (max: string) => `Au-delà de ${max}, même le Marchand de sable s’est endormi.`,
     collect: 'Ramasser',
   },
@@ -324,6 +359,7 @@ export const nounours: Strings = {
     failureTitle: 'Raté ! C’est pas grave… EN FAIT SI.',
     successGain: (amount: string) => `Ta réactivité t’a rapporté ${amount} pipeaux.`,
     failurePenalty: 'Ta production baisse de moitié pendant 2 minutes. Tu ne perds ni pipeaux ni membres de l’équipe.',
+    failureShielded: 'Ton Anti-embrouille en or encaisse le coup : ta production ne baisse pas. Balek.',
     lessons: {
       phishing:
         'Comme dans la vraie vie : vérifie l’adresse de l’expéditeur, méfie-toi de l’urgence, et ne donne jamais un mot de passe, un code ou une carte cadeau par message.',
@@ -458,6 +494,10 @@ export const nounours: Strings = {
       secondContract: { name: 'Tourneur pro', text: 'Deux concerts en même temps.' },
       autoBuy: { name: 'Le Patron gère', text: 'Recrutement automatique, à activer membre par membre.' },
       goldenFrequency: { name: 'Graines pour oiseaux', text: 'Titine passe deux fois plus souvent.' },
+      offlineFull: { name: 'Insomnie', text: 'Hors ligne, l’équipe joue à 100 % au lieu de 50 %. Plus personne ne dort.' },
+      goldenLonger: { name: 'Titine en tournée', text: 'Le bonus de Titine dure 60 secondes au lieu de 30.' },
+      attackShield: { name: 'Anti-embrouille en or', text: 'Une embrouille subie ne réduit plus la production. Balek.' },
+      platinumLegend: { name: 'Légende du pipeau', text: 'Toute la production ×2, pour toujours. Grave lourd.' },
     },
     confirmTitle: 'Sortir la mixtape ?',
     confirmGain: (count: string, total: string) => `Tu reçois ${count} disques d’or (${total} au total).`,

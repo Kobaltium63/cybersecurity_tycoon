@@ -21,6 +21,10 @@ const LABELS: Record<string, string> = {
   quantique: 'Ordinateur quantique',
   alliance: 'Alliance mondiale',
   baseLunaire: 'Base lunaire',
+  stationMartienne: 'Station martienne',
+  bouclierSolaire: 'Bouclier solaire',
+  sphereDyson: 'Sphère de Dyson',
+  trouNoir: 'Trou noir de quarantaine',
 };
 
 function duration(seconds: number | undefined): string {

@@ -150,6 +150,22 @@ const NOUNOURS_ICONS: ThemeArt['defenseIcons'] = {
     '<circle cx="13" cy="18" r="10"/><path d="M3 18 H23 M13 8 C9 11 9 25 13 28 M13 8 C17 11 17 25 13 28"/><circle cx="25.5" cy="9.5" r="2.5"/><path d="M28 9.5 V2.5 L31 4"/>',
   ),
   // Concert sur la Lune : un croissant de Lune et deux notes.
+  // La Fusée de Nounours.
+  stationMartienne: icon(
+    '<path d="M16 3 C21 7 22 14 20.5 21 H11.5 C10 14 11 7 16 3 Z"/><circle cx="16" cy="12" r="2.5"/><path d="M11.5 16.5 L7 21.5 V25 L11.5 21 M20.5 16.5 L25 21.5 V25 L20.5 21"/><path d="M13.5 24 L16 29 L18.5 24"/>',
+  ),
+  // La boule à facettes géante.
+  bouclierSolaire: icon(
+    '<path d="M16 1.5 V6"/><circle cx="16" cy="16" r="10"/><path d="M6 16 H26 M16 6 V26 M8.5 10 H23.5 M8.5 22 H23.5 M11.5 7 C9 12 9 20 11.5 25 M20.5 7 C23 12 23 20 20.5 25"/>',
+  ),
+  // Le festival intergalactique : une scène et une note.
+  sphereDyson: icon(
+    '<path d="M3 27.5 H29 M5 27.5 V14 L16 5.5 L27 14 V27.5 M5 14 H27"/><circle cx="14" cy="22.5" r="2"/><path d="M16 22.5 V17 L19.5 18.5"/>',
+  ),
+  // Le Big Bang : une grande explosion.
+  trouNoir: icon(
+    '<path d="M16 2 L18.5 11 L27 6 L21.5 14 L30 16 L21.5 18 L27 26 L18.5 21 L16 30 L13.5 21 L5 26 L10.5 18 L2 16 L10.5 14 L5 6 L13.5 11 Z"/><circle cx="16" cy="16" r="2.5"/>',
+  ),
   baseLunaire: icon(
     '<path d="M15 3 A13 13 0 1 0 28 21 A10.5 10.5 0 1 1 15 3 Z"/><circle cx="20.5" cy="14" r="2"/><path d="M22.5 14 V7 L26 8.5"/><circle cx="27" cy="27" r="1.6"/><path d="M28.6 27 V22"/>',
   ),
